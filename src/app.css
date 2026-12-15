@@ -1,0 +1,221 @@
+@import 'tailwindcss';
+
+/* ─────────────────────────────────────────────────────────────
+   AELOKIA design system
+   Tokens are plain CSS variables so themes can switch at runtime
+   (dark / pure black / light) and the accent can be re-hued live.
+   ───────────────────────────────────────────────────────────── */
+
+@theme inline {
+        --color-base: var(--bg-base);
+        --color-surface: var(--bg-surface);
+        --color-elevated: var(--bg-elevated);
+        --color-hover: var(--bg-hover);
+        --color-line: var(--border);
+        --color-ink: var(--text);
+        --color-mute: var(--text-muted);
+        --color-faint: var(--text-faint);
+        --color-ac: var(--ac);
+        --color-ac-strong: var(--ac-strong);
+        --color-ac-soft: var(--ac-soft);
+        --color-ac-ink: var(--ac-ink);
+        --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+        --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+:root {
+        --ac-h: 258;
+        --ac-s: 90%;
+        --ac-l: 66%;
+        --ac: hsl(var(--ac-h) var(--ac-s) var(--ac-l));
+        --ac-strong: hsl(var(--ac-h) calc(var(--ac-s) - 8%) calc(var(--ac-l) - 8%));
+        --ac-soft: hsl(var(--ac-h) 62% var(--ac-l) / 0.14);
+        --ac-ink: #ffffff;
+        --shadow-pop: 0 12px 40px rgb(0 0 0 / 0.35);
+}
+
+:root[data-theme='dark'] {
+        color-scheme: dark;
+        --bg-base: #08080d;
+        --bg-surface: #0e0e16;
+        --bg-elevated: #15151f;
+        --bg-hover: #1c1c29;
+        --border: rgb(255 255 255 / 0.08);
+        --text: #f2f2f7;
+        --text-muted: #a1a1b3;
+        --text-faint: #63637a;
+        --scrim: rgb(4 4 8 / 0.72);
+}
+
+:root[data-theme='black'] {
+        color-scheme: dark;
+        --bg-base: #000000;
+        --bg-surface: #0a0a10;
+        --bg-elevated: #12121c;
+        --bg-hover: #1a1a26;
+        --border: rgb(255 255 255 / 0.07);
+        --text: #f4f4f8;
+        --text-muted: #9c9cae;
+        --text-faint: #5b5b70;
+        --scrim: rgb(0 0 0 / 0.8);
+        --shadow-pop: 0 12px 40px rgb(0 0 0 / 0.6);
+}
+
+:root[data-theme='light'] {
+        color-scheme: light;
+        --bg-base: #f4f4f8;
+        --bg-surface: #ffffff;
+        --bg-elevated: #ffffff;
+        --bg-hover: #eeeff5;
+        --border: rgb(16 16 30 / 0.1);
+        --text: #16161f;
+        --text-muted: #5d5d70;
+        --text-faint: #9a9aae;
+        --scrim: rgb(20 20 35 / 0.4);
+        --shadow-pop: 0 12px 40px rgb(30 30 60 / 0.14);
+}
+
+html {
+        background: var(--bg-base);
+        -webkit-tap-highlight-color: transparent;
+}
+
+body {
+        background: var(--bg-base);
+        color: var(--text);
+        font-family: var(--font-body);
+        overscroll-behavior-y: none;
+        -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+        background: hsl(var(--ac-h) var(--ac-s) var(--ac-l) / 0.35);
+}
+
+/* Scrollbars — thin, theme aware */
+* {
+        scrollbar-width: thin;
+        scrollbar-color: var(--bg-hover) transparent;
+}
+::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+}
+::-webkit-scrollbar-track {
+        background: transparent;
+}
+::-webkit-scrollbar-thumb {
+        background: var(--bg-hover);
+        border-radius: 999px;
+        border: 3px solid transparent;
+        background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+        background: var(--text-faint);
+        border: 3px solid transparent;
+        background-clip: padding-box;
+}
+
+@utility no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+        &::-webkit-scrollbar {
+                display: none;
+        }
+}
+
+/* Accessible focus */
+:focus-visible {
+        outline: 2px solid var(--ac);
+        outline-offset: 2px;
+        border-radius: 6px;
+}
+
+/* Reduced motion (manual toggle or OS preference) */
+html[data-reduce-motion='1'] *,
+html[data-reduce-motion='1'] *::before,
+html[data-reduce-motion='1'] *::after {
+        animation-duration: 0.001s !important;
+        transition-duration: 0.001s !important;
+}
+
+/* ── Horizontal range slider (seek / volume / preamp) ───────── */
+input[type='range'].aek {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 18px;
+        background: transparent;
+        cursor: pointer;
+}
+input[type='range'].aek::-webkit-slider-runnable-track {
+        height: 4px;
+        border-radius: 999px;
+        background:
+                linear-gradient(
+                        to right,
+                        var(--ac) 0 var(--pct, 0%),
+                        color-mix(in oklab, var(--text-faint) 45%, transparent) var(--pct, 0%) var(--buf, 0%),
+                        var(--track-bg, var(--bg-hover)) var(--buf, 0%) 100%
+                );
+}
+input[type='range'].aek::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 13px;
+        height: 13px;
+        margin-top: -4.5px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+        transition: transform 0.12s ease;
+}
+input[type='range'].aek:hover::-webkit-slider-thumb {
+        transform: scale(1.18);
+}
+input[type='range'].aek::-moz-range-track {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--track-bg, var(--bg-hover));
+}
+input[type='range'].aek::-moz-range-progress {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--ac);
+}
+input[type='range'].aek::-moz-range-thumb {
+        width: 13px;
+        height: 13px;
+        border: none;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 6px rgb(0 0 0 / 0.4);
+}
+
+/* Keyframes */
+@keyframes aek-fade-in {
+        from {
+                opacity: 0;
+        }
+        to {
+                opacity: 1;
+        }
+}
+@keyframes aek-rise {
+        from {
+                opacity: 0;
+                transform: translateY(10px);
+        }
+        to {
+                opacity: 1;
+                transform: translateY(0);
+        }
+}
+@keyframes aek-bar {
+        0%,
+                100% {
+                        transform: scaleY(0.35);
+                }
+                50% {
+                        transform: scaleY(1);
+                }
+}
