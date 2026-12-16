@@ -167,11 +167,11 @@ export const miscCommands = {
     return null;
   },
 
-  async updatesInstall(): Promise<void> {
+  async updatesInstall(_args?: unknown): Promise<void> {
     /* production deploys ship new builds; there is no in-app updater */
   },
 
-  async updatesCancel(): Promise<void> {
+  async updatesCancel(_args?: unknown): Promise<void> {
     /* nothing to cancel */
   },
 
@@ -181,7 +181,7 @@ export const miscCommands = {
     return false;
   },
 
-  async spotifyConnectSpDc(): Promise<void> {
+  async spotifyConnectSpDc(_args?: unknown): Promise<void> {
     throw new Error('Spotify integration requires the desktop app.');
   },
 
@@ -193,15 +193,15 @@ export const miscCommands = {
     return { status: 'signedOut' };
   },
 
-  async lastfmBeginWebAuth(): Promise<string> {
+  async lastfmBeginWebAuth(_args?: unknown): Promise<string> {
     throw new Error('Last.fm sign-in requires the desktop app.');
   },
 
-  async lastfmEnterGuestMode(): Promise<void> {
+  async lastfmEnterGuestMode(_args?: unknown): Promise<void> {
     throw new Error('Guest scrobbling requires the desktop app.');
   },
 
-  async discordPresenceUpdate(): Promise<void> {
+  async discordPresenceUpdate(_args?: unknown): Promise<void> {
     /* Discord RPC needs the native app */
   },
 
@@ -209,15 +209,15 @@ export const miscCommands = {
     /* nothing to do */
   },
 
-  async extraScrobblersConnectListenBrainz(): Promise<void> {
+  async extraScrobblersConnectListenBrainz(_args?: unknown): Promise<void> {
     throw new Error('ListenBrainz scrobbling requires the desktop app.');
   },
 
-  async extraScrobblersConnectLibreFm(): Promise<void> {
+  async extraScrobblersConnectLibreFm(_args?: unknown): Promise<void> {
     throw new Error('Libre.fm scrobbling requires the desktop app.');
   },
 
-  async scrobblerSwrRecentTracks(): Promise<never[]> {
+  async scrobblerSwrRecentTracks(_args?: unknown): Promise<never[]> {
     return [];
   },
 
@@ -235,11 +235,11 @@ export const miscCommands = {
     return null;
   },
 
-  async jamCreateRoom(): Promise<void> {
+  async jamCreateRoom(_args?: unknown): Promise<void> {
     throw new Error('Jam rooms need the AELOKIA desktop app.');
   },
 
-  async jamJoinRoom(): Promise<void> {
+  async jamJoinRoom(_args?: unknown): Promise<void> {
     throw new Error('Jam rooms need the AELOKIA desktop app.');
   },
 
@@ -250,11 +250,11 @@ export const miscCommands = {
     return [];
   },
 
-  async podcastsRemember(): Promise<void> {
+  async podcastsRemember(_args?: unknown): Promise<void> {
     /* no podcast state in the web build */
   },
 
-  async podcastsResumeMs(): Promise<number> {
+  async podcastsResumeMs(_args?: unknown): Promise<number> {
     return 0;
   },
 

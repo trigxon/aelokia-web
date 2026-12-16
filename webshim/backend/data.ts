@@ -137,7 +137,8 @@ export const dataCommands = {
         browseId: exactArtist.id,
         videoId: '',
         playlistId: '',
-        artworkUrl: exactArtist.profile_picture?.['1000x1000'] || exactArtist.profile_picture?.['480x480'] || '',
+        artworkUrl: ((exactArtist.profile_picture ?? {}) as Record<string, string>)['1000x1000'] ||
+          ((exactArtist.profile_picture ?? {}) as Record<string, string>)['480x480'] || '',
       };
     }
     const bestTrack = tracks[0];

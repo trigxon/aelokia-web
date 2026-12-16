@@ -8,7 +8,7 @@
  * instead of crashing.
  */
 
-export type CommandHandler = (args: Record<string, any>) => Promise<unknown> | unknown;
+export type CommandHandler = (args: any) => Promise<unknown> | unknown;
 
 const handlers = new Map<string, CommandHandler>();
 let backendReady: Promise<void> | null = null;

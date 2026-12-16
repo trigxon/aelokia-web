@@ -67,13 +67,13 @@ export const lyricsCommands = {
     });
   },
 
-  async translate(): Promise<Array<string | null>> {
+  async translate(_args?: unknown): Promise<Array<string | null>> {
     // Lyric translation needs a translation service with an API key; the web
     // build ships without one (documented in docs/LIMITATIONS.md).
     return null as unknown as Array<string | null>;
   },
 
-  async romanize(): Promise<Array<string | null>> {
+  async romanize(_args?: unknown): Promise<Array<string | null>> {
     return null as unknown as Array<string | null>;
   },
 

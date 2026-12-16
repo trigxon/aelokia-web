@@ -218,7 +218,7 @@ class Library {
   }
 
   async searchHistoryRemove(args: { query: string }): Promise<void> {
-    await idbDelete(STORE.SEARCHES, (args.query || '').toLowerCase()).catch(() => undefined);
+    await idbDelete(STORE.SEARCHES, String(args.query ?? '').toLowerCase()).catch(() => undefined);
   }
 
   async searchHistoryClear(): Promise<void> {
@@ -244,6 +244,7 @@ class Library {
       name: args.name ?? '',
       artist: args.artist ?? '',
     };
+    if (!entry || !entry.key) return;
     const rows = await this.exclusionRows();
     if (!rows.some((r) => r.key === entry.key)) rows.push(entry);
     await idbPut(STORE.KV, rows, 'exclusions');
@@ -284,6 +285,7 @@ class Library {
       videoId?: string;
     };
     if (!a?.title || !a?.videoId) return;
+    const videoId = String(a.videoId);
     const key = downloadEntryKey(a.title, a.artist ?? '');
     const rows = await this.downloadRows();
     if (rows.some((r) => r.key === key)) return;
@@ -297,14 +299,14 @@ class Library {
       filePath: null,
       error: null,
       artworkUrl: a.artworkUrl ?? '',
-      videoId: a.videoId,
+      videoId,
       sizeBytes: 0,
     };
     await idbPut(STORE.DOWNLOADS, entry);
     // Real download: fetch the stream into a blob.
     void (async () => {
       try {
-        const res = await fetch(streamUrl(a.videoId));
+        const res = await fetch(streamUrl(videoId));
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const total = Number(res.headers.get('content-length') || 0);
         let blob: Blob;

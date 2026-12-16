@@ -37,7 +37,7 @@ class BrowserWindowStub {
       }
     }
   }
-  async startResizeDragging(): Promise<void> {
+  async startResizeDragging(_direction?: unknown): Promise<void> {
     /* no native window in the browser */
   }
   async startDragging(): Promise<void> {

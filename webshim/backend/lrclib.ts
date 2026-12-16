@@ -51,7 +51,7 @@ function parseLrcLineTime(tag: string): number | null {
 }
 
 /** Parse an LRC document (possibly with enhanced word timings) into backend lines. */
-export function parseLrc(lrc: string): BackendLyricsResult['lines'] {
+export function parseLrc(lrc: string): NonNullable<BackendLyricsResult['lines']> {
   const lines: NonNullable<BackendLyricsResult['lines']> = [];
   const rawLines = lrc.split(/\r?\n/);
   for (const raw of rawLines) {
@@ -61,7 +61,7 @@ export function parseLrc(lrc: string): BackendLyricsResult['lines'] {
     for (const tag of timeTags) {
       const timeMs = parseLrcLineTime(tag[1]);
       if (timeMs === null) continue;
-      let syllables: BackendLyricsResult['lines'][number]['syllables'];
+      let syllables: NonNullable<BackendLyricsResult['lines']>[number]['syllables'];
       // Enhanced LRC word timing: <mm:ss.xx> inside the line text.
       const wordMatches = [...text.matchAll(/<(\d{1,2}:\d{1,2}(?:[.:]\d{1,3})?)>([^<]*)/g)];
       if (wordMatches.length > 1) {
@@ -209,8 +209,8 @@ export async function lrclibFetch(opts: {
           if (loose) {
             // Title-only pass (covers/remixes): the base song's lyrics apply.
             s = titleMatches(scoreTitle, h.trackName) * 2;
-            if (durationSec > 0 && h.duration) {
-              const diff = Math.abs(h.duration - durationSec);
+            if ((durationSec ?? 0) > 0 && h.duration) {
+              const diff = Math.abs(h.duration - (durationSec ?? 0));
               if (diff <= 3) s += 5;
               else if (diff <= 12) s += 2;
               else if (diff > 45) s -= 3;
