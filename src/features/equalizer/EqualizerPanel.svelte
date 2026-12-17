@@ -264,7 +264,7 @@
       </div>
 
       <div
-        class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-2 py-3 transition-opacity {isProcessing
+        class="eq-bands-card rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-2 py-3 transition-opacity {isProcessing
           ? ''
           : 'opacity-55'}"
       >
@@ -283,9 +283,9 @@
             {@const val = featuresStore.eqBands[idx] ?? 0}
             <div class="flex min-w-0 flex-col items-center">
               <span
-                class="flex h-5 items-start text-[9.5px] font-semibold tabular-nums {val === 0
+                class="eq-band-val flex h-5 items-start text-[9.5px] font-semibold tabular-nums {val === 0
                   ? 'text-[var(--lw-text-tertiary)]'
-                  : 'text-[var(--lw-text-primary)]'}"
+                  : 'text-[var(--lw-text-primary)]'} {idx % 2 ? 'eq-band-val-odd' : ''}"
               >
                 {val === 0 ? '0' : fmtDb(val)}
               </span>
@@ -322,3 +322,17 @@
   </div>
   {/if}
 </WaveHaze>
+
+<style>
+  /* Narrow panels (e.g. the 390px dock strip) squeeze the 15 band columns
+     below the width of a "+6.0" label; stagger odd bands vertically so
+     neighbouring values never merge into unreadable text. */
+  .eq-bands-card {
+    container-type: inline-size;
+  }
+  @container (max-width: 420px) {
+    .eq-band-val-odd {
+      transform: translateY(9px);
+    }
+  }
+</style>
