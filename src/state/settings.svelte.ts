@@ -64,6 +64,14 @@ class SettingsStore {
   nowPlayingStyle = $state<NowPlayingStyle>('fullBleed');
   nowPlayingLyricsVisible = $state(true);
   nowPlayingAutoHideSec = $state(3);
+  /** Beat Glow — Lumn-style edge lighting that reacts to the beat, in album colours. */
+  beatGlowEnabled = $state(true);
+  /** 0..1 glow thickness/intensity preference. */
+  beatGlowIntensity = $state(0.6);
+  /** Verci-style lyrics font family (empty = app default). */
+  lyricsFont = $state('');
+  /** Verci-style lyric highlight colour: 'album' follows the cover, or a hex colour. */
+  lyricsColor = $state('album');
   miniPlayerStyle = $state<MiniPlayerStyle>('classic');
   /** Plugin theme may restyle the mini player; off keeps the app's own mini player look. */
   miniPlayerThemed = $state(false);
@@ -260,7 +268,7 @@ class SettingsStore {
       if (typeof all.uiScale === 'number' && all.uiScale > 0) this.uiScale = all.uiScale;
       if (typeof all.nowPlayingStyle === 'string') {
         const nps = all.nowPlayingStyle as NowPlayingStyle;
-        if (nps === 'fullBleed' || nps === 'minimal' || nps === 'standard') {
+        if (nps === 'fullBleed' || nps === 'minimal' || nps === 'standard' || nps === 'turntable') {
           this.nowPlayingStyle = nps;
         }
       }
@@ -270,6 +278,12 @@ class SettingsStore {
       if (typeof all.nowPlayingAutoHideSec === 'number') {
         this.nowPlayingAutoHideSec = all.nowPlayingAutoHideSec;
       }
+      if (typeof all.beatGlowEnabled === 'boolean') this.beatGlowEnabled = all.beatGlowEnabled;
+      if (typeof all.beatGlowIntensity === 'number') {
+        this.beatGlowIntensity = Math.min(1, Math.max(0.1, all.beatGlowIntensity));
+      }
+      if (typeof all.lyricsFont === 'string') this.lyricsFont = all.lyricsFont;
+      if (typeof all.lyricsColor === 'string') this.lyricsColor = all.lyricsColor;
       if (typeof all.miniPlayerThemed === 'boolean') this.miniPlayerThemed = all.miniPlayerThemed;
       if (typeof all.tilingWindowManager === 'boolean') this.tilingWindowManager = all.tilingWindowManager;
       if (typeof all.miniPlayerStyle === 'string') {

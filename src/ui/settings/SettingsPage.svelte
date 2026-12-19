@@ -527,6 +527,18 @@
     }
   }
 
+  // Verci-style lyric typography choices.
+  const LYRIC_FONT_SETTINGS_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+    { value: '', label: 'App default' },
+    { value: "'Segoe UI', system-ui, sans-serif", label: 'Segoe UI' },
+    { value: 'Georgia, serif', label: 'Georgia' },
+    { value: "'Times New Roman', serif", label: 'Times New Roman' },
+    { value: "'Courier New', monospace", label: 'Courier New' },
+    { value: "Impact, 'Arial Black', sans-serif", label: 'Impact' },
+    { value: "'Comic Sans MS', cursive", label: 'Comic Sans' },
+    { value: "'Brush Script MT', cursive", label: 'Brush Script' },
+  ];
+
   function miniPlayerSubtitle(style: MiniPlayerStyle): string {
     switch (style) {
       case 'compact':
@@ -1338,6 +1350,71 @@
         </div>
       </div>
 
+      <div id="settings-group-lyrics.typography" class="ak-settings-group" data-spotlight={highlightId === 'lyrics.typography'}>
+        {@render groupHeader('Lyric typography', 'Font and highlight colour for the karaoke lyrics')}
+        <div class="ak-settings-group-body space-y-3">
+          <div class="settings-behaviour-row">
+            <div class="min-w-0 flex-1">
+              <div class="text-[13.5px] font-semibold">Lyric font</div>
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
+                The typeface words are sung in — from system UI to serif display.
+              </div>
+            </div>
+            <div class="w-[220px] shrink-0">
+              <Select
+                expanded
+                label="Lyric font"
+                value={settingsStore.lyricsFont}
+                options={LYRIC_FONT_SETTINGS_OPTIONS.map((f) => ({ value: f.value, label: f.label }))}
+                onchange={(v) => {
+                  settingsStore.lyricsFont = v;
+                  settingsStore.saveStringPref('ak_lyrics_font', v);
+                }}
+              />
+            </div>
+          </div>
+          <div class="settings-behaviour-row">
+            <div class="min-w-0 flex-1">
+              <div class="text-[13.5px] font-semibold">Highlight colour</div>
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
+                {settingsStore.lyricsColor === 'album'
+                  ? 'Matches the current cover — every album gets its own colour.'
+                  : settingsStore.lyricsColor === 'accent'
+                    ? 'Follows the app accent colour.'
+                    : 'A fixed colour of your choice.'}
+              </div>
+            </div>
+            <div class="w-[220px] shrink-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <Buttons
+                  variant="toggle"
+                  active={settingsStore.lyricsColor === 'album'}
+                  onclick={() => {
+                    settingsStore.lyricsColor = 'album';
+                    settingsStore.saveStringPref('ak_lyrics_color', 'album');
+                  }}
+                >
+                  Match album
+                </Buttons>
+                {#each ['#ffffff', '#fbbf24', '#4ade80', '#60a5fa', '#f472b6', '#f87171'] as hex (hex)}
+                  <button
+                    type="button"
+                    aria-label={`Lyric colour ${hex}`}
+                    aria-pressed={settingsStore.lyricsColor === hex}
+                    class="h-7 w-7 cursor-pointer rounded-full border transition {settingsStore.lyricsColor === hex ? 'border-white/90 ring-2 ring-[var(--ak-accent)]/60 scale-110' : 'border-white/25 hover:scale-105'}"
+                    style="background: {hex}"
+                    onclick={() => {
+                      settingsStore.lyricsColor = hex;
+                      settingsStore.saveStringPref('ak_lyrics_color', hex);
+                    }}
+                  ></button>
+                {/each}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div id="settings-group-lyrics.timing" class="ak-settings-group" data-spotlight={highlightId === 'lyrics.timing'}>
         {@render groupHeader('Timing', 'Synced lyrics providers')}
         <div class="ak-settings-group-body space-y-3">
@@ -1836,6 +1913,46 @@
                 ? 'A calm tone from the artwork that follows your theme (light in Pearl).'
                 : 'Vivid colours from the artwork on a dark stage with white text. Looks the same in every theme.'}
           </p>
+        </div>
+      </div>
+
+      <!-- Beat Glow (Lumn-style rim lighting) -->
+      <div id="settings-group-appearance.beatglow" class="ak-settings-group" data-spotlight={highlightId === 'appearance.beatglow'}>
+        {@render groupHeader('Beat Glow', 'Edge lighting that reacts to the beat, in the album’s colours')}
+        <div class="ak-settings-group-body space-y-3">
+          <div class="flex items-center justify-between gap-3 py-1">
+            <div class="min-w-0 flex-1">
+              <div class="text-[13.5px] font-semibold">Enable Beat Glow</div>
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
+                The screen edges light up with every beat — colours taken from the current cover. No microphone, no recording: it reads the audio the app is already playing.
+              </div>
+            </div>
+            <Switch
+              label="Enable Beat Glow"
+              checked={settingsStore.beatGlowEnabled}
+              onchange={(v) => {
+                settingsStore.beatGlowEnabled = v;
+                settingsStore.saveBoolPref('ak_beat_glow_enabled', v);
+              }}
+            />
+          </div>
+          <div class:opacity-45={!settingsStore.beatGlowEnabled}>
+            <div class="text-[13.5px] font-semibold">Glow intensity</div>
+            <div class="mt-2 flex gap-1.5">
+              {#each [{ v: 0.25, label: 'Subtle' }, { v: 0.6, label: 'Balanced' }, { v: 1.0, label: 'Vivid' }] as opt (opt.label)}
+                <Buttons
+                  variant="toggle"
+                  active={Math.abs(settingsStore.beatGlowIntensity - opt.v) < 0.01}
+                  onclick={() => {
+                    settingsStore.beatGlowIntensity = opt.v;
+                    settingsStore.saveDoublePref('ak_beat_glow_intensity', opt.v);
+                  }}
+                >
+                  {opt.label}
+                </Buttons>
+              {/each}
+            </div>
+          </div>
         </div>
       </div>
 

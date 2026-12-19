@@ -341,7 +341,7 @@
           {#if moods === null}
             {#each Array(MOOD_TILE_COUNT) as _, i (i)}<div class="ak-skeleton mood-skeleton"></div>{/each}
           {:else}
-            {#each moods as chip, i (chip.params)}
+            {#each moods as chip, i (`${chip.browseId}-${chip.params}-${i}`)}
               <MoodTile {chip} index={i} onclick={() => router.navigate(moodPath(chip, i))} />
             {/each}
           {/if}

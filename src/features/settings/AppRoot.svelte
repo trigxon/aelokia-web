@@ -18,6 +18,7 @@
   import AnnouncementBanner from '$src/ui/admin/AnnouncementBanner.svelte';
   import MaintenanceScreen from '$src/ui/admin/MaintenanceScreen.svelte';
   import AppShell from '$src/ui/app_shell/AppShell.svelte';
+  import BeatGlow from '$src/features/visuals/BeatGlow.svelte';
   import { attachWaveHotkeys } from '$src/ui/app_shell/waveHotkeys';
   import { artworkPalette } from './artworkPalette.svelte';
   import { syncThemeDocument } from './themeController.svelte';
@@ -284,6 +285,10 @@
 {:else}
   <AnnouncementBanner />
   <AuthGate>
+    <!-- Beat Glow (Lumn-style rim lighting) — pure light, above everything. -->
+    {#if settingsStore.beatGlowEnabled}
+      <BeatGlow intensity={settingsStore.beatGlowIntensity} />
+    {/if}
     <AppShell />
   </AuthGate>
 {/if}

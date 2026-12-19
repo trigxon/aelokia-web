@@ -13,6 +13,7 @@
   import { renderGovernor } from '$src/app/renderGovernor.svelte';
   import { playerStore } from '$src/state/player.svelte';
   import { settingsStore } from '$src/state/settings.svelte';
+  import { paletteOfArtwork } from '$src/features/visuals/paletteOfArtwork';
   import type { LyricLine } from '$src/state/types';
   import Buttons from '$src/ui/components/Buttons.svelte';
   import LyricsShareCard from '$src/ui/lyrics/LyricsShareCard.svelte';
@@ -55,6 +56,32 @@
   let doc = $derived(track ? featuresStore.getLyrics(track.id) : null);
   let errorMsg = $derived(track ? featuresStore.lyricsErrorByTrack[track.id] : undefined);
   let offsetMs = $derived(track ? featuresStore.getLyricsOffset(track.id) : 0);
+
+  // Verci-style lyric colour: manual hex, app accent, or "match the album
+  // cover" — the cover's most vibrant hue (cached, CORS-safe extraction).
+  let albumInk = $state<string | null>(null);
+  $effect(() => {
+    const url = track?.artworkUrl ?? '';
+    const want = settingsStore.lyricsColor === 'album';
+    if (!url || !want) {
+      albumInk = null;
+      return;
+    }
+    let alive = true;
+    void paletteOfArtwork(url).then((p) => {
+      if (alive && p) albumInk = p.vibrant;
+    });
+    return () => {
+      alive = false;
+    };
+  });
+  let lyricInkColor = $derived.by(() => {
+    const choice = settingsStore.lyricsColor;
+    if (choice === 'album') return albumInk ?? 'var(--ak-text-primary)';
+    if (choice === 'accent') return 'var(--ak-accent-ink)';
+    if (/^#[0-9a-fA-F]{3,8}$/.test(choice)) return choice;
+    return 'var(--ak-text-primary)';
+  });
 
   let rawFontSize = $derived((fontSize ?? (compact ? 26 : 36)) * featuresStore.lyricsFontScale);
   let viewportWidth = $state(0);
@@ -913,6 +940,8 @@
   class:over-video={overVideo}
   onpointerenter={pokeControls}
   onpointermove={pokeControls}
+  style:font-family={settingsStore.lyricsFont || undefined}
+  style:--ak-lyric-ink={lyricInkColor}
   class="ak-karaoke-root relative flex h-full min-h-0 w-full flex-col"
 >
   <!-- 1. OG Flutter `_KaraokeToolbar` (auto-hides on idle, stays visible on empty/instrumental so source switcher works) -->

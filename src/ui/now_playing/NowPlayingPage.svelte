@@ -16,6 +16,7 @@
   import ImmersivePlayerDock from './ImmersivePlayerDock.svelte';
   import NowPlayingFullBleedView from './NowPlayingFullBleedView.svelte';
   import NowPlayingMinimalView from './NowPlayingMinimalView.svelte';
+  import NowPlayingTurntableView from './NowPlayingTurntableView.svelte';
   import NowPlayingOverflowMenu from './NowPlayingOverflowMenu.svelte';
 
   let { active = true }: { active?: boolean } = $props();
@@ -180,6 +181,14 @@
       onArtworkLoad={rememberCover}
       onToggleLyrics={toggleLyrics}
       onClose={close}
+    />
+  {:else if settingsStore.nowPlayingStyle === 'turntable'}
+    <NowPlayingTurntableView
+      {active}
+      {lyricsVisible}
+      {ambientArtworkUrl}
+      onArtworkLoad={rememberCover}
+      onToggleLyrics={toggleLyrics}
     />
   {:else}
     {#if ambientEnabled && active}

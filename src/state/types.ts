@@ -1,6 +1,6 @@
 export type RepeatMode = 'off' | 'all' | 'one';
 export type AudioQualityTier = 'dataSaver' | 'high' | 'cdFlac' | 'hiRes96' | 'hiRes192' | 'atmos';
-export type NowPlayingStyle = 'standard' | 'minimal' | 'fullBleed';
+export type NowPlayingStyle = 'standard' | 'minimal' | 'fullBleed' | 'turntable';
 
 export interface Track {
   id: string;

@@ -64,6 +64,11 @@ const DEFAULTS: PrefsData = {
   nowPlayingStyle: 'fullBleed',
   nowPlayingLyricsVisible: true,
   nowPlayingAutoHideSec: 3,
+  // Beat Glow (Lumn-style rim lighting) + lyrics studio prefs (Verci-style).
+  beatGlowEnabled: true,
+  beatGlowIntensity: 0.6,
+  lyricsFont: '',
+  lyricsColor: 'album',
   dynamicNowPlaying: false,
   closeToTray: true,
   miniPlayerStyle: 'classic',

@@ -14,6 +14,7 @@
   import { formatVideoQualityLabel } from '$src/state/videoQuality';
   import { waveTooltip } from '$src/ui/components/tooltip';
   import LyricsShareCard from '$src/ui/lyrics/LyricsShareCard.svelte';
+  import PlayerStatusPanel from './PlayerStatusPanel.svelte';
   import WaveIcon, { type WaveIconName } from '$src/ui/theme/WaveIcon.svelte';
   import { immersiveState } from './immersive.svelte';
   import { NOW_PLAYING_STYLES } from './nowPlayingStyle';
@@ -38,7 +39,7 @@
     onToggleFocus,
   }: Props = $props();
 
-  type SubmenuKey = 'source' | 'romanisation' | 'translation' | 'textSize' | 'animation' | 'videoQuality' | null;
+  type SubmenuKey = 'source' | 'romanisation' | 'translation' | 'textSize' | 'animation' | 'font' | 'lyricColor' | 'videoQuality' | null;
 
   let open = $state(false);
   let activeSubmenu = $state<SubmenuKey>(null);
@@ -60,6 +61,7 @@
       (LYRICS_PROVIDERS.find((p) => p.id === effectiveProviderId)?.label ?? 'Auto')
   );
   let shareLines = $state<string[] | null>(null);
+  let statusOpen = $state(false);
   let translationLabel = $derived(
     LYRICS_TRANSLATION_OPTIONS.find((t) => t.id === featuresStore.lyricsTranslationLang)?.label ?? 'Off'
   );
@@ -72,6 +74,35 @@
   );
   let animationLabel = $derived(
     LYRICS_ANIMATION_OPTIONS.find((a) => a.id === featuresStore.lyricsAnimation)?.label ?? 'Apple Fluid'
+  );
+
+  // Verci-style lyric typography: font family + highlight colour.
+  const LYRIC_FONT_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+    { value: '', label: 'App default' },
+    { value: "'Segoe UI', system-ui, sans-serif", label: 'Segoe UI' },
+    { value: 'Georgia, serif', label: 'Georgia' },
+    { value: "'Times New Roman', serif", label: 'Times' },
+    { value: "'Courier New', monospace", label: 'Courier' },
+    { value: "'Comic Sans MS', cursive", label: 'Comic Sans' },
+    { value: "Impact, 'Arial Black', sans-serif", label: 'Impact' },
+    { value: "'Brush Script MT', cursive", label: 'Brush Script' },
+  ];
+  let lyricFontLabel = $derived(
+    LYRIC_FONT_OPTIONS.find((f) => f.value === settingsStore.lyricsFont)?.label ?? 'App default'
+  );
+
+  const LYRIC_COLOR_OPTIONS: ReadonlyArray<{ value: string; label: string }> = [
+    { value: 'album', label: 'Match the album cover' },
+    { value: 'accent', label: 'App accent' },
+    { value: '#ffffff', label: 'White' },
+    { value: '#fbbf24', label: 'Amber' },
+    { value: '#4ade80', label: 'Green' },
+    { value: '#60a5fa', label: 'Blue' },
+    { value: '#f472b6', label: 'Pink' },
+    { value: '#f87171', label: 'Red' },
+  ];
+  let lyricColorLabel = $derived(
+    LYRIC_COLOR_OPTIONS.find((c) => c.value === settingsStore.lyricsColor)?.label ?? 'Match the album cover'
   );
 
   function clearTimers() {
@@ -532,6 +563,114 @@
 
       <div class="ak-menu-sep"></div>
 
+      <!-- Lyric font (Verci-style "Make it yours") -->
+      <div
+        role="presentation"
+        class="relative"
+        onpointerenter={() => hoverSubmenu('font')}
+        onpointerleave={scheduleCloseSubmenu}
+      >
+        <button
+          type="button"
+          data-highlighted={activeSubmenu === 'font'}
+          onclick={() => openSubmenuNow('font')}
+          class="ak-menu-row"
+        >
+          <WaveIcon name="fontSize" size={15} class={settingsStore.lyricsFont ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-secondary)]'} />
+          <span class="min-w-0 flex-1 truncate font-medium">Lyric font</span>
+          <span class="max-w-[116px] truncate text-[12px] {settingsStore.lyricsFont ? 'font-semibold text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'}">{lyricFontLabel}</span>
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
+        </button>
+
+        {#if activeSubmenu === 'font'}
+          <div
+            role="menu"
+            tabindex="-1"
+            use:clampSubmenu
+            onpointerenter={clearTimers}
+            onpointerleave={scheduleCloseSubmenu}
+            class="absolute top-[-4px] right-full z-50 w-[204px] pr-2.5"
+          >
+            <div class="ak-flyout-surface">
+              <div class="flyout-scroll max-h-[332px] overflow-y-auto">
+                {#each LYRIC_FONT_OPTIONS as f (f.value)}
+                  <button
+                    type="button"
+                    onclick={() => {
+                      settingsStore.lyricsFont = f.value;
+                      settingsStore.saveStringPref('ak_lyrics_font', f.value);
+                      closeMenu();
+                    }}
+                    class="ak-menu-row"
+                    style={f.value ? `font-family: ${f.value}` : ''}
+                  >
+                    <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
+                      {#if settingsStore.lyricsFont === f.value}<WaveIcon name="check" size={12} />{/if}
+                    </span>
+                    <span class="min-w-0 flex-1 truncate">{f.label}</span>
+                  </button>
+                {/each}
+              </div>
+            </div>
+          </div>
+        {/if}
+      </div>
+
+      <!-- Lyric colour (Verci-style: manual hex or match-the-album) -->
+      <div
+        role="presentation"
+        class="relative"
+        onpointerenter={() => hoverSubmenu('lyricColor')}
+        onpointerleave={scheduleCloseSubmenu}
+      >
+        <button
+          type="button"
+          data-highlighted={activeSubmenu === 'lyricColor'}
+          onclick={() => openSubmenuNow('lyricColor')}
+          class="ak-menu-row"
+        >
+          <WaveIcon name="brush" size={15} class={settingsStore.lyricsColor !== 'album' ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-secondary)]'} />
+          <span class="min-w-0 flex-1 truncate font-medium">Lyric colour</span>
+          <span class="max-w-[116px] truncate text-[12px] {settingsStore.lyricsColor !== 'album' ? 'font-semibold text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'}">{lyricColorLabel}</span>
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
+        </button>
+
+        {#if activeSubmenu === 'lyricColor'}
+          <div
+            role="menu"
+            tabindex="-1"
+            use:clampSubmenu
+            onpointerenter={clearTimers}
+            onpointerleave={scheduleCloseSubmenu}
+            class="absolute top-[-4px] right-full z-50 w-[212px] pr-2.5"
+          >
+            <div class="ak-flyout-surface">
+              {#each LYRIC_COLOR_OPTIONS as c (c.value)}
+                <button
+                  type="button"
+                  onclick={() => {
+                    settingsStore.lyricsColor = c.value;
+                    settingsStore.saveStringPref('ak_lyrics_color', c.value);
+                    closeMenu();
+                  }}
+                  class="ak-menu-row"
+                >
+                  <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
+                    {#if settingsStore.lyricsColor === c.value}<WaveIcon name="check" size={12} />{/if}
+                  </span>
+                  {#if c.value !== 'album' && c.value !== 'accent'}
+                    <span class="h-3.5 w-3.5 shrink-0 rounded-full border border-white/25" style="background: {c.value}"></span>
+                  {/if}
+                  <span class="min-w-0 flex-1 truncate">{c.label}</span>
+                </button>
+              {/each}
+            </div>
+          </div>
+        {/if}
+      </div>
+
+      <div class="ak-menu-sep"></div>
+
       <!-- 3. View toggles: one row of tiles instead of a row each -->
       {#snippet tile(icon: WaveIconName, label: string, on: boolean, title: string, onclick: () => void, disabled = false)}
         <button
@@ -572,6 +711,11 @@
           () => musicVideoStore.toggleVideo(),
           settingsStore.musicVideoEnabled && musicVideoStore.resolved && !musicVideoStore.hasVideo
         )}
+        {@render tile('visualizer', 'Glow', settingsStore.beatGlowEnabled, settingsStore.beatGlowEnabled ? 'Beat Glow: edge lighting reacts to the beat' : 'Beat Glow: off', () => {
+          const next = !settingsStore.beatGlowEnabled;
+          settingsStore.beatGlowEnabled = next;
+          settingsStore.saveBoolPref('ak_beat_glow_enabled', next);
+        })}
       </div>
 
       <!-- Video quality -->
@@ -670,7 +814,7 @@
         onpointerenter={scheduleCloseSubmenu}
         class="px-2.5 pt-0.5 pb-1.5"
       >
-        <div aria-label="Now playing style" role="group" class="grid grid-cols-3 gap-0.5 rounded-[8px] border border-white/10 bg-white/8 p-[3px]">
+        <div aria-label="Now playing style" role="group" class="grid grid-cols-4 gap-0.5 rounded-[8px] border border-white/10 bg-white/8 p-[3px]">
           {#each NOW_PLAYING_STYLES as style (style.id)}
             {@const selected = settingsStore.nowPlayingStyle === style.id}
             <button
@@ -685,9 +829,27 @@
           {/each}
         </div>
       </div>
+
+      <!-- 5. Player status diagnostics (Verci-style: "No lyrics? Now you can see why") -->
+      <div role="presentation" onpointerenter={scheduleCloseSubmenu} class="px-1 pt-0.5 pb-1">
+        <button
+          type="button"
+          onclick={() => {
+            statusOpen = true;
+            closeMenu();
+          }}
+          class="ak-menu-row"
+        >
+          <WaveIcon name="gauge" size={15} class="text-[var(--ak-text-secondary)]" />
+          <span class="min-w-0 flex-1 truncate font-medium">Player status</span>
+          <span class="text-[12px] text-[var(--ak-text-tertiary)]">Diagnostics</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>
+
+<PlayerStatusPanel open={statusOpen} onClose={() => (statusOpen = false)} />
 
 <LyricsShareCard
   open={shareLines !== null}
