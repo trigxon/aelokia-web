@@ -1,18 +1,18 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-19T14:32:41.658Z",
+  "publishedAt": "2026-12-19T14:34:28.474Z",
   "publishedBy": "admin",
   "maintenance": {
-    "enabled": false
+    "enabled": true
   },
   "announcements": [
     {
       "id": "amxuintau",
-      "text": "Welcome to AELOKIA — Music, unbounded. Made by Developer Pathan.",
+      "text": "Welcome to AELOKIA â Music, unbounded. Made by Developer Pathan.",
       "style": "purple",
       "dismissible": true,
       "enabled": true,
-      "icon": "🎧"
+      "icon": "ð§"
     }
   ],
   "flags": {},
