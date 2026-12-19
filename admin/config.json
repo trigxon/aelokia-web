@@ -1,10 +1,9 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-19T14:38:53.900Z",
+  "publishedAt": "2026-12-19T14:44:10.510Z",
   "publishedBy": "admin",
   "maintenance": {
-    "enabled": true,
-    "message": "We are tuning the waves. Back in a few minutes — Developer Pathan."
+    "enabled": false
   },
   "announcements": [
     {
