@@ -39,8 +39,10 @@ export const DEFAULT_REMOTE_CONFIG: RemoteConfig = {
   homeShelves: {},
 };
 
-// Two CDN sources for the published config; the freshest valid one wins.
+// Primary source is the same-origin /api/config function (no CDN, ≤60 s cache);
+// the public CDNs act as fallbacks if the function is unreachable.
 const CONFIG_URLS = [
+  '/api/config',
   'https://cdn.jsdelivr.net/gh/trigxon/aelokia-web@main/admin/config.json',
   'https://raw.githubusercontent.com/trigxon/aelokia-web/main/admin/config.json',
 ];

@@ -48,7 +48,7 @@ class AdminDraft {
       this.config = next;
       this.lastPublishAt = next.publishedAt ?? '';
       this.dirty = false;
-      this.flash('Published — visitors pick it up within a minute.', 'ok');
+      this.flash('Published — visitors pick it up within a minute or two.', 'ok');
     } else {
       this.flash('Publish failed — check the GitHub token permissions and try again.', 'error');
     }
