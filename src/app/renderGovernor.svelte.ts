@@ -25,8 +25,8 @@ class RenderGovernor {
     const sync = () => {
       this.focused = document.hasFocus();
       this.visible = !document.hidden;
-      // Paused CSS animations cost nothing per frame; see app.css `[data-lw-render='frozen']`.
-      root.dataset.lwRender = this.focused && this.visible ? 'live' : 'frozen';
+      // Paused CSS animations cost nothing per frame; see app.css `[data-ak-render='frozen']`.
+      root.dataset.akRender = this.focused && this.visible ? 'live' : 'frozen';
     };
     sync();
     window.addEventListener('focus', sync);

@@ -206,7 +206,7 @@
     <div class="flex items-center justify-between gap-3 pb-1">
       <div class="min-w-0 flex-1">
         <div class="text-[13.5px] font-semibold">Primary scrobbler</div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">
           Used for Stats, History, Home, and Top Artists/Albums.
         </div>
       </div>
@@ -223,7 +223,7 @@
           ]}
           onchange={(v) => {
             settingsStore.primaryScrobbler = v;
-            settingsStore.saveStringPref('lw_primary_scrobbler', v);
+            settingsStore.saveStringPref('ak_primary_scrobbler', v);
           }}
         />
       </div>
@@ -232,10 +232,10 @@
 
   <!-- Last.fm -->
   <div>
-    <div class="text-[13.5px] font-semibold text-[var(--lw-text-primary)]">Last.fm</div>
+    <div class="text-[13.5px] font-semibold text-[var(--ak-text-primary)]">Last.fm</div>
     {#if settingsStore.lastfmConnected}
       <div class="mt-1.5 flex items-center gap-2">
-        <WaveIcon name="check" size={14} class="text-[var(--lw-accent-ink)]" />
+        <WaveIcon name="check" size={14} class="text-[var(--ak-accent-ink)]" />
         <span class="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
           Last.fm connected as @{settingsStore.lastfmUser}
         </span>
@@ -244,7 +244,7 @@
         </Buttons>
       </div>
     {:else}
-      <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+      <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
         Connect with your Last.fm account and personal API keys from last.fm/api/account/create.
       </p>
       {#if !settingsStore.lastfmConfigured || editingLfmKeys}
@@ -273,15 +273,15 @@
           <button
             type="button"
             onclick={onOpenGuide}
-            class="cursor-pointer text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline"
+            class="cursor-pointer text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline"
           >
             How to get personal Last.fm API keys…
           </button>
         </div>
       {:else}
         <div class="mt-2 flex flex-wrap items-center gap-2">
-          <WaveIcon name="check" size={14} class="text-[var(--lw-accent-ink)]" />
-          <span class="min-w-0 flex-1 text-[12px] text-[var(--lw-text-secondary)]">
+          <WaveIcon name="check" size={14} class="text-[var(--ak-accent-ink)]" />
+          <span class="min-w-0 flex-1 text-[12px] text-[var(--ak-text-secondary)]">
             {handshake === null
               ? 'API keys saved — click Connect to authorize in browser.'
               : 'Approve AELOKIA in your browser, then click Finish.'}
@@ -320,17 +320,17 @@
         </div>
       {/if}
       {#if lfmError}
-        <p class="mt-1.5 text-[12px] text-[var(--lw-danger)]">{lfmError}</p>
+        <p class="mt-1.5 text-[12px] text-[var(--ak-danger)]">{lfmError}</p>
       {/if}
     {/if}
   </div>
 
   <!-- ListenBrainz -->
   <div>
-    <div class="text-[13.5px] font-semibold text-[var(--lw-text-primary)]">ListenBrainz</div>
+    <div class="text-[13.5px] font-semibold text-[var(--ak-text-primary)]">ListenBrainz</div>
     {#if settingsStore.listenBrainzConnected}
       <div class="mt-1.5 flex items-center gap-2">
-        <WaveIcon name="check" size={14} class="text-[var(--lw-accent-ink)]" />
+        <WaveIcon name="check" size={14} class="text-[var(--ak-accent-ink)]" />
         <span class="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
           ListenBrainz connected{settingsStore.listenBrainzUser ? ` as @${settingsStore.listenBrainzUser}` : ''}{settingsStore.listenBrainzServer ? ` · ${settingsStore.listenBrainzServer}` : ''}
         </span>
@@ -339,7 +339,7 @@
         </Buttons>
       </div>
     {:else}
-      <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+      <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
         Paste your user token from listenbrainz.org/settings. Leave the server empty unless you self-host (Maloja, Koito, …).
       </p>
       <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -359,17 +359,17 @@
         </Buttons>
       </div>
       {#if lbError}
-        <p class="mt-1.5 text-[12px] text-[var(--lw-danger)]">{lbError}</p>
+        <p class="mt-1.5 text-[12px] text-[var(--ak-danger)]">{lbError}</p>
       {/if}
     {/if}
   </div>
 
   <!-- Libre.fm -->
   <div>
-    <div class="text-[13.5px] font-semibold text-[var(--lw-text-primary)]">Libre.fm</div>
+    <div class="text-[13.5px] font-semibold text-[var(--ak-text-primary)]">Libre.fm</div>
     {#if settingsStore.libreFmConnected}
       <div class="mt-1.5 flex items-center gap-2">
-        <WaveIcon name="check" size={14} class="text-[var(--lw-accent-ink)]" />
+        <WaveIcon name="check" size={14} class="text-[var(--ak-accent-ink)]" />
         <span class="min-w-0 flex-1 truncate text-[13.5px] font-semibold">
           Libre.fm connected{settingsStore.libreFmUser ? ` as @${settingsStore.libreFmUser}` : ''}{settingsStore.libreFmServer ? ` · ${settingsStore.libreFmServer}` : ''}
         </span>
@@ -378,7 +378,7 @@
         </Buttons>
       </div>
     {:else}
-      <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+      <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
         Sign in with your Libre.fm account. The server field takes other GNU FM instances.
       </p>
       <div class="mt-2 flex flex-wrap items-center gap-2">
@@ -401,7 +401,7 @@
         </Buttons>
       </div>
       {#if lfError}
-        <p class="mt-1.5 text-[12px] text-[var(--lw-danger)]">{lfError}</p>
+        <p class="mt-1.5 text-[12px] text-[var(--ak-danger)]">{lfError}</p>
       {/if}
     {/if}
   </div>

@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte';
   import AuthGate from '$src/app/AuthGate.svelte';
+  import { router } from '$src/app/router.svelte';
   import { attachWindowLifecycle } from '$src/app/windowLifecycle';
   import { lyricsPlausibleDuration } from '$src/features/lyrics/lyricAdapter';
   import { ipcInvoke, ipcListen, isTauriRuntime } from '$src/lib/ipc';
+  import { track } from '$src/lib/beacon';
   import { pluginManager } from '$src/lib/plugins/pluginManager.svelte';
   import {
     featuresStore,
@@ -11,7 +13,10 @@
   } from '$src/state/features.svelte';
   import { libraryStore } from '$src/state/library.svelte';
   import { playerStore } from '$src/state/player.svelte';
+  import { remoteConfig } from '$src/state/remoteConfig.svelte';
   import { settingsStore } from '$src/state/settings.svelte';
+  import AnnouncementBanner from '$src/ui/admin/AnnouncementBanner.svelte';
+  import MaintenanceScreen from '$src/ui/admin/MaintenanceScreen.svelte';
   import AppShell from '$src/ui/app_shell/AppShell.svelte';
   import { attachWaveHotkeys } from '$src/ui/app_shell/waveHotkeys';
   import { artworkPalette } from './artworkPalette.svelte';
@@ -130,6 +135,29 @@
         };
       }
     });
+  });
+
+  // Remote supervision: announcements, maintenance mode and feature flags.
+  remoteConfig.start();
+  track('app_open');
+
+  // Anonymous usage beacons: page views + plays.
+  $effect(() => {
+    void router.path;
+    untrack(() => track('pageview'));
+  });
+
+  onMount(() => {
+    let wasPlaying = false;
+    const offPlay = playerStore.on('playState', (payload) => {
+      const isPlaying = Boolean((payload as { isPlaying?: boolean })?.isPlaying);
+      if (isPlaying && !wasPlaying) {
+        const t = playerStore.currentTrack;
+        if (t) track('play', { track: t.title, artist: t.artist });
+      }
+      wasPlaying = isPlaying;
+    });
+    return () => offPlay();
   });
 
   onMount(() => {
@@ -251,6 +279,11 @@
   });
 </script>
 
-<AuthGate>
-  <AppShell />
-</AuthGate>
+{#if remoteConfig.maintenanceActive}
+  <MaintenanceScreen />
+{:else}
+  <AnnouncementBanner />
+  <AuthGate>
+    <AppShell />
+  </AuthGate>
+{/if}

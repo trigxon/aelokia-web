@@ -32,7 +32,7 @@ export function extractAuthorGithub(author: PluginAuthor | undefined): string {
 }
 
 export function isOfficialPlugin(item: { source?: PluginSource; author?: PluginAuthor }): boolean {
-  return item.source === 'official' || extractAuthorGithub(item.author) === 'Clash-Projects';
+  return item.source === 'official' || extractAuthorGithub(item.author) === 'trigxon';
 }
 
 function cleanRelativePath(rel: string): string | null {
@@ -64,7 +64,7 @@ export function resolvePluginAssetUrl(
   useFallback = false
 ): string | null {
   // "@official/<path>": an asset the registry hosts itself, e.g. a Store preview for an external
-  // plugin whose own repo has none. Only ever resolves into Clash-Projects/lastwave-plugins.
+  // plugin whose own repo has none. Only ever resolves into this repository's plugin registry.
   if (relativePath.trim().startsWith(OFFICIAL_ASSET_PREFIX)) {
     const rel = cleanRelativePath(relativePath.trim().slice(OFFICIAL_ASSET_PREFIX.length));
     return rel ? `${useFallback ? OFFICIAL_CDN_BASE : OFFICIAL_RAW_BASE}/${rel}` : null;

@@ -357,8 +357,8 @@
     </header>
   {:else if loading}
     <div class="artist-hero artist-loading" role="status" aria-label="Loading artist">
-      <div class="lw-skeleton h-12 w-60 max-w-full rounded-[8px]"></div>
-      <div class="lw-skeleton mt-7 h-9 w-36 rounded-[10px]"></div>
+      <div class="ak-skeleton h-12 w-60 max-w-full rounded-[8px]"></div>
+      <div class="ak-skeleton mt-7 h-9 w-36 rounded-[10px]"></div>
     </div>
   {/if}
 
@@ -392,10 +392,10 @@
           <section aria-labelledby={id + '-latest-title'}>
             <div class="section-header"><h2 id={id + '-latest-title'}>Latest release</h2></div>
             <div class="latest-layout" aria-hidden="true">
-              <div class="lw-skeleton aspect-square w-full rounded-[10px]"></div>
+              <div class="ak-skeleton aspect-square w-full rounded-[10px]"></div>
               <div class="latest-copy">
-                <div class="lw-skeleton h-3 w-16 rounded"></div>
-                <div class="lw-skeleton h-5 w-full max-w-48 rounded"></div>
+                <div class="ak-skeleton h-3 w-16 rounded"></div>
+                <div class="ak-skeleton h-5 w-full max-w-48 rounded"></div>
               </div>
             </div>
           </section>
@@ -495,9 +495,9 @@
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
-    min-height: round(nearest, clamp(230px, 22cqw, 330px), var(--lw-px-step, 1px));
+    min-height: round(nearest, clamp(230px, 22cqw, 330px), var(--ak-px-step, 1px));
     overflow: hidden;
-    padding: round(nearest, clamp(24px, 4cqw, 60px), var(--lw-px-step, 1px));
+    padding: round(nearest, clamp(24px, 4cqw, 60px), var(--ak-px-step, 1px));
     background: #101719;
     color: #fff;
   }
@@ -528,8 +528,8 @@
   }
 
   .still-banner {
-    inset: 0 round(nearest, clamp(12px, 5cqw, 100px), var(--lw-px-step, 1px)) 0 auto;
-    width: round(nearest, min(58%, 780px), var(--lw-px-step, 1px));
+    inset: 0 round(nearest, clamp(12px, 5cqw, 100px), var(--ak-px-step, 1px)) 0 auto;
+    width: round(nearest, min(58%, 780px), var(--ak-px-step, 1px));
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
@@ -556,8 +556,8 @@
 
   .artwork-mode-toggle {
     position: absolute;
-    top: round(nearest, clamp(14px, 2cqw, 22px), var(--lw-px-step, 1px));
-    right: round(nearest, clamp(14px, 2.6cqw, 32px), var(--lw-px-step, 1px));
+    top: round(nearest, clamp(14px, 2cqw, 22px), var(--ak-px-step, 1px));
+    right: round(nearest, clamp(14px, 2.6cqw, 32px), var(--ak-px-step, 1px));
     z-index: 1;
     display: inline-flex;
     align-items: center;
@@ -573,8 +573,8 @@
     font-size: 12px;
     font-weight: 550;
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast) var(--ease-native),
-      border-color var(--lw-motion-fast) var(--ease-native);
+    transition: background-color var(--ak-motion-fast) var(--ease-native),
+      border-color var(--ak-motion-fast) var(--ease-native);
   }
 
   .artwork-mode-toggle:hover {
@@ -588,12 +588,12 @@
   }
 
   .artist-identity {
-    max-width: round(nearest, min(760px, 66%), var(--lw-px-step, 1px));
+    max-width: round(nearest, min(760px, 66%), var(--ak-px-step, 1px));
   }
 
   .artist-identity h1 {
     margin: 0;
-    font-size: round(nearest, clamp(36px, 5cqw, 82px), var(--lw-px-step, 1px));
+    font-size: round(nearest, clamp(36px, 5cqw, 82px), var(--ak-px-step, 1px));
     font-weight: 750;
     line-height: 1.03;
     letter-spacing: -0.035em;
@@ -604,7 +604,7 @@
   .artist-identity .artist-listeners {
     margin: 8px 0 0;
     color: #e1e8e9;
-    font-size: round(nearest, clamp(14px, 1.25cqw, 19px), var(--lw-px-step, 1px));
+    font-size: round(nearest, clamp(14px, 1.25cqw, 19px), var(--ak-px-step, 1px));
   }
 
   .artist-identity .artist-description {
@@ -616,7 +616,7 @@
     max-width: 60ch;
     margin: 8px 0 0;
     color: rgb(225 232 233 / 82%);
-    font-size: round(nearest, clamp(13px, 1.05cqw, 15px), var(--lw-px-step, 1px));
+    font-size: round(nearest, clamp(13px, 1.05cqw, 15px), var(--ak-px-step, 1px));
     line-height: 1.45;
   }
 
@@ -656,7 +656,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px 12px;
-    margin-top: round(nearest, clamp(16px, 2.1cqw, 26px), var(--lw-px-step, 1px));
+    margin-top: round(nearest, clamp(16px, 2.1cqw, 26px), var(--ak-px-step, 1px));
   }
 
   .artist-actions :global(.artist-play) {
@@ -696,8 +696,8 @@
   .artist-content {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: round(nearest, clamp(32px, 3.5cqw, 48px), var(--lw-px-step, 1px));
-    padding: 24px round(nearest, clamp(18px, 2.6cqw, 42px), var(--lw-px-step, 1px)) 36px;
+    gap: round(nearest, clamp(32px, 3.5cqw, 48px), var(--ak-px-step, 1px));
+    padding: 24px round(nearest, clamp(18px, 2.6cqw, 42px), var(--ak-px-step, 1px)) 36px;
   }
 
   .artist-overview {
@@ -724,7 +724,7 @@
   .popular-shelf :global(h2),
   .release-shelf :global(h2) {
     margin: 0;
-    font-size: round(nearest, clamp(19px, 1.7cqw, 26px), var(--lw-px-step, 1px));
+    font-size: round(nearest, clamp(19px, 1.7cqw, 26px), var(--ak-px-step, 1px));
     font-weight: 700;
     line-height: 1.2;
     letter-spacing: -0.024em;
@@ -735,11 +735,11 @@
   }
 
   .popular-shelf :global(.shelf-all) {
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
   .artist-tracks :global(.track-row) {
-    --artist-track-height: round(nearest, clamp(52px, 4.6cqw, 64px), var(--lw-px-step, 1px));
+    --artist-track-height: round(nearest, clamp(52px, 4.6cqw, 64px), var(--ak-px-step, 1px));
     position: relative;
   }
 
@@ -748,31 +748,31 @@
     inset: 0 8px auto 60px;
     height: 1px;
     content: '';
-    background: var(--lw-outline-soft);
+    background: var(--ak-outline-soft);
     pointer-events: none;
   }
 
   .latest-release,
   .latest-layout {
     display: grid;
-    grid-template-columns: round(nearest, clamp(100px, 12cqw, 176px), var(--lw-px-step, 1px)) minmax(0, 1fr);
+    grid-template-columns: round(nearest, clamp(100px, 12cqw, 176px), var(--ak-px-step, 1px)) minmax(0, 1fr);
     align-items: center;
-    gap: round(nearest, clamp(12px, 1.6cqw, 22px), var(--lw-px-step, 1px));
+    gap: round(nearest, clamp(12px, 1.6cqw, 22px), var(--ak-px-step, 1px));
     width: 100%;
     max-width: 530px;
     border-radius: 12px;
     padding: 8px;
-    background: var(--lw-surface);
+    background: var(--ak-surface);
   }
 
   .latest-release {
     text-align: left;
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast) var(--ease-native);
+    transition: background-color var(--ak-motion-fast) var(--ease-native);
   }
 
   .latest-release:hover {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 
   .latest-copy {
@@ -785,8 +785,8 @@
   }
 
   .latest-name {
-    color: var(--lw-text-primary);
-    font-size: round(nearest, clamp(16px, 1.6cqw, 22px), var(--lw-px-step, 1px));
+    color: var(--ak-text-primary);
+    font-size: round(nearest, clamp(16px, 1.6cqw, 22px), var(--ak-px-step, 1px));
     font-weight: 700;
     line-height: 1.22;
     letter-spacing: -0.02em;
@@ -798,17 +798,17 @@
     align-items: center;
     gap: 7px;
     margin-top: 7px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 13px;
   }
 
   .latest-release:hover .latest-action {
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
   }
 
   .essential-albums {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, round(nearest, clamp(130px, 15cqw, 200px), var(--lw-px-step, 1px))), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, round(nearest, clamp(130px, 15cqw, 200px), var(--ak-px-step, 1px))), 1fr));
     gap: 12px;
   }
 
@@ -835,7 +835,7 @@
 
   .release-title {
     margin-top: 7px;
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-size: 15px;
     font-weight: 650;
   }
@@ -846,20 +846,20 @@
   }
 
   .release-details {
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 13px;
   }
 
   @container artist-page (max-width: 849px) {
     .artist-identity {
-      max-width: round(nearest, min(540px, 92%), var(--lw-px-step, 1px));
+      max-width: round(nearest, min(540px, 92%), var(--ak-px-step, 1px));
     }
   }
 
   @container artist-page (min-width: 850px) {
     .artist-split {
       grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-      column-gap: round(nearest, clamp(28px, 3.3cqw, 56px), var(--lw-px-step, 1px));
+      column-gap: round(nearest, clamp(28px, 3.3cqw, 56px), var(--ak-px-step, 1px));
     }
   }
 

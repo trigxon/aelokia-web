@@ -133,19 +133,19 @@
 
   let swatchChips = $derived.by(() => {
     const fallbackSwatch = marketEntry?.swatch ?? manifest?.swatch;
-    const primary = paletteTokens['--lw-bg'] ?? paletteTokens['--lw-bg-base'] ?? fallbackSwatch?.[0];
+    const primary = paletteTokens['--ak-bg'] ?? paletteTokens['--ak-bg-base'] ?? fallbackSwatch?.[0];
     const surface =
-      paletteTokens['--lw-surface-raised'] ??
-      paletteTokens['--lw-bg-elevated'] ??
-      paletteTokens['--lw-surface'] ??
+      paletteTokens['--ak-surface-raised'] ??
+      paletteTokens['--ak-bg-elevated'] ??
+      paletteTokens['--ak-surface'] ??
       fallbackSwatch?.[1];
-    const text = paletteTokens['--lw-text-primary'] ?? '#f5f4f0';
-    const accent = paletteTokens['--lw-accent'] ?? fallbackSwatch?.[2];
+    const text = paletteTokens['--ak-text-primary'] ?? '#f5f4f0';
+    const accent = paletteTokens['--ak-accent'] ?? fallbackSwatch?.[2];
     const chips: Array<{ label: string; token: string; value: string }> = [];
-    if (primary) chips.push({ label: 'Primary', token: '--lw-bg', value: primary });
-    if (surface) chips.push({ label: 'Surface', token: '--lw-bg-elevated', value: surface });
-    if (text) chips.push({ label: 'Text', token: '--lw-text-primary', value: text });
-    if (accent) chips.push({ label: 'Accent', token: '--lw-accent', value: accent });
+    if (primary) chips.push({ label: 'Primary', token: '--ak-bg', value: primary });
+    if (surface) chips.push({ label: 'Surface', token: '--ak-bg-elevated', value: surface });
+    if (text) chips.push({ label: 'Text', token: '--ak-text-primary', value: text });
+    if (accent) chips.push({ label: 'Accent', token: '--ak-accent', value: accent });
     return chips;
   });
 
@@ -250,17 +250,17 @@
   use:dismissDialogOnBackdrop={onClose}
   onclose={onClose}
   onkeydown={handleDialogKeydown}
-  data-lw="plugin-detail-view"
+  data-ak="plugin-detail-view"
   aria-label={name || 'Plugin details'}
   class="plugin-detail-dialog"
 >
   {#if selection}
-    <div class="flex shrink-0 items-center justify-between border-b border-[var(--lw-divider)] px-5 py-3.5">
-      <div class="flex items-center gap-2 text-[12px] text-[var(--lw-text-secondary)]">
-        <span class="rounded-[6px] bg-[var(--lw-wash)] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[var(--lw-text-primary)]">
+    <div class="flex shrink-0 items-center justify-between border-b border-[var(--ak-divider)] px-5 py-3.5">
+      <div class="flex items-center gap-2 text-[12px] text-[var(--ak-text-secondary)]">
+        <span class="rounded-[6px] bg-[var(--ak-wash)] px-2 py-0.5 text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[var(--ak-text-primary)]">
           {type}
         </span>
-        <span class="rounded-[6px] bg-[var(--lw-success)]/12 px-2 py-0.5 text-[10.5px] font-medium text-[var(--lw-success)]">
+        <span class="rounded-[6px] bg-[var(--ak-success)]/12 px-2 py-0.5 text-[10.5px] font-medium text-[var(--ak-success)]">
           Compatible · API v1
         </span>
       </div>
@@ -270,19 +270,19 @@
         onclick={onClose}
         use:waveTooltip={'Close (Esc)'}
         aria-label="Close"
-        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lw-text-tertiary)] transition-colors duration-[140ms] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+        class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ak-text-tertiary)] transition-colors duration-[140ms] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
       >
         <WaveIcon name="close" size={15} />
       </button>
     </div>
 
     <!-- Content-based flex sizing avoids a collapsed auto-height dialog in WebKitGTK. -->
-    <div use:waveSmoothScroll class="lw-scroll min-h-0 flex-auto space-y-5 overflow-y-auto p-5 md:p-6">
+    <div use:waveSmoothScroll class="ak-scroll min-h-0 flex-auto space-y-5 overflow-y-auto p-5 md:p-6">
       <!-- Multi-Image Hero Gallery / Palette Swatch Stage -->
       <div class="space-y-2.5">
         {#if hasUsableScreenshots}
           {@const currentUrl = previewUrls[activeSlide]}
-          <div class="group relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-bg-deep)]">
+          <div class="group relative aspect-[16/10] w-full overflow-hidden rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-bg-deep)]">
             {#if currentUrl && !failedImgs[activeSlide]}
               <img
                 src={currentUrl}
@@ -319,15 +319,15 @@
           </div>
 
           {#if previewUrls.length > 1}
-            <div use:waveSmoothScroll={{ axis: 'x', drag: true }} class="lw-scroll-x flex gap-2 pb-1">
+            <div use:waveSmoothScroll={{ axis: 'x', drag: true }} class="ak-scroll-x flex gap-2 pb-1">
               {#each previewUrls as thumbUrl, idx (`${thumbUrl}-${idx}`)}
                 {#if thumbUrl && !failedImgs[idx]}
                   <button
                     type="button"
                     onclick={() => (activeSlide = idx)}
                     class="aspect-[16/10] w-[96px] shrink-0 cursor-pointer overflow-hidden rounded-[8px] border transition-all duration-[160ms] {activeSlide === idx
-                      ? 'border-[var(--lw-accent)] ring-2 ring-[var(--lw-accent)]'
-                      : 'border-[var(--lw-outline-soft)] opacity-70 hover:opacity-100'}"
+                      ? 'border-[var(--ak-accent)] ring-2 ring-[var(--ak-accent)]'
+                      : 'border-[var(--ak-outline-soft)] opacity-70 hover:opacity-100'}"
                   >
                     <img
                       src={thumbUrl}
@@ -343,8 +343,8 @@
             </div>
           {/if}
         {:else if type === 'palette' && swatchChips.length > 0}
-          <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-bg-deep)] p-4">
-            <div class="mb-3 text-[11px] font-semibold uppercase tracking-[0.7px] text-[var(--lw-text-tertiary)]">
+          <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-bg-deep)] p-4">
+            <div class="mb-3 text-[11px] font-semibold uppercase tracking-[0.7px] text-[var(--ak-text-tertiary)]">
               Interactive Palette Tokens
             </div>
             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -353,12 +353,12 @@
                   type="button"
                   onclick={() => copyHex(chip.value)}
                   use:waveTooltip={`Click to copy ${chip.value}`}
-                  class="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-[var(--lw-outline)] bg-[var(--lw-surface)] text-left transition-colors duration-[140ms] hover:border-[var(--lw-accent)]"
+                  class="flex cursor-pointer flex-col overflow-hidden rounded-[10px] border border-[var(--ak-outline)] bg-[var(--ak-surface)] text-left transition-colors duration-[140ms] hover:border-[var(--ak-accent)]"
                 >
                   <div class="h-16 w-full" style:background={chip.value}></div>
                   <div class="p-2.5">
                     <div class="text-[12px] font-semibold">{chip.label}</div>
-                    <div class="font-mono text-[11px] text-[var(--lw-text-secondary)]">{chip.value}</div>
+                    <div class="font-mono text-[11px] text-[var(--ak-text-secondary)]">{chip.value}</div>
                   </div>
                 </button>
               {/each}
@@ -372,12 +372,12 @@
               <button
                 type="button"
                 onclick={() => copyHex(chip.value)}
-                class="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3 py-2 text-left transition-colors hover:bg-[var(--lw-wash-hover)]"
+                class="flex cursor-pointer items-center gap-2.5 rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3 py-2 text-left transition-colors hover:bg-[var(--ak-wash-hover)]"
               >
-                <span class="h-6 w-6 shrink-0 rounded-[6px] border border-[var(--lw-outline)]" style:background={chip.value}></span>
+                <span class="h-6 w-6 shrink-0 rounded-[6px] border border-[var(--ak-outline)]" style:background={chip.value}></span>
                 <div class="min-w-0">
                   <div class="text-[11.5px] font-semibold">{chip.label}</div>
-                  <div class="truncate font-mono text-[10.5px] text-[var(--lw-text-tertiary)]">{chip.value}</div>
+                  <div class="truncate font-mono text-[10.5px] text-[var(--ak-text-tertiary)]">{chip.value}</div>
                 </div>
               </button>
             {/each}
@@ -386,17 +386,17 @@
       </div>
 
       <!-- Header Block -->
-      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--lw-divider)] pb-4">
+      <div class="flex flex-wrap items-start justify-between gap-4 border-b border-[var(--ak-divider)] pb-4">
         <div class="min-w-0 flex-1">
           <h2 class="text-[20px] font-bold tracking-[-0.02em]">{name}</h2>
-          <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--lw-text-secondary)]">
+          <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-[var(--ak-text-secondary)]">
             <span>
-              By <strong class="font-semibold text-[var(--lw-text-primary)]">{authorName}</strong>
+              By <strong class="font-semibold text-[var(--ak-text-primary)]">{authorName}</strong>
               (<a
                 href="https://github.com/{authorGithub}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="text-[var(--lw-accent-ink)] hover:underline"
+                class="text-[var(--ak-accent-ink)] hover:underline"
               >@{authorGithub}</a>)
             </span>
             <span>·</span>
@@ -431,10 +431,10 @@
           </Buttons>
         </div>
         {#if pluginManager.safeMode}
-          <span class="text-[11.5px] text-[var(--lw-text-tertiary)]">Locked: app started in safe mode</span>
+          <span class="text-[11.5px] text-[var(--ak-text-tertiary)]">Locked: app started in safe mode</span>
         {:else if pluginManager.allDisabled}
-          <button type="button" class="cursor-pointer text-[11.5px] text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]" onclick={() => void pluginManager.setAllDisabled(false)}>
-            All plugins are off · <span class="font-semibold text-[var(--lw-accent-ink)] underline-offset-2 hover:underline">Turn back on</span>
+          <button type="button" class="cursor-pointer text-[11.5px] text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]" onclick={() => void pluginManager.setAllDisabled(false)}>
+            All plugins are off · <span class="font-semibold text-[var(--ak-accent-ink)] underline-offset-2 hover:underline">Turn back on</span>
           </button>
         {/if}
         </div>
@@ -442,16 +442,16 @@
 
       <!-- Full Description & Hydrated README Notes -->
       <div class="space-y-3">
-        <p class="text-[13.5px] leading-relaxed text-[var(--lw-text-primary)]">{description}</p>
+        <p class="text-[13.5px] leading-relaxed text-[var(--ak-text-primary)]">{description}</p>
 
         {#if hydrated?.loading}
-          <div class="text-[12px] text-[var(--lw-text-tertiary)]">Loading README & manifest details...</div>
+          <div class="text-[12px] text-[var(--ak-text-tertiary)]">Loading README & manifest details...</div>
         {:else if readmeHtml}
-          <div class="plugin-readme rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-4 text-[12.5px] leading-relaxed text-[var(--lw-text-secondary)]">
+          <div class="plugin-readme rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-4 text-[12.5px] leading-relaxed text-[var(--ak-text-secondary)]">
             {@html readmeHtml}
           </div>
         {:else if hydrated}
-          <p class="text-[12px] text-[var(--lw-text-tertiary)]">No README is available for this plugin.</p>
+          <p class="text-[12px] text-[var(--ak-text-tertiary)]">No README is available for this plugin.</p>
         {/if}
 
         {#if tags.length > 0}
@@ -463,7 +463,7 @@
                   onSelectTag?.(tag);
                   onClose();
                 }}
-                class="cursor-pointer rounded-full border border-[var(--lw-outline-soft)] bg-[var(--lw-wash)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--lw-text-secondary)] transition-colors hover:border-[var(--lw-accent)]/50 hover:text-[var(--lw-text-primary)]"
+                class="cursor-pointer rounded-full border border-[var(--ak-outline-soft)] bg-[var(--ak-wash)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ak-text-secondary)] transition-colors hover:border-[var(--ak-accent)]/50 hover:text-[var(--ak-text-primary)]"
               >
                 #{tag}
               </button>
@@ -473,14 +473,14 @@
       </div>
 
       <!-- Source & Provenance Footer -->
-      <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-4 py-3 text-[12px] text-[var(--lw-text-secondary)]">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-4 py-3 text-[12px] text-[var(--ak-text-secondary)]">
         <div class="space-y-0.5">
           <div>
-            <span class="text-[var(--lw-text-tertiary)]">Source:</span>
-            <span class="ml-1 font-mono text-[11.5px] text-[var(--lw-text-primary)]">{provenanceLabel}</span>
+            <span class="text-[var(--ak-text-tertiary)]">Source:</span>
+            <span class="ml-1 font-mono text-[11.5px] text-[var(--ak-text-primary)]">{provenanceLabel}</span>
           </div>
           <div>
-            <span class="text-[var(--lw-text-tertiary)]">Included files:</span>
+            <span class="text-[var(--ak-text-tertiary)]">Included files:</span>
             <span class="ml-1 font-mono text-[11.5px]">manifest.json + {entryFileName}</span>
           </div>
         </div>
@@ -489,7 +489,7 @@
           href={githubBrowseUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--lw-outline)] bg-[var(--lw-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--lw-text-primary)] transition-colors hover:bg-[var(--lw-wash-hover)]"
+          class="inline-flex items-center gap-1.5 rounded-[8px] border border-[var(--ak-outline)] bg-[var(--ak-surface)] px-3 py-1.5 text-[12px] font-medium text-[var(--ak-text-primary)] transition-colors hover:bg-[var(--ak-wash-hover)]"
         >
           View on GitHub
           <WaveIcon name="external" size={13} />
@@ -501,9 +501,9 @@
 
 <style>
   .plugin-detail-dialog {
-    width: round(nearest, min(820px, calc(100vw - 32px)), var(--lw-px-step, 1px));
-    max-width: round(nearest, min(820px, calc(100vw - 32px)), var(--lw-px-step, 1px));
-    max-height: round(nearest, min(90vh, calc(100vh - 32px)), var(--lw-px-step, 1px));
+    width: round(nearest, min(820px, calc(100vw - 32px)), var(--ak-px-step, 1px));
+    max-width: round(nearest, min(820px, calc(100vw - 32px)), var(--ak-px-step, 1px));
+    max-height: round(nearest, min(90vh, calc(100vh - 32px)), var(--ak-px-step, 1px));
     flex-direction: column;
     overflow: hidden;
   }
@@ -520,7 +520,7 @@
   .plugin-readme :global(h4),
   .plugin-readme :global(h5),
   .plugin-readme :global(h6) {
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-weight: 600;
     line-height: 1.4;
   }
@@ -530,23 +530,23 @@
   .plugin-readme :global(ol) { list-style: decimal; padding-left: 1.5rem; }
   .plugin-readme :global(li > ul),
   .plugin-readme :global(li > ol) { margin-top: 0.25rem; }
-  .plugin-readme :global(a) { color: var(--lw-accent-ink); text-decoration: underline; }
+  .plugin-readme :global(a) { color: var(--ak-accent-ink); text-decoration: underline; }
   .plugin-readme :global(pre) {
     overflow-x: auto;
     padding: 0.75rem;
-    background: var(--lw-bg);
+    background: var(--ak-bg);
     border-radius: 6px;
   }
   .plugin-readme :global(code) { font-family: monospace; font-size: 0.95em; }
-  .plugin-readme :global(:not(pre) > code) { background: var(--lw-wash); padding: 0.1em 0.3em; }
+  .plugin-readme :global(:not(pre) > code) { background: var(--ak-wash); padding: 0.1em 0.3em; }
   .plugin-readme :global(blockquote) {
-    border-left: 3px solid var(--lw-outline);
+    border-left: 3px solid var(--ak-outline);
     padding-left: 0.75rem;
   }
   .plugin-readme :global(table) { border-collapse: collapse; width: 100%; }
   .plugin-readme :global(th),
-  .plugin-readme :global(td) { border: 1px solid var(--lw-outline-soft); padding: 0.4rem 0.6rem; }
-  .plugin-readme :global(th) { color: var(--lw-text-primary); font-weight: 600; }
+  .plugin-readme :global(td) { border: 1px solid var(--ak-outline-soft); padding: 0.4rem 0.6rem; }
+  .plugin-readme :global(th) { color: var(--ak-text-primary); font-weight: 600; }
   .plugin-readme :global(img) { max-width: 100%; height: auto; }
-  .plugin-readme :global(hr) { border-top: 1px solid var(--lw-outline-soft); }
+  .plugin-readme :global(hr) { border-top: 1px solid var(--ak-outline-soft); }
 </style>

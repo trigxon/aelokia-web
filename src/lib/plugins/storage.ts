@@ -1,9 +1,9 @@
 import type { PluginRecord, ScopedPluginStorage } from './types';
 
-const REGISTRY_KEY = 'lw_plugins_registry_v1';
+const REGISTRY_KEY = 'ak_plugins_registry_v1';
 
 export function createPluginStorage(pluginId: string): ScopedPluginStorage {
-  const prefix = `lw_plugin:${pluginId}:`;
+  const prefix = `ak_plugin:${pluginId}:`;
   return Object.freeze({
     get<T = unknown>(key: string, fallback?: T): T | undefined {
       try {

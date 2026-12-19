@@ -62,7 +62,7 @@
     bind:value
     oninput={(e) => oninput?.((e.currentTarget as HTMLInputElement).value)}
     onkeydown={keydown}
-    class="lw-text-field h-[34px] w-full rounded-[10px] text-[14px] {prefixIcon ? 'pl-[34px]' : 'pl-[11px]'} {clearable ? 'pr-8' : 'pr-[11px]'} {className}"
+    class="ak-text-field h-[34px] w-full rounded-[10px] text-[14px] {prefixIcon ? 'pl-[34px]' : 'pl-[11px]'} {clearable ? 'pr-8' : 'pr-[11px]'} {className}"
   />
   {#if clearable}
     <button type="button" class="field-clear" aria-label="Clear" tabindex="-1" onclick={clear}>
@@ -73,11 +73,11 @@
 
 <style>
   .field :global(.field-icon) {
-    color: var(--lw-text-tertiary);
-    transition: color var(--lw-motion-fast) ease;
+    color: var(--ak-text-tertiary);
+    transition: color var(--ak-motion-fast) ease;
   }
   .field:focus-within :global(.field-icon) {
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
   .field-clear {
     position: absolute;
@@ -87,11 +87,11 @@
     height: 24px;
     place-items: center;
     border-radius: 6px;
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
     cursor: pointer;
   }
   .field-clear:hover {
-    background: var(--lw-wash-hover);
-    color: var(--lw-text-primary);
+    background: var(--ak-wash-hover);
+    color: var(--ak-text-primary);
   }
 </style>

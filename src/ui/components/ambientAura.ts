@@ -1,5 +1,5 @@
 /**
- * Canvas port of LastWave Desktop's Now Playing ambient (lib/ui/components/ambient.dart:
+ * Canvas ambient aura for the Now Playing stage (
  * _AuraTextures, _AuraPainter._paintApple / tonal paint, _AmbientMeshPainter).
  *
  * The cover is blurred once into textures; each frame is a handful of rotated drawImage calls

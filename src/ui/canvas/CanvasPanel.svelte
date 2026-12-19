@@ -12,8 +12,8 @@
 <WaveHaze
   level="l2"
   panel
-  dataLw="canvas-panel"
-  class="flex h-full w-[min(360px,100vw)] shrink-0 flex-col border-l border-[var(--lw-divider)] bg-[var(--lw-panel-translucent)] p-4 shadow-[var(--lw-shadow-panel)]"
+  dataAk="canvas-panel"
+  class="flex h-full w-[min(360px,100vw)] shrink-0 flex-col border-l border-[var(--ak-divider)] bg-[var(--ak-panel-translucent)] p-4 shadow-[var(--ak-shadow-panel)]"
 >
   <div class="flex items-center justify-between pb-3">
     <h2 class="text-[14px] font-semibold">Canvas &amp; Motion Art</h2>
@@ -22,13 +22,13 @@
       use:waveTooltip={'Close panel'}
       aria-label="Close canvas panel"
       onclick={() => windowState.closeRightPanel()}
-      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)]"
+      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)]"
     >
       <WaveIcon name="close" size={15} />
     </button>
   </div>
   {#if track}
-    <div class="relative flex-1 overflow-hidden rounded-[12px] shadow-[var(--lw-shadow-artwork)]">
+    <div class="relative flex-1 overflow-hidden rounded-[12px] shadow-[var(--ak-shadow-artwork)]">
       {#key track.id}
         <AnimatedArtworkVideo
           posterUrl={track.artworkUrl}

@@ -14,7 +14,7 @@ let warmUntil = 0;
 function ensureTooltipEl(): HTMLDivElement {
   if (sharedEl && document.body.contains(sharedEl)) return sharedEl;
   const el = document.createElement('div');
-  el.className = 'lw-tooltip';
+  el.className = 'ak-tooltip';
   el.setAttribute('role', 'tooltip');
   try {
     el.setAttribute('popover', 'hint');

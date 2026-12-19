@@ -1,14 +1,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { settingsStore } from '$src/state/settings.svelte';
-  import { resolveHazeBlur, type LwHazeLevel } from './haze.svelte';
+  import { resolveHazeBlur, type AkHazeLevel } from './haze.svelte';
 
   interface Props {
-    level?: LwHazeLevel;
+    level?: AkHazeLevel;
     enableBlur?: boolean;
     class?: string;
-    dataLw?: string;
-    /** Side panels painted with --lw-panel-translucent: go opaque when blur is off. */
+    dataAk?: string;
+    /** Side panels painted with --ak-panel-translucent: go opaque when blur is off. */
     panel?: boolean;
     children?: Snippet;
   }
@@ -17,7 +17,7 @@
     level = 'l1',
     enableBlur = true,
     class: className = '',
-    dataLw,
+    dataAk,
     panel = false,
     children,
   }: Props = $props();
@@ -35,7 +35,7 @@
 </script>
 
 <div
-  data-lw={dataLw}
+  data-ak={dataAk}
   data-haze-level={level}
   data-haze-solid={solid || undefined}
   class={className}
@@ -59,8 +59,8 @@
     z-index: -1;
     border-radius: inherit;
     background:
-      linear-gradient(var(--lw-panel-translucent), var(--lw-panel-translucent)),
-      var(--lw-bg-deep, #0b0b0f);
+      linear-gradient(var(--ak-panel-translucent), var(--ak-panel-translucent)),
+      var(--ak-bg-deep, #0b0b0f);
     pointer-events: none;
   }
 </style>

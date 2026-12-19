@@ -1,6 +1,6 @@
 <script module lang="ts">
   export type BrandIconName =
-    | 'lastwave'
+    | 'aelokia'
     | 'telegram'
     | 'discord'
     | 'youtube'
@@ -43,13 +43,14 @@
     <path d={TELEGRAM_D} fill="currentColor" />
   {:else if name === 'discord'}
     <path d={DISCORD_D} fill="currentColor" />
-  {:else if name === 'lastwave'}
-    <path
-      d="M3 13.5C5.2 13.5 5.8 7 8 7C10.2 7 10.6 17 12.8 17C15 17 15.6 9.5 17.8 9.5C19.5 9.5 20.1 13.5 21 13.5"
-      stroke="currentColor"
-      stroke-width="2.2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+  {:else if name === 'aelokia'}
+    <image
+      href="/logo-mark.png"
+      x="0.5"
+      y="4.4"
+      width="23"
+      height="23"
+      preserveAspectRatio="xMidYMid meet"
     />
   {:else if name === 'youtube'}
     <circle cx="12" cy="12" r="9.5" stroke="#ff3b5c" stroke-width="1.8" />

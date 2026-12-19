@@ -275,7 +275,7 @@
     switch (accentRes.source) {
       case 'custom':
         return `Custom colour · ${hex}`;
-      case 'lastwave':
+      case 'aelokia':
         return `AELOKIA neutral · ${hex}`;
       case 'system':
         return accentRes.resolved
@@ -372,13 +372,13 @@
     settingsStore.losslessQuality = code;
     settingsStore.qualityTier =
       code >= 28 ? 'atmos' : code >= 27 ? 'hiRes192' : code >= 7 ? 'hiRes96' : code >= 6 ? 'cdFlac' : 'high';
-    settingsStore.saveIntPref('lw_lossless_quality', code);
+    settingsStore.saveIntPref('ak_lossless_quality', code);
     void ipcInvoke('player_apply_audio_prefs');
   }
 
   function updateDownloadQuality(code: number) {
     settingsStore.downloadQuality = code;
-    settingsStore.saveIntPref('lw_download_quality', code);
+    settingsStore.saveIntPref('ak_download_quality', code);
   }
 
   function toggleExclusive(enabled: boolean) {
@@ -415,23 +415,23 @@
     }).catch(() => null);
     if (picked && picked.trim()) {
       settingsStore.downloadDir = picked.trim();
-      settingsStore.saveStringPref('lw_download_dir', picked.trim());
+      settingsStore.saveStringPref('ak_download_dir', picked.trim());
     }
   }
 
   function resetDownloadDir() {
     settingsStore.downloadDir = '';
-    void ipcInvoke('prefs_remove', { key: 'lw_download_dir' });
+    void ipcInvoke('prefs_remove', { key: 'ak_download_dir' });
   }
 
   function persistAddonList(urls: string[]) {
     settingsStore.addonUrls = urls;
-    settingsStore.saveStringPref('lw_addon_urls', JSON.stringify(urls));
+    settingsStore.saveStringPref('ak_addon_urls', JSON.stringify(urls));
   }
 
   function persistDisabledAddons(disabled: string[]) {
     settingsStore.disabledAddonUrls = disabled;
-    settingsStore.saveStringPref('lw_disabled_addon_urls', JSON.stringify(disabled));
+    settingsStore.saveStringPref('ak_disabled_addon_urls', JSON.stringify(disabled));
   }
 
   async function submitNewAddon() {
@@ -477,7 +477,7 @@
     persistDisabledAddons(settingsStore.disabledAddonUrls.filter((u) => u !== normalized));
     if (!settingsStore.addonsEnabled) {
       settingsStore.addonsEnabled = true;
-      settingsStore.saveBoolPref('lw_addons_enabled', true);
+      settingsStore.saveBoolPref('ak_addons_enabled', true);
     }
     addonDraft = '';
     addonError = '';
@@ -544,9 +544,9 @@
 </script>
 
 {#snippet groupHeader(title: string, subtitle: string)}
-  <div class="lw-settings-group-head">
-    <div class="text-[15px] font-bold leading-snug text-[var(--lw-text-primary)]">{title}</div>
-    <div class="mt-0.5 text-[12px] leading-snug text-[var(--lw-text-secondary)]">{subtitle}</div>
+  <div class="ak-settings-group-head">
+    <div class="text-[15px] font-bold leading-snug text-[var(--ak-text-primary)]">{title}</div>
+    <div class="mt-0.5 text-[12px] leading-snug text-[var(--ak-text-secondary)]">{subtitle}</div>
   </div>
 {/snippet}
 
@@ -554,13 +554,13 @@
   {#if activeSection === 'general'}
     <div class="space-y-4">
       <!-- Behaviour -->
-      <div id="settings-group-general.behaviour" class="lw-settings-group" data-spotlight={highlightId === 'general.behaviour'}>
+      <div id="settings-group-general.behaviour" class="ak-settings-group" data-spotlight={highlightId === 'general.behaviour'}>
         {@render groupHeader('Behaviour', 'Startup and window defaults')}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Close button minimize to tray.</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Keep the player running in the background when closed.
               </div>
             </div>
@@ -569,7 +569,7 @@
               checked={settingsStore.closeToTray}
               onchange={(v) => {
                 settingsStore.closeToTray = v;
-                settingsStore.saveBoolPref('lw_close_to_tray', v);
+                settingsStore.saveBoolPref('ak_close_to_tray', v);
               }}
             />
           </div>
@@ -577,16 +577,16 @@
       </div>
 
       <!-- Performance Mode (matches legacy optimization details card) -->
-      <div id="settings-group-general.performance" class="lw-settings-group" data-spotlight={highlightId === 'general.performance'}>
-        <div class="lw-settings-group-body space-y-3">
+      <div id="settings-group-general.performance" class="ak-settings-group" data-spotlight={highlightId === 'general.performance'}>
+        <div class="ak-settings-group-body space-y-3">
           <div class="flex items-center justify-between gap-3">
             <div class="flex min-w-0 flex-1 items-center gap-3">
-              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--lw-surface-raised)] text-[var(--lw-text-secondary)]">
+              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] bg-[var(--ak-surface-raised)] text-[var(--ak-text-secondary)]">
                 <WaveIcon name="gauge" size={16} />
               </div>
               <div class="min-w-0 flex-1">
                 <div class="text-[13.5px] font-semibold">Performance Mode</div>
-                <div class="text-[12px] text-[var(--lw-text-secondary)]">
+                <div class="text-[12px] text-[var(--ak-text-secondary)]">
                   Optimizes graphics, blurs, and background tasks for smooth playback.
                 </div>
               </div>
@@ -596,7 +596,7 @@
               checked={settingsStore.performanceMode}
               onchange={(v) => {
                 settingsStore.performanceMode = v;
-                settingsStore.saveBoolPref('lw_performance_mode', v);
+                settingsStore.saveBoolPref('ak_performance_mode', v);
                 syncThemeDocument();
               }}
             />
@@ -605,7 +605,7 @@
           <button
             type="button"
             onclick={() => (perfDetailsOpen = !perfDetailsOpen)}
-            class="flex w-full cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--lw-surface-raised)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--lw-text-secondary)] transition hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+            class="flex w-full cursor-pointer items-center gap-2 rounded-[8px] bg-[var(--ak-surface-raised)] px-3 py-1.5 text-left text-[12px] font-medium text-[var(--ak-text-secondary)] transition hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
           >
             <WaveIcon name={perfDetailsOpen ? 'chevronUp' : 'chevronDown'} size={13} />
             <span>{perfDetailsOpen ? 'Hide optimization details' : 'Show optimization details'}</span>
@@ -613,9 +613,9 @@
 
           {#if perfDetailsOpen}
             <div class="space-y-3 pt-0.5">
-              <div class="rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface-raised)]/60 p-3.5 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
-                <div class="flex items-center gap-1.5 font-semibold text-[var(--lw-text-primary)]">
-                  <WaveIcon name="info" size={14} class="text-[var(--lw-text-secondary)]" />
+              <div class="rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface-raised)]/60 p-3.5 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
+                <div class="flex items-center gap-1.5 font-semibold text-[var(--ak-text-primary)]">
+                  <WaveIcon name="info" size={14} class="text-[var(--ak-text-secondary)]" />
                   <span>Why does AELOKIA lag on some devices?</span>
                 </div>
                 <p class="mt-1.5">
@@ -627,19 +627,19 @@
               </div>
 
               <div class="space-y-2">
-                <div class="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--lw-text-primary)]">
+                <div class="text-[11px] font-bold tracking-[0.06em] uppercase text-[var(--ak-text-primary)]">
                   What will be optimized
                 </div>
-                <div class="text-[12px] text-[var(--lw-text-secondary)]">
+                <div class="text-[12px] text-[var(--ak-text-secondary)]">
                   Turning this ON will pause these 5 heavy tasks to improve smoothness on this PC.
                 </div>
                 <ul class="space-y-2 pt-0.5">
                   {#each PERFORMANCE_ITEMS as item (item.title)}
                     <li class="flex items-start gap-2.5 text-[12px]">
-                      <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--lw-text-tertiary)]"></span>
+                      <span class="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--ak-text-tertiary)]"></span>
                       <div>
-                        <div class="font-semibold text-[var(--lw-text-primary)]">{item.title}</div>
-                        <div class="text-[var(--lw-text-tertiary)]">{item.sub}</div>
+                        <div class="font-semibold text-[var(--ak-text-primary)]">{item.title}</div>
+                        <div class="text-[var(--ak-text-tertiary)]">{item.sub}</div>
                       </div>
                     </li>
                   {/each}
@@ -651,13 +651,13 @@
       </div>
 
       <!-- Language -->
-      <div id="settings-group-general.language" class="lw-settings-group" data-spotlight={highlightId === 'general.language'}>
+      <div id="settings-group-general.language" class="ak-settings-group" data-spotlight={highlightId === 'general.language'}>
         {@render groupHeader('Language', 'Select the interface and InnerTube language')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="settings-behaviour-row">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Language</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {APP_LANGUAGES.find((l) => l.value === settingsStore.language)?.sub ?? 'System default'}
               </div>
             </div>
@@ -683,37 +683,37 @@
       </div>
 
       <!-- Backup -->
-      <div id="settings-group-general.backup" class="lw-settings-group" data-spotlight={highlightId === 'general.backup'}>
+      <div id="settings-group-general.backup" class="ak-settings-group" data-spotlight={highlightId === 'general.backup'}>
         {@render groupHeader('Backup', 'Move your playlists, stats, music history and settings to another device')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <BackupSettings onRestored={() => (statsRefreshNonce += 1)} />
         </div>
       </div>
 
       <!-- Listening stats -->
-      <div id="settings-group-general.stats" class="lw-settings-group" data-spotlight={highlightId === 'general.stats'}>
+      <div id="settings-group-general.stats" class="ak-settings-group" data-spotlight={highlightId === 'general.stats'}>
         {@render groupHeader('Listening stats', 'On-device play log and local statistics')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <StatsDataSettings refreshKey={statsRefreshNonce} />
         </div>
       </div>
 
       <!-- Cached data -->
-      <div id="settings-group-general.cache" class="lw-settings-group" data-spotlight={highlightId === 'general.cache'}>
+      <div id="settings-group-general.cache" class="ak-settings-group" data-spotlight={highlightId === 'general.cache'}>
         {@render groupHeader('Cached data', 'Pages saved on this device so they open instantly')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <CacheSettings />
         </div>
       </div>
 
       <!-- Diagnostics -->
-      <div id="settings-group-general.diagnostics" class="lw-settings-group" data-spotlight={highlightId === 'general.diagnostics'}>
+      <div id="settings-group-general.diagnostics" class="ak-settings-group" data-spotlight={highlightId === 'general.diagnostics'}>
         {@render groupHeader('Diagnostics', 'Local logs for troubleshooting — nothing is uploaded')}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Verbose logging</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Adds per-request detail (stream clients, audio probes). Reproduce the problem with it on.
               </div>
             </div>
@@ -722,7 +722,7 @@
               checked={verboseLogs}
               onchange={(v) => {
                 verboseLogs = v;
-                settingsStore.saveBoolPref('lw_verbose_logs', v);
+                settingsStore.saveBoolPref('ak_verbose_logs', v);
                 void ipcInvoke('diagnostics_set_verbose', { verbose: v });
               }}
             />
@@ -737,7 +737,7 @@
             </Buttons>
           </div>
 
-          <p class="text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+          <p class="text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
             Packages the last 5 runs and the crash trail into one zip. URLs, cookies and tokens are stripped; track titles are kept so a wrong-song report stays actionable.
           </p>
         </div>
@@ -746,34 +746,34 @@
 
   {:else if activeSection === 'integrations'}
     <div class="space-y-4">
-      <div id="settings-group-integrations.companion" class="lw-settings-group" data-spotlight={highlightId === 'integrations.companion'}>
+      <div id="settings-group-integrations.companion" class="ak-settings-group" data-spotlight={highlightId === 'integrations.companion'}>
         {@render groupHeader('Desktop remote', 'Control playback from another device on your local network')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <LanCompanionSettings />
         </div>
       </div>
 
-      <div id="settings-group-integrations.ytm" class="lw-settings-group" data-spotlight={highlightId === 'integrations.ytm'}>
+      <div id="settings-group-integrations.ytm" class="ak-settings-group" data-spotlight={highlightId === 'integrations.ytm'}>
         {@render groupHeader('YouTube Music', 'Personal library, history and uploads')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <YtProfileChooser />
         </div>
       </div>
 
-      <div id="settings-group-integrations.spotify" class="lw-settings-group" data-spotlight={highlightId === 'integrations.spotify'}>
+      <div id="settings-group-integrations.spotify" class="ak-settings-group" data-spotlight={highlightId === 'integrations.spotify'}>
         {@render groupHeader('Spotify', 'Your playlists, Liked Songs and Canvas')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <SpotifyConnect />
         </div>
       </div>
 
-      <div id="settings-group-integrations.discord" class="lw-settings-group" data-spotlight={highlightId === 'integrations.discord'}>
+      <div id="settings-group-integrations.discord" class="ak-settings-group" data-spotlight={highlightId === 'integrations.discord'}>
         {@render groupHeader('Discord', 'Show what you are listening to on your Discord profile')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Discord Rich Presence</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Uses the local Discord client · no bot or login
               </div>
             </div>
@@ -782,7 +782,7 @@
               checked={settingsStore.discordRpcEnabled}
               onchange={(v) => {
                 settingsStore.discordRpcEnabled = v;
-                settingsStore.saveBoolPref('lw_discord_rich_presence', v);
+                settingsStore.saveBoolPref('ak_discord_rich_presence', v);
                 if (!v) void ipcInvoke('discord_presence_shutdown');
               }}
             />
@@ -792,13 +792,13 @@
     </div>
 
   {:else if activeSection === 'playback'}
-    <div id="settings-group-playback.main" class="lw-settings-group" data-spotlight={highlightId === 'playback.main'}>
+    <div id="settings-group-playback.main" class="ak-settings-group" data-spotlight={highlightId === 'playback.main'}>
       {@render groupHeader('Playback', 'Gapless, crossfade and output behaviour')}
-      <div class="lw-settings-group-body space-y-3">
+      <div class="ak-settings-group-body space-y-3">
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Autoplay similar</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Keep playing related tracks after a queue ends
             </div>
           </div>
@@ -807,7 +807,7 @@
             checked={settingsStore.autoplaySimilar}
             onchange={(v) => {
               settingsStore.autoplaySimilar = v;
-              settingsStore.saveBoolPref('lw_autoplay_similar', v);
+              settingsStore.saveBoolPref('ak_autoplay_similar', v);
             }}
           />
         </div>
@@ -815,7 +815,7 @@
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Canvas &amp; animated artwork</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Play looping Canvas, motion cover art, and artist banner videos
             </div>
           </div>
@@ -824,7 +824,7 @@
             checked={settingsStore.canvasEnabled}
             onchange={(v) => {
               settingsStore.canvasEnabled = v;
-              settingsStore.saveBoolPref('lw_canvas_enabled', v);
+              settingsStore.saveBoolPref('ak_canvas_enabled', v);
             }}
           />
         </div>
@@ -832,7 +832,7 @@
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Music videos</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Replace cover art with synced music video when one is found
             </div>
           </div>
@@ -841,7 +841,7 @@
             checked={settingsStore.musicVideoEnabled}
             onchange={(v) => {
               settingsStore.musicVideoEnabled = v;
-              settingsStore.saveBoolPref('lw_music_video_enabled', v);
+              settingsStore.saveBoolPref('ak_music_video_enabled', v);
             }}
           />
         </div>
@@ -849,7 +849,7 @@
         <div class="settings-behaviour-row">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Video quality</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Picks this resolution, or steps down to the closest lower quality if unavailable
             </div>
           </div>
@@ -864,7 +864,7 @@
               options={VIDEO_QUALITY_OPTIONS.map((q) => ({ value: q.value, label: q.label, hint: q.desc }))}
               onchange={(v) => {
                 settingsStore.videoQuality = v;
-                settingsStore.saveIntPref('lw_video_quality', v);
+                settingsStore.saveIntPref('ak_video_quality', v);
               }}
             />
           </div>
@@ -873,7 +873,7 @@
         <div class="settings-behaviour-row">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Video lyrics shading</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Subtle dark fade behind lyrics over full-screen music videos
             </div>
           </div>
@@ -887,7 +887,7 @@
               onchange={(v) => {
                 const next = v as VideoLyricsScrim;
                 settingsStore.videoLyricsScrim = next;
-                settingsStore.saveStringPref('lw_video_lyrics_scrim', next);
+                settingsStore.saveStringPref('ak_video_lyrics_scrim', next);
               }}
             />
           </div>
@@ -896,7 +896,7 @@
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">{audioCopy.mediaControlsTitle}</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Show AELOKIA in the system media controls
             </div>
           </div>
@@ -905,7 +905,7 @@
             checked={settingsStore.smtcEnabled}
             onchange={(v) => {
               settingsStore.smtcEnabled = v;
-              settingsStore.saveBoolPref('lw_macos_now_playing', v);
+              settingsStore.saveBoolPref('ak_macos_now_playing', v);
             }}
           />
         </div>
@@ -913,7 +913,7 @@
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Crossfade</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               {settingsStore.autoMixEnabled
                 ? 'Off while timed AutoMix is on'
                 : settingsStore.crossfadeEnabled
@@ -927,7 +927,7 @@
             onchange={(v) => {
               settingsStore.crossfadeEnabled = v;
               playerStore.crossfadeSec = v ? settingsStore.crossfadeSeconds : 0;
-              settingsStore.saveBoolPref('lw_crossfade_enabled', v);
+              settingsStore.saveBoolPref('ak_crossfade_enabled', v);
               void ipcInvoke('player_refresh_overlap_prefs');
             }}
           />
@@ -937,7 +937,7 @@
           <div class="px-1 pt-1 pb-1">
             <div class="mb-1.5 flex items-center justify-between">
               <span class="text-[13.5px] font-semibold">Crossfade duration</span>
-              <span class="text-[12px] font-semibold text-[var(--lw-accent-ink)] tabular-nums">
+              <span class="text-[12px] font-semibold text-[var(--ak-accent-ink)] tabular-nums">
                 {settingsStore.crossfadeSeconds}s
               </span>
             </div>
@@ -953,11 +953,11 @@
                 playerStore.crossfadeSec = v;
               }}
               onchange={(v) => {
-                settingsStore.saveIntPref('lw_crossfade_seconds', v);
+                settingsStore.saveIntPref('ak_crossfade_seconds', v);
                 void ipcInvoke('player_refresh_overlap_prefs');
               }}
             />
-            <div class="mt-1 flex justify-between text-[11.5px] text-[var(--lw-text-secondary)]">
+            <div class="mt-1 flex justify-between text-[11.5px] text-[var(--ak-text-secondary)]">
               <span>3s (Short)</span>
               <span>7s (Standard)</span>
               <span>12s (Long)</span>
@@ -970,12 +970,12 @@
   {:else if activeSection === 'audio'}
     <div class="space-y-3">
       <!-- Audio output -->
-      <div id="settings-group-audio.output" class="lw-settings-group" data-spotlight={highlightId === 'audio.output'}>
+      <div id="settings-group-audio.output" class="ak-settings-group" data-spotlight={highlightId === 'audio.output'}>
         {@render groupHeader(
           'Audio output',
           audioCopy.exclusiveDescription
         )}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div>
             <div class="mb-1.5 text-[13.5px] font-semibold">Device</div>
             <Select
@@ -999,7 +999,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">{audioCopy.exclusiveTitle}</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {audioPathView.detail ?? 'Mixer bypassed · bit-perfect when the DAC matches the source'}
               </div>
             </div>
@@ -1010,7 +1010,7 @@
             />
           </div>
 
-          <div class="text-[12px] text-[var(--lw-text-secondary)]">
+          <div class="text-[12px] text-[var(--ak-text-secondary)]">
             {#if featuresStore.selectedDevice}
               {featuresStore.selectedDevice.driver} · up to {featuresStore.selectedDevice.maxBitDepth}-bit / {Math.round(featuresStore.selectedDevice.maxSampleRateHz / 1000)} kHz
             {:else}
@@ -1019,18 +1019,18 @@
           </div>
 
           <!-- Inline Stream Path Panel (matches WaveStreamPathPanel) -->
-          <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3.5 py-2.5 text-[12px]">
+          <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3.5 py-2.5 text-[12px]">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-[var(--lw-text-primary)]">Signal path</span>
+              <span class="font-semibold text-[var(--ak-text-primary)]">Signal path</span>
               <span
                 class="rounded-full px-2 py-0.5 text-[10.5px] font-semibold {audioPathView.bitPerfect
-                  ? 'bg-[var(--lw-success)]/15 text-[var(--lw-success)]'
-                  : 'bg-[var(--lw-surface-overlay)] text-[var(--lw-text-secondary)]'}"
+                  ? 'bg-[var(--ak-success)]/15 text-[var(--ak-success)]'
+                  : 'bg-[var(--ak-surface-overlay)] text-[var(--ak-text-secondary)]'}"
               >
                 {audioPathView.badge}
               </span>
             </div>
-            <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[var(--lw-text-secondary)] tabular-nums">
+            <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] text-[var(--ak-text-secondary)] tabular-nums">
               <span>
                 {playerStore.currentTrack
                   ? [
@@ -1059,13 +1059,13 @@
       </div>
 
       <!-- Streaming & Download quality -->
-      <div id="settings-group-audio.quality" class="lw-settings-group" data-spotlight={highlightId === 'audio.quality'}>
+      <div id="settings-group-audio.quality" class="ak-settings-group" data-spotlight={highlightId === 'audio.quality'}>
         {@render groupHeader('Streaming and Download quality', 'Lossless-first with YouTube fallback')}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="settings-behaviour-row">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Streaming quality</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {qualitySubtitle(settingsStore.losslessQuality)}
               </div>
             </div>
@@ -1085,7 +1085,7 @@
           <div class="settings-behaviour-row">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Download quality</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {qualitySubtitle(settingsStore.downloadQuality)}
               </div>
             </div>
@@ -1105,7 +1105,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Prefer lossless</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Try lossless first, fall back to Opus
               </div>
             </div>
@@ -1114,7 +1114,7 @@
               checked={settingsStore.preferLossless}
               onchange={(v) => {
                 settingsStore.preferLossless = v;
-                settingsStore.saveBoolPref('lw_prefer_lossless_streaming', v);
+                settingsStore.saveBoolPref('ak_prefer_lossless_streaming', v);
                 void ipcInvoke('player_apply_audio_prefs');
               }}
             />
@@ -1123,13 +1123,13 @@
       </div>
 
       <!-- Studio Master Clarity -->
-      <div id="settings-group-audio.clarity" class="lw-settings-group" data-spotlight={highlightId === 'audio.clarity'}>
+      <div id="settings-group-audio.clarity" class="ak-settings-group" data-spotlight={highlightId === 'audio.clarity'}>
         {@render groupHeader('Studio Master Clarity', 'Real-time analysis, a correction made for each song')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Studio Master Clarity</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {!featuresStore.clarity
                   ? 'Off. Music plays as mastered.'
                   : settingsStore.exclusiveMode
@@ -1150,9 +1150,9 @@
       </div>
 
       <!-- Loudness -->
-      <div id="settings-group-audio.loudness" class="lw-settings-group" data-spotlight={highlightId === 'audio.loudness'}>
+      <div id="settings-group-audio.loudness" class="ak-settings-group" data-spotlight={highlightId === 'audio.loudness'}>
         {@render groupHeader('Loudness', loudnessSubtitle(settingsStore.loudnessMode))}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="mb-1.5 text-[13.5px] font-semibold">Normalization</div>
           <Select
             label="Normalization"
@@ -1164,7 +1164,7 @@
             ]}
             onchange={(mode) => {
               settingsStore.loudnessMode = mode as typeof settingsStore.loudnessMode;
-              settingsStore.saveStringPref('lw_loudness_mode', mode);
+              settingsStore.saveStringPref('ak_loudness_mode', mode);
               void ipcInvoke('player_apply_audio_prefs');
             }}
           />
@@ -1172,18 +1172,18 @@
       </div>
 
       <!-- AutoMix -->
-      <div id="settings-group-audio.automix" class="lw-settings-group" data-spotlight={highlightId === 'audio.automix'}>
+      <div id="settings-group-audio.automix" class="ak-settings-group" data-spotlight={highlightId === 'audio.automix'}>
         {@render groupHeader(
           'AutoMix',
           settingsStore.autoMixEnabled
             ? 'DJ-style blends on the beat. Turns crossfade off.'
             : 'Off. Songs change without a blend.'
         )}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Timed mix</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {settingsStore.autoMixEnabled
                   ? `Blends each ending into the next song over ${settingsStore.autoMixBars} bars, on the beat, with a DJ bass handover. Nothing is cut. Album tracks stay gapless.`
                   : 'Gapless until you turn this on'}
@@ -1196,7 +1196,7 @@
                 settingsStore.autoMixEnabled = v;
                 playerStore.automixEnabled = v;
                 if (v) settingsStore.crossfadeEnabled = false;
-                settingsStore.saveBoolPref('lw_automix_enabled', v);
+                settingsStore.saveBoolPref('ak_automix_enabled', v);
                 void ipcInvoke('player_refresh_overlap_prefs');
               }}
             />
@@ -1213,7 +1213,7 @@
                     class="w-full"
                     onclick={() => {
                       settingsStore.autoMixBars = bars;
-                      settingsStore.saveIntPref('lw_automix_bars', bars);
+                      settingsStore.saveIntPref('ak_automix_bars', bars);
                       void ipcInvoke('player_refresh_overlap_prefs');
                     }}
                   >
@@ -1226,7 +1226,7 @@
             <div class="flex items-center justify-between gap-3 py-1">
               <div class="min-w-0 flex-1">
                 <div class="text-[13.5px] font-semibold">Bass swap &amp; filters</div>
-                <div class="text-[12px] text-[var(--lw-text-secondary)]">
+                <div class="text-[12px] text-[var(--ak-text-secondary)]">
                   Hands the bass over on the beat and crosses the highs, like a DJ mixer.
                 </div>
               </div>
@@ -1235,7 +1235,7 @@
                 checked={settingsStore.autoMixSpectral}
                 onchange={(v) => {
                   settingsStore.autoMixSpectral = v;
-                  settingsStore.saveBoolPref('lw_automix_spectral', v);
+                  settingsStore.saveBoolPref('ak_automix_spectral', v);
                   void ipcInvoke('player_apply_audio_prefs');
                 }}
               />
@@ -1245,22 +1245,22 @@
       </div>
 
       <!-- Equalizer -->
-      <div id="settings-group-audio.equalizer" class="lw-settings-group" data-spotlight={highlightId === 'audio.equalizer'}>
+      <div id="settings-group-audio.equalizer" class="ak-settings-group" data-spotlight={highlightId === 'audio.equalizer'}>
         {@render groupHeader('Equalizer', '15-band graphic EQ')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <EqualizerPanel embedded={true} />
         </div>
       </div>
     </div>
 
   {:else if activeSection === 'downloads'}
-    <div id="settings-group-downloads.offline" class="lw-settings-group" data-spotlight={highlightId === 'downloads.offline'}>
+    <div id="settings-group-downloads.offline" class="ak-settings-group" data-spotlight={highlightId === 'downloads.offline'}>
       {@render groupHeader('Offline', 'Download behaviour and lyrics sidecars')}
-      <div class="lw-settings-group-body space-y-4">
+      <div class="ak-settings-group-body space-y-4">
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Download lyrics</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Save synced .lrc sidecars with downloads
             </div>
           </div>
@@ -1269,16 +1269,16 @@
             checked={settingsStore.embedLyrics}
             onchange={(v) => {
               settingsStore.embedLyrics = v;
-              settingsStore.saveBoolPref('lw_download_lyrics', v);
+              settingsStore.saveBoolPref('ak_download_lyrics', v);
             }}
           />
         </div>
 
         <div class="flex items-center gap-2.5">
-          <WaveIcon name="folderOpen" size={18} class="shrink-0 text-[var(--lw-text-secondary)]" />
+          <WaveIcon name="folderOpen" size={18} class="shrink-0 text-[var(--ak-text-secondary)]" />
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Save location</div>
-            <div class="truncate text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="truncate text-[12px] text-[var(--ak-text-secondary)]">
               {settingsStore.downloadDir || 'Default location'}
             </div>
           </div>
@@ -1298,16 +1298,16 @@
 
   {:else if activeSection === 'library'}
     <div class="space-y-4">
-      <div id="settings-group-library.folders" class="lw-settings-group" data-spotlight={highlightId === 'library.folders'}>
+      <div id="settings-group-library.folders" class="ak-settings-group" data-spotlight={highlightId === 'library.folders'}>
         {@render groupHeader('Local folders', 'Music folders scanned automatically on this device')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <LibraryFolders />
         </div>
       </div>
 
-      <div id="settings-group-library.sync" class="lw-settings-group" data-spotlight={highlightId === 'library.sync'}>
+      <div id="settings-group-library.sync" class="ak-settings-group" data-spotlight={highlightId === 'library.sync'}>
         {@render groupHeader('Library', 'Podcasts, YouTube Music sync, and hidden tracks')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <LibrarySettings />
         </div>
       </div>
@@ -1315,13 +1315,13 @@
 
   {:else if activeSection === 'lyrics'}
     <div class="space-y-3">
-      <div id="settings-group-lyrics.animation" class="lw-settings-group" data-spotlight={highlightId === 'lyrics.animation'}>
+      <div id="settings-group-lyrics.animation" class="ak-settings-group" data-spotlight={highlightId === 'lyrics.animation'}>
         {@render groupHeader('Lyrics animation', 'Visual animation style for synced lyrics in Now Playing')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="settings-behaviour-row">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Animation style</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {lyricsAnimSubtitle(featuresStore.lyricsAnimation)}
               </div>
             </div>
@@ -1338,13 +1338,13 @@
         </div>
       </div>
 
-      <div id="settings-group-lyrics.timing" class="lw-settings-group" data-spotlight={highlightId === 'lyrics.timing'}>
+      <div id="settings-group-lyrics.timing" class="ak-settings-group" data-spotlight={highlightId === 'lyrics.timing'}>
         {@render groupHeader('Timing', 'Synced lyrics providers')}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Word-by-word lyrics</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Karaoke word highlight. Off uses Apple Music line lyrics.
               </div>
             </div>
@@ -1358,7 +1358,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Romanisation</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Display phonetic reading under non-Latin lyrics
               </div>
             </div>
@@ -1372,7 +1372,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Contribute lyrics</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Share synced lyrics found by other providers with the AELOKIA community catalogue
               </div>
             </div>
@@ -1381,7 +1381,7 @@
               checked={settingsStore.contributeLyrics}
               onchange={(v) => {
                 settingsStore.contributeLyrics = v;
-                settingsStore.saveBoolPref('lw_contribute_lyrics', v);
+                settingsStore.saveBoolPref('ak_contribute_lyrics', v);
               }}
             />
           </div>
@@ -1394,7 +1394,7 @@
               options={LYRICS_PROVIDERS.map((p) => ({ value: p.id, label: p.label }))}
               onchange={(v) => featuresStore.setDefaultLyricsProvider(v)}
             />
-            <p class="mt-1.5 text-[12px] text-[var(--lw-text-secondary)]">
+            <p class="mt-1.5 text-[12px] text-[var(--ak-text-secondary)]">
               {LYRICS_PROVIDERS.find((p) => p.id === featuresStore.lyricsProviderId)?.subtitle ??
                 'Fastest word-sync wins, LRCLIB fallback'}
             </p>
@@ -1415,12 +1415,12 @@
 
     <div class="space-y-3">
       {#if activePluginTheme || activePluginPalette}
-        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--lw-accent)]/40 bg-[var(--lw-accent-subtle)] px-4 py-3 text-[12.5px]">
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--ak-accent)]/40 bg-[var(--ak-accent-subtle)] px-4 py-3 text-[12.5px]">
           <div class="min-w-0 flex-1">
-            <div class="font-semibold text-[var(--lw-text-primary)]">
+            <div class="font-semibold text-[var(--ak-text-primary)]">
               Plugin override active: {activePluginTheme?.manifest.name || activePluginPalette?.manifest.name}
             </div>
-            <div class="mt-0.5 text-[11.5px] text-[var(--lw-text-secondary)]">
+            <div class="mt-0.5 text-[11.5px] text-[var(--ak-text-secondary)]">
               Built-in Theme and Custom colours are overridden while a plugin Theme or Palette is enabled.
             </div>
           </div>
@@ -1440,11 +1440,11 @@
       <!-- 1. Theme (matches appearance.theme in settings_page.dart) -->
       <div
         id="settings-group-appearance.theme"
-        class="lw-settings-group {activePluginTheme || activePluginPalette ? 'pointer-events-none opacity-45' : ''}"
+        class="ak-settings-group {activePluginTheme || activePluginPalette ? 'pointer-events-none opacity-45' : ''}"
         data-spotlight={highlightId === 'appearance.theme'}
       >
         {@render groupHeader('Theme', 'Midnight, Pearl, artwork, or your own colours')}
-        <div class="lw-settings-group-body space-y-3.5">
+        <div class="ak-settings-group-body space-y-3.5">
           <!-- 4 ToggleButtons: Midnight · Pearl · Artwork · Custom -->
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {#each [
@@ -1468,7 +1468,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Glassmorphism</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 The whole app as frosted glass over the playing artwork · works with every theme
               </div>
             </div>
@@ -1477,10 +1477,10 @@
               checked={settingsStore.glassmorphism}
               onchange={(v) => {
                 settingsStore.glassmorphism = v;
-                settingsStore.saveBoolPref('lw_glassmorphism', v);
+                settingsStore.saveBoolPref('ak_glassmorphism', v);
                 if (v && settingsStore.hazeMaterial === 'solid') {
                   settingsStore.hazeMaterial = 'automatic';
-                  settingsStore.saveStringPref('lw_haze_material', 'automatic');
+                  settingsStore.saveStringPref('ak_haze_material', 'automatic');
                 }
                 syncThemeDocument();
               }}
@@ -1500,8 +1500,8 @@
                     use:waveTooltip={preset.name}
                     aria-label={preset.name}
                     class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 transition-colors {selected
-                      ? 'border-[var(--lw-accent)]'
-                      : 'border-[var(--lw-divider)]'}"
+                      ? 'border-[var(--ak-accent)]'
+                      : 'border-[var(--ak-divider)]'}"
                     style:background-color={preset.color}
                   >
                     {#if selected}
@@ -1515,14 +1515,14 @@
                   use:waveTooltip={'Pick any base colour'}
                   aria-label="Pick any base colour"
                   class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 transition-colors {!isPresetBase
-                    ? 'border-[var(--lw-accent)]'
-                    : 'border-[var(--lw-divider)]'}"
-                  style:background-color={!isPresetBase ? settingsStore.customThemeBase : 'var(--lw-surface-overlay)'}
+                    ? 'border-[var(--ak-accent)]'
+                    : 'border-[var(--ak-divider)]'}"
+                  style:background-color={!isPresetBase ? settingsStore.customThemeBase : 'var(--ak-surface-overlay)'}
                 >
                   {#if !isPresetBase}
                     <WaveIcon name="check" size={14} class={onAccentFor(settingsStore.customThemeBase) === '#000000' ? 'text-black' : 'text-white'} />
                   {:else}
-                    <WaveIcon name="palette" size={14} class="text-[var(--lw-text-secondary)]" />
+                    <WaveIcon name="palette" size={14} class="text-[var(--ak-text-secondary)]" />
                   {/if}
                 </button>
               </div>
@@ -1539,7 +1539,7 @@
                     style:background-color={customPreviewSurfaces.railTranslucent}
                     style:border-color={customPreviewSurfaces.outlineSoft}
                   >
-                    <span style:color="var(--lw-accent)"><WaveIcon name="home" size={14} /></span>
+                    <span style:color="var(--ak-accent)"><WaveIcon name="home" size={14} /></span>
                     <span style:color={customPreviewLight ? WaveColors.lightTextSecondary : WaveColors.textSecondary}><WaveIcon name="search" size={14} /></span>
                     <span style:color={customPreviewLight ? WaveColors.lightTextSecondary : WaveColors.textSecondary}><WaveIcon name="heart" size={14} /></span>
                   </div>
@@ -1579,7 +1579,7 @@
                   style:background-color={customPreviewSurfaces.dockTranslucent}
                   style:border-color={customPreviewSurfaces.outlineSoft}
                 >
-                  <span class="h-2.5 w-2.5 rounded-full bg-[var(--lw-accent)]"></span>
+                  <span class="h-2.5 w-2.5 rounded-full bg-[var(--ak-accent)]"></span>
                   <span
                     class="h-[3px] flex-1 rounded-full opacity-35"
                     style:background-color={customPreviewLight ? WaveColors.lightTextSecondary : WaveColors.textSecondary}
@@ -1587,14 +1587,14 @@
                 </div>
               </div>
 
-              <p class="text-[12px] text-[var(--lw-text-tertiary)]">
+              <p class="text-[12px] text-[var(--ak-text-tertiary)]">
                 Dark colours give light text, light colours give dark text. Very bright or vivid picks are toned down so text stays readable.
               </p>
             </div>
           {/if}
 
           {#if settingsStore.themeMode === 'artwork'}
-            <p class="text-[12px] text-[var(--lw-text-tertiary)]">
+            <p class="text-[12px] text-[var(--ak-text-tertiary)]">
               Surfaces take their colour from the song that is playing and blend as tracks change. Midnight while nothing plays.
             </p>
           {/if}
@@ -1607,14 +1607,14 @@
               value={settingsStore.accentSource}
               options={[
                 { value: 'custom', label: 'Custom colour' },
-                { value: 'lastwave', label: 'AELOKIA neutral' },
+                { value: 'aelokia', label: 'AELOKIA neutral' },
                 { value: 'system', label: 'System accent' },
                 { value: 'artwork', label: 'Artwork tint' },
               ]}
               onchange={(v) => {
                 settingsStore.accentSource = v as AccentSource;
-                settingsStore.saveStringPref('lw_accent_source', v);
-                settingsStore.saveStringPref('lw_accent_mode', v);
+                settingsStore.saveStringPref('ak_accent_source', v);
+                settingsStore.saveStringPref('ak_accent_mode', v);
                 syncThemeDocument();
               }}
             />
@@ -1622,10 +1622,10 @@
             <!-- _AccentPreview -->
             <div class="flex items-center gap-2 pt-1">
               <span
-                class="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-[var(--lw-divider)]"
+                class="h-3.5 w-3.5 shrink-0 rounded-[4px] border border-[var(--ak-divider)]"
                 style:background-color={accentRes.color}
               ></span>
-              <span class="text-[12px] text-[var(--lw-text-secondary)]">{accentCaption}</span>
+              <span class="text-[12px] text-[var(--ak-text-secondary)]">{accentCaption}</span>
             </div>
           </div>
 
@@ -1643,8 +1643,8 @@
                   }}
                   aria-label={`Accent ${c}`}
                   class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 transition-colors {selected
-                    ? 'border-[var(--lw-accent)]'
-                    : 'border-[var(--lw-divider)]'}"
+                    ? 'border-[var(--ak-accent)]'
+                    : 'border-[var(--ak-divider)]'}"
                   style:background-color={c}
                 >
                   {#if selected}
@@ -1658,14 +1658,14 @@
                 use:waveTooltip={'Pick any accent colour'}
                 aria-label="Pick any accent colour"
                 class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border-2 transition-colors {!isPresetAccent
-                  ? 'border-[var(--lw-accent)]'
-                  : 'border-[var(--lw-divider)]'}"
-                style:background-color={!isPresetAccent ? settingsStore.accentColor : 'var(--lw-surface-overlay)'}
+                  ? 'border-[var(--ak-accent)]'
+                  : 'border-[var(--ak-divider)]'}"
+                style:background-color={!isPresetAccent ? settingsStore.accentColor : 'var(--ak-surface-overlay)'}
               >
                 {#if !isPresetAccent}
                   <WaveIcon name="check" size={14} class={onAccentFor(settingsStore.accentColor) === '#000000' ? 'text-black' : 'text-white'} />
                 {:else}
-                  <WaveIcon name="palette" size={14} class="text-[var(--lw-text-secondary)]" />
+                  <WaveIcon name="palette" size={14} class="text-[var(--ak-text-secondary)]" />
                 {/if}
               </button>
             </div>
@@ -1674,17 +1674,17 @@
       </div>
 
       <!-- 3. Now Playing style -->
-      <div id="settings-group-appearance.now_playing_style" class="lw-settings-group" data-spotlight={highlightId === 'appearance.now_playing_style'}>
+      <div id="settings-group-appearance.now_playing_style" class="ak-settings-group" data-spotlight={highlightId === 'appearance.now_playing_style'}>
         {@render groupHeader('Now Playing style', 'Layout and presentation for the player screen')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <NowPlayingStylePicker />
         </div>
       </div>
 
       <!-- 4. Auto-hide Now Playing controls -->
-      <div id="settings-group-appearance.now_playing_autohide" class="lw-settings-group" data-spotlight={highlightId === 'appearance.now_playing_autohide'}>
+      <div id="settings-group-appearance.now_playing_autohide" class="ak-settings-group" data-spotlight={highlightId === 'appearance.now_playing_autohide'}>
         {@render groupHeader('Auto-hide Now Playing controls', 'Fade out the top buttons after mouse inactivity')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="grid grid-cols-4 gap-2">
             {#each [3, 4, 5, 0] as sec (sec)}
               <Buttons
@@ -1693,7 +1693,7 @@
                 class="w-full"
                 onclick={() => {
                   settingsStore.nowPlayingAutoHideSec = sec;
-                  settingsStore.saveIntPref('lw_now_playing_autohide_sec', sec);
+                  settingsStore.saveIntPref('ak_now_playing_autohide_sec', sec);
                 }}
               >
                 {sec === 0 ? 'Off' : `${sec} sec`}
@@ -1704,13 +1704,13 @@
       </div>
 
       <!-- Mini player: layout + whether the plugin theme may restyle it -->
-      <div id="settings-group-appearance.mini_player" class="lw-settings-group" data-spotlight={highlightId === 'appearance.mini_player'}>
+      <div id="settings-group-appearance.mini_player" class="ak-settings-group" data-spotlight={highlightId === 'appearance.mini_player'}>
         {@render groupHeader('Mini player', 'Layout of the compact player window')}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="settings-behaviour-row">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Miniplayer style</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {miniPlayerSubtitle(settingsStore.miniPlayerStyle)}
               </div>
             </div>
@@ -1728,7 +1728,7 @@
                 ]}
                 onchange={(v) => {
                   settingsStore.miniPlayerStyle = v as MiniPlayerStyle;
-                  settingsStore.saveStringPref('lw_mini_player_style', v);
+                  settingsStore.saveStringPref('ak_mini_player_style', v);
                 }}
               />
             </div>
@@ -1737,7 +1737,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Use theme for mini player</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {#if activePluginTheme}
                   {settingsStore.miniPlayerThemed
                     ? `${activePluginTheme.manifest.name} styles the mini player with its own look`
@@ -1752,7 +1752,7 @@
               checked={settingsStore.miniPlayerThemed}
               onchange={(v) => {
                 settingsStore.miniPlayerThemed = v;
-                settingsStore.saveBoolPref('lw_mini_player_themed', v);
+                settingsStore.saveBoolPref('ak_mini_player_themed', v);
               }}
             />
           </div>
@@ -1760,7 +1760,7 @@
       </div>
 
       <!-- Haze material (matches Flutter appearance.haze) -->
-      <div id="settings-group-appearance.haze" class="lw-settings-group" data-spotlight={highlightId === 'appearance.haze'}>
+      <div id="settings-group-appearance.haze" class="ak-settings-group" data-spotlight={highlightId === 'appearance.haze'}>
         {@render groupHeader(
           'Haze material',
           settingsStore.performanceMode
@@ -1769,7 +1769,7 @@
               ? 'Frosted haze active · Managed by Glassmorphism'
               : 'Automatic uses Haze L1–L3 as designed · Solid disables blur'
         )}
-        <div class="lw-settings-group-body space-y-3 {settingsStore.performanceMode ? 'pointer-events-none opacity-45' : ''}">
+        <div class="ak-settings-group-body space-y-3 {settingsStore.performanceMode ? 'pointer-events-none opacity-45' : ''}">
           <div class={!settingsStore.performanceMode && settingsStore.glassmorphism ? 'pointer-events-none opacity-45' : ''}>
             <Select
               expanded
@@ -1782,7 +1782,7 @@
               ]}
               onchange={(v) => {
                 settingsStore.hazeMaterial = v as typeof settingsStore.hazeMaterial;
-                settingsStore.saveStringPref('lw_haze_material', v);
+                settingsStore.saveStringPref('ak_haze_material', v);
                 syncThemeDocument();
               }}
             />
@@ -1795,7 +1795,7 @@
                 active={settingsStore.hazeIntensity === opt}
                 onclick={() => {
                   settingsStore.hazeIntensity = opt;
-                  settingsStore.saveStringPref('lw_haze_intensity', opt);
+                  settingsStore.saveStringPref('ak_haze_intensity', opt);
                   syncThemeDocument();
                 }}
               >
@@ -1807,9 +1807,9 @@
       </div>
 
       <!-- 5. Now Playing ambient -->
-      <div id="settings-group-appearance.ambient" class="lw-settings-group" data-spotlight={highlightId === 'appearance.ambient'}>
+      <div id="settings-group-appearance.ambient" class="ak-settings-group" data-spotlight={highlightId === 'appearance.ambient'}>
         {@render groupHeader('Now Playing ambient', 'Background behind the cover and lyrics')}
-        <div class="lw-settings-group-body space-y-2">
+        <div class="ak-settings-group-body space-y-2">
           <div class="grid grid-cols-3 gap-2">
             {#each [
               { id: 'apple', label: 'Apple Music', active: settingsStore.ambientStyle === 'apple' || settingsStore.ambientStyle === 'aurora' || settingsStore.ambientStyle === 'mesh' },
@@ -1822,14 +1822,14 @@
                 class="w-full"
                 onclick={() => {
                   settingsStore.ambientStyle = amb.id as AmbientStyle;
-                  settingsStore.saveStringPref('lw_ambient_style', amb.id);
+                  settingsStore.saveStringPref('ak_ambient_style', amb.id);
                 }}
               >
                 {amb.label}
               </Buttons>
             {/each}
           </div>
-          <p class="text-[12px] text-[var(--lw-text-tertiary)]">
+          <p class="text-[12px] text-[var(--ak-text-tertiary)]">
             {settingsStore.ambientStyle === 'off'
               ? 'No artwork wash behind Now Playing.'
               : settingsStore.ambientStyle === 'soft' || settingsStore.ambientStyle === 'wash'
@@ -1840,13 +1840,13 @@
       </div>
 
       <!-- 6. Font -->
-      <div id="settings-group-appearance.font" class="lw-settings-group" data-spotlight={highlightId === 'appearance.font'}>
+      <div id="settings-group-appearance.font" class="ak-settings-group" data-spotlight={highlightId === 'appearance.font'}>
         {@render groupHeader('Font', 'The typeface used across the app')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="settings-behaviour-row">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">App font</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 {isWebFont(settingsStore.appFont)
                   ? 'Downloaded once, then works offline.'
                   : 'Installed with your system.'}
@@ -1864,7 +1864,7 @@
                 }))}
                 onchange={(v) => {
                   settingsStore.appFont = v;
-                  settingsStore.saveStringPref('lw_app_font', v);
+                  settingsStore.saveStringPref('ak_app_font', v);
                   void ensureWebFontLoaded(v);
                   syncThemeDocument();
                 }}
@@ -1875,16 +1875,16 @@
       </div>
 
       <!-- 7. Interface scale -->
-      <div id="settings-group-appearance.scale" class="lw-settings-group" data-spotlight={highlightId === 'appearance.scale'}>
+      <div id="settings-group-appearance.scale" class="ak-settings-group" data-spotlight={highlightId === 'appearance.scale'}>
         {@render groupHeader(
           'Interface scale',
           `Adjust app zoom for display resolution or preference (${shortcutMod} +/-)`
         )}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <div class="settings-behaviour-row">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Zoom level</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Shortcuts: {shortcutMod} + to zoom in, {shortcutMod} - to zoom out, {shortcutMod} 0 to reset.
               </div>
             </div>
@@ -1901,7 +1901,7 @@
                 onchange={(v) => {
                   const n = Number(v);
                   setUiScale(n);
-                  settingsStore.saveDoublePref('lw_ui_scale', n);
+                  settingsStore.saveDoublePref('ak_ui_scale', n);
                 }}
               />
             </div>
@@ -1910,13 +1910,13 @@
       </div>
 
       <!-- 8. Surfaces -->
-      <div id="settings-group-appearance.surfaces" class="lw-settings-group mt-2" data-spotlight={highlightId === 'appearance.surfaces'}>
+      <div id="settings-group-appearance.surfaces" class="ak-settings-group mt-2" data-spotlight={highlightId === 'appearance.surfaces'}>
         {@render groupHeader('Surfaces', 'Contrast and artwork tinting')}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">AMOLED black</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Pure-black surfaces · Midnight only
               </div>
             </div>
@@ -1934,7 +1934,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Dynamic artwork theme</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Tint Now Playing from album art
               </div>
             </div>
@@ -1943,7 +1943,7 @@
               checked={settingsStore.dynamicNowPlaying}
               onchange={(v) => {
                 settingsStore.dynamicNowPlaying = v;
-                settingsStore.saveBoolPref('lw_dynamic_now_playing', v);
+                settingsStore.saveBoolPref('ak_dynamic_now_playing', v);
               }}
             />
           </div>
@@ -1951,7 +1951,7 @@
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Reduce motion</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Minimize entrances, spring physics, and animated transitions
               </div>
             </div>
@@ -1960,7 +1960,7 @@
               checked={settingsStore.reduceMotion}
               onchange={(v) => {
                 settingsStore.reduceMotion = v;
-                settingsStore.saveBoolPref('lw_reduce_motion', v);
+                settingsStore.saveBoolPref('ak_reduce_motion', v);
               }}
             />
           </div>
@@ -1971,13 +1971,13 @@
   {:else if activeSection === 'lastfm'}
     <div class="space-y-3">
       <!-- Scrobbler rules -->
-      <div id="settings-group-lastfm.scrobbling" class="lw-settings-group" data-spotlight={highlightId === 'lastfm.scrobbling'}>
+      <div id="settings-group-lastfm.scrobbling" class="ak-settings-group" data-spotlight={highlightId === 'lastfm.scrobbling'}>
         {@render groupHeader('Scrobbler rules', 'Thresholds apply to local history and all connected scrobblers')}
-        <div class="lw-settings-group-body space-y-3">
+        <div class="ak-settings-group-body space-y-3">
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
               <div class="text-[13.5px] font-semibold">Enable scrobbling</div>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 Send played tracks to connected scrobbler accounts
               </div>
             </div>
@@ -1986,7 +1986,7 @@
               checked={settingsStore.scrobbleEnabled}
               onchange={(v) => {
                 settingsStore.scrobbleEnabled = v;
-                settingsStore.saveBoolPref('lw_scrobbler_enabled', v);
+                settingsStore.saveBoolPref('ak_scrobbler_enabled', v);
               }}
             />
           </div>
@@ -2000,7 +2000,7 @@
               checked={settingsStore.scrobbleNowPlaying}
               onchange={(v) => {
                 settingsStore.scrobbleNowPlaying = v;
-                settingsStore.saveBoolPref('lw_submit_now_playing', v);
+                settingsStore.saveBoolPref('ak_submit_now_playing', v);
               }}
             />
           </div>
@@ -2012,7 +2012,7 @@
                   ? 'Record & scrobble at 0% (instant on play)'
                   : `Record & scrobble at ${settingsStore.scrobblePercent}% of track`}
               </span>
-              <div class="text-[12px] text-[var(--lw-text-secondary)]">
+              <div class="text-[12px] text-[var(--ak-text-secondary)]">
                 0% records plays right away, even if skipped after a few seconds
               </div>
             </div>
@@ -2023,7 +2023,7 @@
                 active={settingsStore.scrobblePercent === 0}
                 onclick={() => {
                   settingsStore.scrobblePercent = 0;
-                  settingsStore.saveIntPref('lw_scrobble_percent', 0);
+                  settingsStore.saveIntPref('ak_scrobble_percent', 0);
                 }}
               >
                 0%
@@ -2037,7 +2037,7 @@
                   valuetext={`${settingsStore.scrobblePercent}%`}
                   value={settingsStore.scrobblePercent}
                   oninput={(v) => (settingsStore.scrobblePercent = Math.round(v))}
-                  onchange={(v) => settingsStore.saveIntPref('lw_scrobble_percent', Math.round(v))}
+                  onchange={(v) => settingsStore.saveIntPref('ak_scrobble_percent', Math.round(v))}
                 />
               </div>
             </div>
@@ -2046,9 +2046,9 @@
       </div>
 
       <!-- Scrobbler accounts -->
-      <div id="settings-group-lastfm.connection" class="lw-settings-group" data-spotlight={highlightId === 'lastfm.connection'}>
+      <div id="settings-group-lastfm.connection" class="ak-settings-group" data-spotlight={highlightId === 'lastfm.connection'}>
         {@render groupHeader('Scrobbler accounts', 'Connect Last.fm, ListenBrainz, or Libre.fm to scrobble and sync stats')}
-        <div class="lw-settings-group-body">
+        <div class="ak-settings-group-body">
           <ScrobblerSettings onOpenGuide={() => (keyGuideOpen = true)} />
         </div>
       </div>
@@ -2058,13 +2058,13 @@
     {@const activeAddonsCount = settingsStore.addonsEnabled
       ? settingsStore.addonUrls.filter((u) => !settingsStore.disabledAddonUrls.includes(u)).length
       : 0}
-    <div id="settings-group-sources.jiosaavn" class="lw-settings-group" data-spotlight={highlightId === 'sources.jiosaavn'}>
+    <div id="settings-group-sources.jiosaavn" class="ak-settings-group" data-spotlight={highlightId === 'sources.jiosaavn'}>
       {@render groupHeader('JioSaavn', 'Strict matching: unsure songs fall back to YouTube')}
-      <div class="lw-settings-group-body">
+      <div class="ak-settings-group-body">
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">JioSaavn</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Play songs from JioSaavn at 320 kbps before falling back to YouTube
             </div>
           </div>
@@ -2073,14 +2073,14 @@
             checked={settingsStore.jiosaavnEnabled}
             onchange={(v) => {
               settingsStore.jiosaavnEnabled = v;
-              settingsStore.saveBoolPref('lw_jiosaavn_enabled', v);
+              settingsStore.saveBoolPref('ak_jiosaavn_enabled', v);
             }}
           />
         </div>
       </div>
     </div>
 
-    <div id="settings-group-sources.addons" class="lw-settings-group" data-spotlight={highlightId === 'sources.addons'}>
+    <div id="settings-group-sources.addons" class="ak-settings-group" data-spotlight={highlightId === 'sources.addons'}>
       {@render groupHeader(
         'Addon sources',
         settingsStore.addonUrls.length === 0
@@ -2091,11 +2091,11 @@
               ? 'All addons paused individually — using the built-in lossless backend'
               : 'Addons serve the lossless tier instead of the built-in backend'
       )}
-      <div class="lw-settings-group-body space-y-3">
+      <div class="ak-settings-group-body space-y-3">
         <div class="flex items-center justify-between gap-3 py-1">
           <div class="min-w-0 flex-1">
             <div class="text-[13.5px] font-semibold">Enable addons</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="text-[12px] text-[var(--ak-text-secondary)]">
               Turn off to pause all configured addons without removing their URLs.
             </div>
           </div>
@@ -2104,13 +2104,13 @@
             checked={settingsStore.addonsEnabled}
             onchange={(v) => {
               settingsStore.addonsEnabled = v;
-              settingsStore.saveBoolPref('lw_addons_enabled', v);
+              settingsStore.saveBoolPref('ak_addons_enabled', v);
             }}
           />
         </div>
 
         {#if !addonHasClientSecret && Object.values(addonStatusByUrl).some((a) => a.hasToken)}
-          <p class="text-[12px] text-[var(--lw-warning)]">
+          <p class="text-[12px] text-[var(--ak-warning)]">
             This build has no addon app key — official addons may fail. Rebuild with ADDON_CLIENT_SECRET set.
           </p>
         {/if}
@@ -2131,10 +2131,10 @@
               {@const displayName = status?.manifest?.name || host}
               {@const quotaText = status?.quota ? ` · ${status.quota.remaining}/${status.quota.limit} left` : ''}
               <div class="flex items-center gap-2.5 transition-opacity {effectiveOn ? 'opacity-100' : 'opacity-55'}">
-                <WaveIcon name="cloud" size={18} class="shrink-0 text-[var(--lw-text-secondary)]" />
+                <WaveIcon name="cloud" size={18} class="shrink-0 text-[var(--ak-text-secondary)]" />
                 <div class="min-w-0 flex-1">
                   <div class="truncate text-[13.5px] font-semibold">{displayName}</div>
-                  <div class="truncate text-[12px] text-[var(--lw-text-secondary)]">
+                  <div class="truncate text-[12px] text-[var(--ak-text-secondary)]">
                     {!effectiveOn
                       ? `${host} · off`
                       : status && !status.reachable
@@ -2183,7 +2183,7 @@
           </Buttons>
         </div>
 
-        <p class="text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+        <p class="text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
           Paste the full addon URL from your dashboard. Anyone holding it plays on your quota — keep the dashboard backup safe.
         </p>
       </div>
@@ -2191,17 +2191,17 @@
 
   {:else}
     <!-- About: version & updates, then project and community links, then credits -->
-    <div id="settings-group-about.main" class="lw-settings-group" data-spotlight={highlightId === 'about.main'}>
+    <div id="settings-group-about.main" class="ak-settings-group" data-spotlight={highlightId === 'about.main'}>
       {@render groupHeader('About AELOKIA', 'Version, updates and project links')}
-      <div class="lw-settings-group-body space-y-5">
+      <div class="ak-settings-group-body space-y-5">
         <!-- Version & updates -->
         <div class="flex flex-wrap items-center gap-3">
           <div class="min-w-0 flex-1">
             <div class="text-[14px] font-semibold">AELOKIA Web</div>
-            <div class="text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
+            <div class="text-[12px] text-[var(--ak-text-secondary)] tabular-nums">
               Version {appVersion || '—'}
               {#if windowState.availableUpdate}
-                · <span class="font-semibold text-[var(--lw-accent-ink)]">v{windowState.availableUpdate.version} available</span>
+                · <span class="font-semibold text-[var(--ak-accent-ink)]">v{windowState.availableUpdate.version} available</span>
               {:else if windowState.availableUpdate === null}
                 · Up to date
               {/if}
@@ -2224,13 +2224,13 @@
             </Buttons>
           {/if}
         </div>
-        <p class="-mt-2 text-[11.5px] text-[var(--lw-text-tertiary)]">
+        <p class="-mt-2 text-[11.5px] text-[var(--ak-text-tertiary)]">
           AELOKIA Web updates automatically whenever a new build is deployed — nothing to install.
         </p>
 
         <!-- Project -->
         <div>
-          <div class="mb-2 text-[11px] font-bold tracking-[0.06em] text-[var(--lw-text-tertiary)] uppercase">Project</div>
+          <div class="mb-2 text-[11px] font-bold tracking-[0.06em] text-[var(--ak-text-tertiary)] uppercase">Project</div>
           <div class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-2">
             <Buttons variant="secondary" size="sm" class="!justify-start" onclick={() => openExternal('https://github.com/trigxon/aelokia-web')}>
               <WaveIcon name="terminal" size={14} />
@@ -2253,8 +2253,8 @@
 
         <!-- Support -->
         <div>
-          <div class="mb-2 text-[11px] font-bold tracking-[0.06em] text-[var(--lw-text-tertiary)] uppercase">Support AELOKIA</div>
-          <p class="mb-2 text-[11.5px] text-[var(--lw-text-tertiary)]">Made by Developer Pathan.</p>
+          <div class="mb-2 text-[11px] font-bold tracking-[0.06em] text-[var(--ak-text-tertiary)] uppercase">Support AELOKIA</div>
+          <p class="mb-2 text-[11.5px] text-[var(--ak-text-tertiary)]">Made by Developer Pathan.</p>
           <div class="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-2">
             <Buttons variant="secondary" size="sm" class="!justify-start" onclick={() => openExternal('https://buymeacoffee.com/5073340abdw')}>
               <WaveIcon name="heart" size={14} />
@@ -2265,8 +2265,8 @@
               JEE ADV OSINT
             </Buttons>
           </div>
-          <div class="mt-3 rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface-overlay)] px-3 py-2.5 text-[11.5px] text-[var(--lw-text-secondary)]">
-            <div class="font-semibold text-[var(--lw-text-primary)]">USDT (TRC-20)</div>
+          <div class="mt-3 rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface-overlay)] px-3 py-2.5 text-[11.5px] text-[var(--ak-text-secondary)]">
+            <div class="font-semibold text-[var(--ak-text-primary)]">USDT (TRC-20)</div>
             <div class="mt-1 break-all font-mono text-[10.5px]">0x0594c6816E35E71E51bFc4322565e8D94A2ae406</div>
           </div>
         </div>
@@ -2291,9 +2291,9 @@
     />
 
     {#if query.trim()}
-      <div class="lw-flyout-surface absolute top-11 left-0 z-40 w-full">
+      <div class="ak-flyout-surface absolute top-11 left-0 z-40 w-full">
         {#if searchHits.length === 0}
-          <div class="px-3 py-2 text-[12px] text-[var(--lw-text-secondary)]">
+          <div class="px-3 py-2 text-[12px] text-[var(--ak-text-secondary)]">
             No settings match "{query.trim()}".
           </div>
         {:else}
@@ -2301,12 +2301,12 @@
             <button
               type="button"
               onclick={() => jumpToEntry(hit)}
-              class="flex w-full cursor-pointer flex-col rounded-[10px] px-3 py-1.5 text-left transition-colors duration-[var(--lw-motion-fast)] ease-[var(--ease-wave)] {selectedHitId === hit.id
-                ? 'bg-[var(--lw-wash-pressed)]'
-                : 'hover:bg-[var(--lw-wash-hover)]'}"
+              class="flex w-full cursor-pointer flex-col rounded-[10px] px-3 py-1.5 text-left transition-colors duration-[var(--ak-motion-fast)] ease-[var(--ease-wave)] {selectedHitId === hit.id
+                ? 'bg-[var(--ak-wash-pressed)]'
+                : 'hover:bg-[var(--ak-wash-hover)]'}"
             >
-              <span class="text-[13px] font-semibold text-[var(--lw-text-primary)]">{hit.title}</span>
-              <span class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">
+              <span class="text-[13px] font-semibold text-[var(--ak-text-primary)]">{hit.title}</span>
+              <span class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">
                 {sectionDisplayLabel(hit.section)} · {hit.subtitle}
               </span>
             </button>
@@ -2317,16 +2317,16 @@
   </div>
 {/snippet}
 
-<div bind:clientWidth={pageWidth} data-lw="settings-page" class="flex h-full flex-col">
+<div bind:clientWidth={pageWidth} data-ak="settings-page" class="flex h-full flex-col">
   {#if narrow}
     <!-- Top search box for narrow layout -->
-    <div class="relative z-20 shrink-0 border-b border-[var(--lw-divider)] px-4 pt-3.5 pb-3">
+    <div class="relative z-20 shrink-0 border-b border-[var(--ak-divider)] px-4 pt-3.5 pb-3">
       {@render searchBox()}
     </div>
 
     <!-- Narrow single-column layout (< 900px, matches settings_page.dart lines 263-296) -->
-    <div use:waveSmoothScroll class="lw-scroll min-h-0 flex-1 px-4 pt-4 pb-10">
-      <div class="text-[10.5px] font-bold tracking-[1px] text-[var(--lw-accent-ink)] uppercase">SYSTEM</div>
+    <div use:waveSmoothScroll class="ak-scroll min-h-0 flex-1 px-4 pt-4 pb-10">
+      <div class="text-[10.5px] font-bold tracking-[1px] text-[var(--ak-accent-ink)] uppercase">SYSTEM</div>
       <h1 class="text-[22px] font-bold tracking-[-0.4px]">Settings</h1>
 
       <div class="mt-2.5 flex flex-wrap gap-1.5">
@@ -2355,9 +2355,9 @@
     <div class="flex min-h-0 flex-1 items-stretch">
       <aside
         use:waveSmoothScroll
-        class="lw-scroll w-[220px] shrink-0 border-r border-[var(--lw-divider)] pt-[20px] pr-[12px] pb-[20px] pl-[24px]"
+        class="ak-scroll w-[220px] shrink-0 border-r border-[var(--ak-divider)] pt-[20px] pr-[12px] pb-[20px] pl-[24px]"
       >
-        <div class="text-[10.5px] font-bold tracking-[1px] text-[var(--lw-accent-ink)] uppercase">SYSTEM</div>
+        <div class="text-[10.5px] font-bold tracking-[1px] text-[var(--ak-accent-ink)] uppercase">SYSTEM</div>
         <h1 class="mb-[12px] text-[22px] font-bold tracking-[-0.4px]">Settings</h1>
 
         <!-- Fluent ListTile.selectable: 40px rows, 16px title, 15px icon + 14px gap, 3px accent
@@ -2381,7 +2381,7 @@
 
 
       <div class="flex min-h-0 min-w-0 flex-1 flex-col">
-        <div use:waveSmoothScroll class="lw-scroll min-h-0 flex-1 px-[24px] pt-[20px] pb-[24px]">
+        <div use:waveSmoothScroll class="ak-scroll min-h-0 flex-1 px-[24px] pt-[20px] pb-[24px]">
           <div class="max-w-[640px]">
             {@render sectionContent()}
           </div>
@@ -2412,7 +2412,7 @@
   closedby="any"
   use:dismissDialogOnBackdrop={() => addonDialog?.close()}
   aria-label="Add addon"
-  class="w-[min(440px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(440px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <form
     onsubmit={(e) => {
@@ -2429,7 +2429,7 @@
       oninput={() => (addonError = '')}
     />
     {#if addonError}
-      <p class="text-[12px] text-[var(--lw-danger)]">{addonError}</p>
+      <p class="text-[12px] text-[var(--ak-danger)]">{addonError}</p>
     {/if}
     <div class="flex justify-end gap-2 pt-1">
       <Buttons variant="secondary" size="sm" onclick={() => addonDialog?.close()}>Cancel</Buttons>
@@ -2445,14 +2445,14 @@
 <style>
   .settings-tile {
     display: flex;
-    width: round(nearest, calc(100% - 8px), var(--lw-px-step, 1px));
+    width: round(nearest, calc(100% - 8px), var(--ak-px-step, 1px));
     min-height: 40px;
     margin: 2px 4px;
     align-items: center;
     gap: 14px;
     padding: 6px 12px 6px 0;
     border-radius: 10px;
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-size: 16px;
     line-height: 1.25;
     text-align: left;
@@ -2462,11 +2462,11 @@
 
   .settings-tile:hover,
   .settings-tile.active {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 
   .settings-tile:active {
-    background: color-mix(in srgb, var(--lw-wash-hover) 60%, transparent);
+    background: color-mix(in srgb, var(--ak-wash-hover) 60%, transparent);
   }
 
   /* Accent pill slot: 3px + 8px, so icons line up whether or not the row is selected. */
@@ -2476,8 +2476,8 @@
     margin-right: -6px;
     flex: none;
     border-radius: 999px;
-    background: var(--lw-accent);
-    transition: height var(--lw-motion-normal) var(--ease-wave);
+    background: var(--ak-accent);
+    transition: height var(--ak-motion-normal) var(--ease-wave);
   }
 
   .settings-tile.active .settings-tile-bar {
@@ -2506,7 +2506,7 @@
     }
   }
 
-  [data-lw="settings-page"] .lw-scroll {
+  [data-ak="settings-page"] .ak-scroll {
     will-change: scroll-position;
   }
 </style>

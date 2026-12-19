@@ -1,8 +1,8 @@
 export function announcePolite(message: string) {
-  let region = document.getElementById('lw-live-region');
+  let region = document.getElementById('ak-live-region');
   if (!region) {
     region = document.createElement('div');
-    region.id = 'lw-live-region';
+    region.id = 'ak-live-region';
     region.setAttribute('aria-live', 'polite');
     region.setAttribute('aria-atomic', 'true');
     region.style.position = 'fixed';

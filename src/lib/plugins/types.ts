@@ -157,7 +157,7 @@ export interface SpectrumFrame {
   readonly rms: number;
 }
 
-export interface LastWaveAPI {
+export interface AelokiaAPI {
   readonly version: string;
   readonly player: {
     readonly play: () => void;
@@ -230,6 +230,6 @@ export interface LastWaveAPI {
 
 declare global {
   interface Window {
-    LastWave?: LastWaveAPI;
+    Aelokia?: AelokiaAPI;
   }
 }

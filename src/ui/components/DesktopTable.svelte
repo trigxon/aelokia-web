@@ -147,7 +147,7 @@
 
   let useVirtual = $derived(sortedEntries.length > 40);
   let effectiveScrollEl = $derived(
-    maxHeight ? scrollEl : ((tableEl?.closest('.lw-scroll') as HTMLDivElement | null) ?? null)
+    maxHeight ? scrollEl : ((tableEl?.closest('.ak-scroll') as HTMLDivElement | null) ?? null)
   );
 
   $effect(() => {
@@ -203,20 +203,20 @@
 
 <div
   bind:this={tableEl}
-  data-lw="track-table"
+  data-ak="track-table"
   role="grid"
   tabindex="0"
   onkeydown={handleTableKeydown}
   class="w-full focus:outline-none"
 >
   {#if selectedTracks.length > 1}
-    <div class="mb-2 flex items-center justify-between rounded-[8px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface-overlay)] px-3 py-1.5 text-[12px]">
-      <span class="font-medium text-[var(--lw-text-primary)]">{selectedTracks.length} tracks selected</span>
+    <div class="mb-2 flex items-center justify-between rounded-[8px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface-overlay)] px-3 py-1.5 text-[12px]">
+      <span class="font-medium text-[var(--ak-text-primary)]">{selectedTracks.length} tracks selected</span>
       <div class="flex items-center gap-2">
         <button
           type="button"
           onclick={() => onPlay(selectedTracks[0], selectedTracks)}
-          class="cursor-pointer rounded-[6px] px-2 py-0.5 font-medium text-[var(--lw-accent-ink)] hover:bg-[var(--lw-wash-hover)]"
+          class="cursor-pointer rounded-[6px] px-2 py-0.5 font-medium text-[var(--ak-accent-ink)] hover:bg-[var(--ak-wash-hover)]"
         >
           Play selected
         </button>
@@ -226,14 +226,14 @@
             selectedTracks.forEach((t) => enqueueTrack(t));
             selectedKeys = new Set();
           }}
-          class="cursor-pointer rounded-[6px] px-2 py-0.5 text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+          class="cursor-pointer rounded-[6px] px-2 py-0.5 text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
         >
           Add to queue
         </button>
         <button
           type="button"
           onclick={() => (selectedKeys = new Set())}
-          class="cursor-pointer rounded-[6px] px-2 py-0.5 text-[var(--lw-text-tertiary)] hover:bg-[var(--lw-wash-hover)]"
+          class="cursor-pointer rounded-[6px] px-2 py-0.5 text-[var(--ak-text-tertiary)] hover:bg-[var(--ak-wash-hover)]"
         >
           Clear
         </button>
@@ -241,13 +241,13 @@
     </div>
   {/if}
 
-  <div class="flex items-center border-b border-[var(--lw-divider)] px-2 pb-2 text-[10px] font-bold tracking-[0.9px] text-[var(--lw-text-tertiary)] uppercase">
+  <div class="flex items-center border-b border-[var(--ak-divider)] px-2 pb-2 text-[10px] font-bold tracking-[0.9px] text-[var(--ak-text-tertiary)] uppercase">
     <span class="w-[30px] shrink-0 text-center">#</span>
     <span class="w-[40px] shrink-0"></span>
     <button
       type="button"
       onclick={() => cycleSort('title')}
-      class="ml-3 flex min-w-0 flex-[5] cursor-pointer items-center gap-1 text-left transition-colors hover:text-[var(--lw-text-primary)] {sortCol === 'title' ? 'text-[var(--lw-accent-ink)]' : ''}"
+      class="ml-3 flex min-w-0 flex-[5] cursor-pointer items-center gap-1 text-left transition-colors hover:text-[var(--ak-text-primary)] {sortCol === 'title' ? 'text-[var(--ak-accent-ink)]' : ''}"
     >
       <span>Title</span>
       {#if sortCol === 'title'}
@@ -258,7 +258,7 @@
       <button
         type="button"
         onclick={() => cycleSort('album')}
-        class="ml-3 hidden flex-[3] cursor-pointer items-center gap-1 text-left transition-colors hover:text-[var(--lw-text-primary)] md:flex {sortCol === 'album' ? 'text-[var(--lw-accent-ink)]' : ''}"
+        class="ml-3 hidden flex-[3] cursor-pointer items-center gap-1 text-left transition-colors hover:text-[var(--ak-text-primary)] md:flex {sortCol === 'album' ? 'text-[var(--ak-accent-ink)]' : ''}"
       >
         <span>Album</span>
         {#if sortCol === 'album'}
@@ -272,7 +272,7 @@
     <button
       type="button"
       onclick={() => cycleSort('duration')}
-      class="ml-2 flex w-[118px] shrink-0 cursor-pointer items-center justify-end gap-1 text-right transition-colors hover:text-[var(--lw-text-primary)] {sortCol === 'duration' ? 'text-[var(--lw-accent-ink)]' : ''}"
+      class="ml-2 flex w-[118px] shrink-0 cursor-pointer items-center justify-end gap-1 text-right transition-colors hover:text-[var(--ak-text-primary)] {sortCol === 'duration' ? 'text-[var(--ak-accent-ink)]' : ''}"
     >
       {#if sortCol === 'duration'}
         <WaveIcon name={sortDir === 'asc' ? 'sortUp' : 'sortDown'} size={10} />
@@ -286,7 +286,7 @@
     {@const totalHeight = $virtualizer?.getTotalSize() ?? 0}
     {@const margin = maxHeight ? 0 : scrollMargin}
     {#if maxHeight}
-      <div bind:this={scrollEl} use:waveSmoothScroll class="lw-scroll relative mt-1" style:max-height={maxHeight}>
+      <div bind:this={scrollEl} use:waveSmoothScroll class="ak-scroll relative mt-1" style:max-height={maxHeight}>
         <div class="relative w-full" style:height="{totalHeight}px" style="contain: layout style;">
           {#each items as row (row.key)}
             {@const entry = sortedEntries[row.index]}
@@ -345,9 +345,9 @@
       {#each sortedEntries as entry, i (`${entry.track.id}-${i}`)}
         <div
           data-row-index={i}
-          class:lw-row-enter={animateRows && i < 14}
-          style:--lw-rise="6px"
-          style:--lw-delay={animateRows && i < 14 ? `${Math.min(i, 12) * 18}ms` : undefined}
+          class:ak-row-enter={animateRows && i < 14}
+          style:--ak-rise="6px"
+          style:--ak-delay={animateRows && i < 14 ? `${Math.min(i, 12) * 18}ms` : undefined}
         >
           <TrackRow
             track={entry.track}

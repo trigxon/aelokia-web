@@ -1,6 +1,6 @@
 /**
  * Desktop smooth wheel glide + horizontal mouse-drag scrolling, mirroring
- * WaveSmoothScroll / _GlideActivity from LastWave Desktop (lw_scrollbar.dart).
+ * WaveSmoothScroll — eased scroll behavior for long lists.
  *
  * Notched desktop mouse wheels emit coarse discrete steps; exponential target
  * chasing at rAF cadence turns successive wheel notches into one continuous
@@ -68,7 +68,7 @@ export function waveSmoothScroll(node: HTMLElement, opts: ScrollOptions = {}) {
   // child is promoted/demoted to its own layer, which makes the whole page jump 1-2px ("shake").
   const toDevicePx = (v: number) => {
     const dpr = window.devicePixelRatio || 1;
-    const rawZoom = document.documentElement.style?.getPropertyValue?.('--lw-ui-scale');
+    const rawZoom = document.documentElement.style?.getPropertyValue?.('--ak-ui-scale');
     const zoom = rawZoom ? parseFloat(rawZoom) || 1 : 1;
     const scale = dpr * zoom;
     return Math.round(v * scale) / scale;
@@ -176,7 +176,7 @@ export function waveSmoothScroll(node: HTMLElement, opts: ScrollOptions = {}) {
     // Native diagonal scrolling can move both a shelf and its parent at once.
     const lockAxis = e.deltaX !== 0 && e.deltaY !== 0 && (
       axis === 'x' ||
-      e.composedPath().some((element) => element instanceof Element && element.classList.contains('lw-scroll-x'))
+      e.composedPath().some((element) => element instanceof Element && element.classList.contains('ak-scroll-x'))
     );
     const isNotchedWheel = e.deltaMode !== 0 || (Number.isInteger(rawDelta) && Math.abs(rawDelta) >= 40);
     const glide = isNotchedWheel && !isReducedMotion();
@@ -330,7 +330,7 @@ export function waveSmoothScroll(node: HTMLElement, opts: ScrollOptions = {}) {
 
   // Visible track height: stops above the floating glass dock that overlaps the page.
   const visibleHeight = (rect: DOMRect) => {
-    const bar = document.querySelector('[data-lw="player-bar"]');
+    const bar = document.querySelector('[data-ak="player-bar"]');
     const br = bar?.getBoundingClientRect();
     const bottom = br && br.top < rect.bottom && br.bottom > rect.top && br.left < rect.right && br.right > rect.left
       ? Math.min(rect.top + node.clientHeight, br.top)
@@ -343,7 +343,7 @@ export function waveSmoothScroll(node: HTMLElement, opts: ScrollOptions = {}) {
   let pxScale = 0;
   let pxScaleFor = '';
   const rectPerStylePx = (t: HTMLElement) => {
-    const scale = document.documentElement.style.getPropertyValue('--lw-ui-scale');
+    const scale = document.documentElement.style.getPropertyValue('--ak-ui-scale');
     if (pxScale && pxScaleFor === scale) return pxScale;
     t.style.top = '0px';
     t.style.left = '1000px';
@@ -356,7 +356,7 @@ export function waveSmoothScroll(node: HTMLElement, opts: ScrollOptions = {}) {
     if (!thumb) return;
     const ch = node.clientHeight;
     const sh = node.scrollHeight;
-    if (axis !== 'y' || !node.classList.contains('lw-scroll') || sh <= ch + 2 || ch <= 0) {
+    if (axis !== 'y' || !node.classList.contains('ak-scroll') || sh <= ch + 2 || ch <= 0) {
       thumb.style.display = 'none';
       return;
     }
@@ -433,9 +433,9 @@ export function waveSmoothScroll(node: HTMLElement, opts: ScrollOptions = {}) {
     revealThumb();
   };
 
-  if (axis === 'y' && node.classList.contains('lw-scroll')) {
+  if (axis === 'y' && node.classList.contains('ak-scroll')) {
     thumb = document.createElement('div');
-    thumb.className = 'lw-overlay-thumb';
+    thumb.className = 'ak-overlay-thumb';
     thumb.setAttribute('aria-hidden', 'true');
     document.body.appendChild(thumb);
 

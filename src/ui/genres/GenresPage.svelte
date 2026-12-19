@@ -12,7 +12,7 @@
       <button
         type="button"
         onclick={() => goGenre(genre.id)}
-        class="lw-press flex h-32 cursor-pointer flex-col justify-end rounded-[12px] border border-[var(--lw-outline)] p-5 text-left transition-[border-color,transform] duration-[120ms] ease-[var(--ease-wave)] hover:border-[var(--lw-text-tertiary)]"
+        class="ak-press flex h-32 cursor-pointer flex-col justify-end rounded-[12px] border border-[var(--ak-outline)] p-5 text-left transition-[border-color,transform] duration-[120ms] ease-[var(--ease-wave)] hover:border-[var(--ak-text-tertiary)]"
         style:background="linear-gradient(135deg, {genre.color}, #111111)"
       >
         <div class="text-[18px] font-bold text-white">{translateBrowseCategory(genre.name)}</div>

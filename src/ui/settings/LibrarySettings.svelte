@@ -56,9 +56,9 @@
 <div class="space-y-5">
   <!-- Podcasts -->
   <div>
-    <div class="text-[15px] font-bold text-[var(--lw-text-primary)]">Podcasts</div>
+    <div class="text-[15px] font-bold text-[var(--ak-text-primary)]">Podcasts</div>
     <div class="mt-1.5 flex items-center justify-between gap-3">
-      <p class="text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+      <p class="text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
         Show YouTube Music podcasts on Home, Search, and the Podcasts page. Turning this off keeps saved resume positions.
       </p>
       <Switch
@@ -66,7 +66,7 @@
         checked={settingsStore.podcastsEnabled}
         onchange={(v) => {
           settingsStore.podcastsEnabled = v;
-          settingsStore.saveBoolPref('lw_podcasts_enabled', v);
+          settingsStore.saveBoolPref('ak_podcasts_enabled', v);
         }}
       />
     </div>
@@ -74,9 +74,9 @@
 
   <!-- YouTube Music sync -->
   <div>
-    <div class="text-[15px] font-bold text-[var(--lw-text-primary)]">YouTube Music sync</div>
+    <div class="text-[15px] font-bold text-[var(--ak-text-primary)]">YouTube Music sync</div>
     <div class="mt-1.5 flex items-center justify-between gap-3">
-      <p class="text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+      <p class="text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
         Keep Liked Songs and your playlists the same here and on YouTube Music. Changes here go up within seconds; changes on YouTube arrive within about a minute. Local songs are never uploaded, and new playlists are created as private.
       </p>
       <Switch
@@ -84,7 +84,7 @@
         checked={settingsStore.syncYtLibrary}
         onchange={(v) => {
           settingsStore.syncYtLibrary = v;
-          settingsStore.saveBoolPref('lw_sync_yt_library', v);
+          settingsStore.saveBoolPref('ak_sync_yt_library', v);
           if (v) void syncNow();
         }}
       />
@@ -104,22 +104,22 @@
 
   <!-- Hidden from recommendations -->
   <div>
-    <div class="text-[15px] font-bold text-[var(--lw-text-primary)]">Hidden from recommendations</div>
-    <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+    <div class="text-[15px] font-bold text-[var(--ak-text-primary)]">Hidden from recommendations</div>
+    <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
       Restore a track to let Mix Lab and Home suggest it again.
     </p>
     <div class="mt-2 space-y-1.5">
       {#if exclusions.length === 0}
-        <p class="text-[12px] text-[var(--lw-text-tertiary)]">No tracks are hidden.</p>
+        <p class="text-[12px] text-[var(--ak-text-tertiary)]">No tracks are hidden.</p>
       {:else}
         {#each exclusions as item (item.key)}
           <div class="flex items-center justify-between gap-3 py-1">
             <div class="min-w-0 flex-1">
-              <div class="truncate text-[13.5px] font-semibold text-[var(--lw-text-primary)]">
+              <div class="truncate text-[13.5px] font-semibold text-[var(--ak-text-primary)]">
                 {item.name || item.key}
               </div>
               {#if item.artist}
-                <div class="truncate text-[12px] text-[var(--lw-text-secondary)]">{item.artist}</div>
+                <div class="truncate text-[12px] text-[var(--ak-text-secondary)]">{item.artist}</div>
               {/if}
             </div>
             <Buttons variant="secondary" size="sm" onclick={() => void restoreExclusion(item.key)}>

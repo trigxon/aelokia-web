@@ -42,7 +42,7 @@
   let artAlbum = $derived(hasDirectArt ? '' : (fallbackAlbum ?? ''));
 </script>
 
-<header data-lw="hero-header" class="flex flex-col items-start gap-3 pb-5 sm:flex-row sm:items-end sm:gap-5">
+<header data-ak="hero-header" class="flex flex-col items-start gap-3 pb-5 sm:flex-row sm:items-end sm:gap-5">
   {#if artworkUrl !== undefined}
     {#if onArtworkClick}
       <button
@@ -98,18 +98,18 @@
   {/if}
   <div class="hero-copy min-w-0 flex-1">
     {#if overline}
-      <div class="text-[10.5px] font-bold tracking-[1px] text-[var(--lw-accent-ink)] uppercase">
+      <div class="text-[10.5px] font-bold tracking-[1px] text-[var(--ak-accent-ink)] uppercase">
         {overline}
       </div>
     {/if}
-    <h1 class="mt-1 line-clamp-2 text-[22px] font-bold tracking-[-0.4px] leading-[1.15] text-[var(--lw-text-primary)]">
+    <h1 class="mt-1 line-clamp-2 text-[22px] font-bold tracking-[-0.4px] leading-[1.15] text-[var(--ak-text-primary)]">
       {title}
     </h1>
     {#if subtitle}
-      <p class="mt-1 max-w-[680px] text-[13px] text-[var(--lw-text-secondary)]">{subtitle}</p>
+      <p class="mt-1 max-w-[680px] text-[13px] text-[var(--ak-text-secondary)]">{subtitle}</p>
     {/if}
     {#if meta}
-      <div class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">{meta}</div>
+      <div class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">{meta}</div>
     {/if}
     {#if actions}
       <div class="hero-actions mt-3 flex flex-wrap items-center gap-2">
@@ -121,5 +121,5 @@
 
 <style>
   /* No entrance animation: it lifts the header onto a temporary GPU layer that can settle 2px off
-     at 125%/150% scaling (see app.css, .lw-route-enter). */
+     at 125%/150% scaling (see app.css, .ak-route-enter). */
 </style>

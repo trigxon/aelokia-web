@@ -3,8 +3,8 @@ import { svelte } from '@sveltejs/vite-plugin-svelte';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath } from 'node:url';
 
-// AELOKIA Web — the LastWave Desktop frontend running 100% in the browser.
-// The Tauri IPC layer is replaced by the `webshim` browser backend via aliases.
+// AELOKIA Web — the app frontend running 100% in the browser.
+// The desktop IPC layer is replaced by the `webshim` browser backend via aliases.
 const r = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 
 export default defineConfig({

@@ -46,7 +46,7 @@
 
 {#if glassActive}
   <div
-    data-lw="glass-stage"
+    data-ak="glass-stage"
     class="stage pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     class:light
     style:--sheen={sheen}
@@ -69,7 +69,7 @@
       <div
         class="layer"
         transition:fade={{ duration: fadeDuration }}
-        style:background="linear-gradient(180deg, color-mix(in srgb, {glow} 78%, var(--lw-glass-veil)) 0%, var(--lw-glass-veil) 100%)"
+        style:background="linear-gradient(180deg, color-mix(in srgb, {glow} 78%, var(--ak-glass-veil)) 0%, var(--ak-glass-veil) 100%)"
       ></div>
     {/if}
     {#if !light}
@@ -82,7 +82,7 @@
 
 <style>
   .stage {
-    background: var(--lw-glass-veil);
+    background: var(--ak-glass-veil);
     isolation: isolate;
     contain: strict;
     transform: translateZ(0);
@@ -111,7 +111,7 @@
   }
 
   .tint {
-    background: var(--lw-glass-veil);
+    background: var(--ak-glass-veil);
   }
 
   /* c *= 1 - mix(0.06, 0.40, y), then a soft vignette (smoothstep 0.25→0.95 of uv radius, ×0.18). */

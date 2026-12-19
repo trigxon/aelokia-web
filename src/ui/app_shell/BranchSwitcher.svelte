@@ -32,7 +32,7 @@
     lastKey = key;
     const restoreY = savedScroll.get(key) ?? 0;
     const dpr = window.devicePixelRatio || 1;
-    const zoom = parseFloat(document.documentElement.style.getPropertyValue('--lw-ui-scale')) || 1;
+    const zoom = parseFloat(document.documentElement.style.getPropertyValue('--ak-ui-scale')) || 1;
     const scale = dpr * zoom;
     const snappedY = Math.round(restoreY * scale) / scale;
     const frame = requestAnimationFrame(() => {
@@ -52,12 +52,12 @@
   bind:this={scroller}
   onscroll={onScroll}
   use:waveSmoothScroll={{ axis: 'y', resetKey: routeKey }}
-  class="{fillHeight ? 'overflow-hidden' : 'lw-scroll'} stage-scroll relative z-10 h-full w-full"
+  class="{fillHeight ? 'overflow-hidden' : 'ak-scroll'} stage-scroll relative z-10 h-full w-full"
 >
   {#key routeKey}
     <div
-      class="w-full {enterAnimation === 'player' ? 'lw-player-enter' : 'lw-route-enter'} {fillHeight ? 'h-full overflow-hidden' : 'min-h-full'}"
-      style:padding-bottom={hasDockSpacer ? 'var(--lw-dock-h, 68px)' : undefined}
+      class="w-full {enterAnimation === 'player' ? 'ak-player-enter' : 'ak-route-enter'} {fillHeight ? 'h-full overflow-hidden' : 'min-h-full'}"
+      style:padding-bottom={hasDockSpacer ? 'var(--ak-dock-h, 68px)' : undefined}
     >
       {@render children()}
     </div>

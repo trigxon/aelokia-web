@@ -17,7 +17,7 @@
       <h1 class="truncate text-[22px] font-bold tracking-[-0.4px] leading-[1.15]">{title}</h1>
     {/if}
     {#if subtitle}
-      <p class="mt-0.5 text-[12.5px] text-[var(--lw-text-secondary)]">{subtitle}</p>
+      <p class="mt-0.5 text-[12.5px] text-[var(--ak-text-secondary)]">{subtitle}</p>
     {/if}
   </div>
   {#if actions}

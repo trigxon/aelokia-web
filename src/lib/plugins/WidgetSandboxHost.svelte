@@ -9,7 +9,7 @@
   let frames = $state<Record<string, HTMLIFrameElement | null>>({});
 
   // Floating widgets: each one is a card you drag by its grip bar, anywhere in the window.
-  const POS_KEY = 'lw_widget_positions';
+  const POS_KEY = 'ak_widget_positions';
   const CARD_W = 280;
   const CARD_H = 74 + 18; // iframe + grip bar
   const MARGIN = 8;
@@ -99,7 +99,7 @@
 </style>
 </head>
 <body>
-<div id="lw-widget-root"></div>
+<div id="ak-widget-root"></div>
 ${openTag}
 (function () {
   var listeners = { trackChange: new Set(), progress: new Set() };
@@ -110,8 +110,7 @@ ${openTag}
     positionMs: 0,
     durationMs: 0
   };
-  try { Object.defineProperty(window, 'Aelokia', { get: () => window.LastWave, configurable: true }); } catch { /* alias only */ }
-    Object.defineProperty(window, 'LastWave', {
+  Object.defineProperty(window, 'Aelokia', {
     value: Object.freeze({
       get currentTrack() { return state.currentTrack; },
       get isPlaying() { return state.isPlaying; },
@@ -167,18 +166,18 @@ ${closeTag}
 <svelte:window onresize={() => (viewport = { w: window.innerWidth, h: window.innerHeight })} />
 
 {#if pluginManager.activeWidgets.length > 0}
-  <div data-lw-slot="widgets" class="pointer-events-none fixed inset-0 z-30">
+  <div data-ak-slot="widgets" class="pointer-events-none fixed inset-0 z-30">
     {#each pluginManager.activeWidgets as widget, i (widget.manifest.id)}
       {@const pos = positionOf(widget.manifest.id, i)}
       <div
-        class="widget-card pointer-events-auto absolute flex flex-col overflow-hidden rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface-raised)] shadow-[var(--lw-shadow-flyout)]"
+        class="widget-card pointer-events-auto absolute flex flex-col overflow-hidden rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface-raised)] shadow-[var(--ak-shadow-flyout)]"
         class:dragging={draggingId === widget.manifest.id}
         style:left="{pos.x}px"
         style:top="{pos.y}px"
         style:width="{CARD_W}px"
       >
         <div
-          class="grip flex h-[18px] flex-none cursor-grab items-center justify-center gap-1.5 text-[10px] text-[var(--lw-text-tertiary)]"
+          class="grip flex h-[18px] flex-none cursor-grab items-center justify-center gap-1.5 text-[10px] text-[var(--ak-text-tertiary)]"
           role="button"
           tabindex="-1"
           aria-label="Move {widget.manifest.name}"
@@ -215,7 +214,7 @@ ${closeTag}
     cursor: grabbing;
   }
   .dragging {
-    box-shadow: var(--lw-shadow-modal);
+    box-shadow: var(--ak-shadow-modal);
   }
   .grip-dots {
     width: 14px;

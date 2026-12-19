@@ -187,7 +187,7 @@
     nameInput = val;
     const trimmed = val.trim();
     settingsStore.jamDisplayName = trimmed;
-    settingsStore.saveStringPref('lw_jam_display_name', trimmed);
+    settingsStore.saveStringPref('ak_jam_display_name', trimmed);
   }
 
   function resolvedName(): string {
@@ -327,16 +327,16 @@
 <div class="flex h-full flex-col px-7 pt-6 pb-6">
   <!-- Header matching jam_page.dart -->
   <div class="flex items-center gap-3">
-    <h1 class="text-[28px] font-bold tracking-[-0.6px] text-[var(--lw-text-primary)]">Jam</h1>
+    <h1 class="text-[28px] font-bold tracking-[-0.6px] text-[var(--ak-text-primary)]">Jam</h1>
     {#if active}
-      <span class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--lw-success)_14%,transparent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--lw-success)]">
-        <span class="h-1.5 w-1.5 rounded-full bg-[var(--lw-success)]"></span>
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-[color-mix(in_srgb,var(--ak-success)_14%,transparent)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ak-success)]">
+        <span class="h-1.5 w-1.5 rounded-full bg-[var(--ak-success)]"></span>
         Live
       </span>
     {/if}
   </div>
 
-  <p class="mt-1.5 text-[13px] text-[var(--lw-text-secondary)]">
+  <p class="mt-1.5 text-[13px] text-[var(--ak-text-secondary)]">
     {active
       ? 'Playback stays in sync with everyone in the room.'
       : 'Listen together. Rooms run on a hosted Clash Projects server; if it is unreachable, playback on this device keeps going.'}
@@ -344,11 +344,11 @@
 
   {#if !active}
     <!-- Entry Screen (1:1 single 460px column of Wave cards) -->
-    <div use:waveSmoothScroll class="lw-scroll mt-5 flex-1 overflow-y-auto pr-1 pb-8">
+    <div use:waveSmoothScroll class="ak-scroll mt-5 flex-1 overflow-y-auto pr-1 pb-8">
       <div class="flex max-w-[460px] flex-col gap-3.5">
         {#if snap.phase === 'error'}
-          <div class="flex items-start gap-2.5 rounded-[10px] border border-[color-mix(in_srgb,var(--lw-warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--lw-warning)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-[var(--lw-text-primary)]">
-            <WaveIcon name="info" size={16} class="mt-0.5 shrink-0 text-[var(--lw-warning)]" />
+          <div class="flex items-start gap-2.5 rounded-[10px] border border-[color-mix(in_srgb,var(--ak-warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--ak-warning)_12%,transparent)] px-3.5 py-2.5 text-[12.5px] text-[var(--ak-text-primary)]">
+            <WaveIcon name="info" size={16} class="mt-0.5 shrink-0 text-[var(--ak-warning)]" />
             <span>{snap.error || 'Connection failed'}</span>
           </div>
         {/if}
@@ -367,8 +367,8 @@
 
         <!-- Always-on rooms -->
         <div class="jam-card">
-          <h2 class="text-[15px] font-bold text-[var(--lw-text-primary)]">Always-on rooms</h2>
-          <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+          <h2 class="text-[15px] font-bold text-[var(--ak-text-primary)]">Always-on rooms</h2>
+          <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
             Open all day. The first person in is the admin.
           </p>
           <div class="mt-3 space-y-2">
@@ -376,10 +376,10 @@
               {@const count = counts[station.code]}
               <div class="flex items-center gap-2 py-1">
                 <div class="min-w-0 flex-1">
-                  <div class="text-[13.5px] font-semibold text-[var(--lw-text-primary)]">
+                  <div class="text-[13.5px] font-semibold text-[var(--ak-text-primary)]">
                     {station.title}
                   </div>
-                  <div class="text-[12px] text-[var(--lw-text-secondary)]">
+                  <div class="text-[12px] text-[var(--ak-text-secondary)]">
                     {typeof count === 'number'
                       ? `${count} listening · ${station.code}`
                       : `${station.blurb} · ${station.code}`}
@@ -400,26 +400,26 @@
 
         <!-- Start a room -->
         <div class="jam-card">
-          <h2 class="text-[15px] font-bold text-[var(--lw-text-primary)]">Start a room</h2>
-          <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+          <h2 class="text-[15px] font-bold text-[var(--ak-text-primary)]">Start a room</h2>
+          <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
             You get a code to share with friends.
           </p>
 
           <div class="mt-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-3">
-              <span class="text-[13px] text-[var(--lw-text-primary)]">
+              <span class="text-[13px] text-[var(--ak-text-primary)]">
                 {collaborative ? 'Everyone controls playback' : 'Only the host controls playback'}
               </span>
               <Switch bind:checked={collaborative} label="Collaborative playback" />
             </div>
 
             <div class="flex items-center justify-between gap-3">
-              <span class="text-[13px] text-[var(--lw-text-primary)]">Allow browser guests</span>
+              <span class="text-[13px] text-[var(--ak-text-primary)]">Allow browser guests</span>
               <Switch bind:checked={allowBrowser} label="Allow browser guests" />
             </div>
           </div>
 
-          <p class="mt-2 text-[11.5px] leading-relaxed text-[var(--lw-text-secondary)]">
+          <p class="mt-2 text-[11.5px] leading-relaxed text-[var(--ak-text-secondary)]">
             Your invite link also plays in any browser, no app needed. They hear the YouTube version (~128 kbps) streamed from this PC.
           </p>
 
@@ -432,8 +432,8 @@
 
         <!-- Join a room -->
         <div class="jam-card">
-          <h2 class="text-[15px] font-bold text-[var(--lw-text-primary)]">Join a room</h2>
-          <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+          <h2 class="text-[15px] font-bold text-[var(--ak-text-primary)]">Join a room</h2>
+          <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
             Enter the code a friend sent you.
           </p>
           <div class="mt-3 flex items-center gap-2">
@@ -465,9 +465,9 @@
   {:else}
     <!-- Active Room (1:1 340px left info column + flexible right chat card) -->
     {#if snap.notice}
-      <div class="mt-4 flex items-center justify-between gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--lw-warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--lw-warning)_12%,transparent)] px-3.5 py-2 text-[12.5px] text-[var(--lw-text-primary)]">
+      <div class="mt-4 flex items-center justify-between gap-3 rounded-[10px] border border-[color-mix(in_srgb,var(--ak-warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--ak-warning)_12%,transparent)] px-3.5 py-2 text-[12.5px] text-[var(--ak-text-primary)]">
         <div class="flex items-center gap-2.5">
-          <WaveIcon name="info" size={15} class="shrink-0 text-[var(--lw-warning)]" />
+          <WaveIcon name="info" size={15} class="shrink-0 text-[var(--ak-warning)]" />
           <span>{formatNoticeText(snap)}</span>
         </div>
         <button
@@ -475,7 +475,7 @@
           use:waveTooltip={'Dismiss'}
           aria-label="Dismiss notice"
           onclick={dismissNotice}
-          class="flex h-6 w-6 items-center justify-center rounded text-[var(--lw-text-secondary)] hover:bg-[var(--lw-surface-hover)] hover:text-[var(--lw-text-primary)]"
+          class="flex h-6 w-6 items-center justify-center rounded text-[var(--ak-text-secondary)] hover:bg-[var(--ak-surface-hover)] hover:text-[var(--ak-text-primary)]"
         >
           <WaveIcon name="close" size={12} />
         </button>
@@ -484,15 +484,15 @@
 
     <div class="mt-5 flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
       <!-- Left 340px column -->
-      <div use:waveSmoothScroll class="lw-scroll flex w-full shrink-0 flex-col gap-3.5 overflow-y-auto pr-1 pb-6 lg:w-[340px]">
+      <div use:waveSmoothScroll class="ak-scroll flex w-full shrink-0 flex-col gap-3.5 overflow-y-auto pr-1 pb-6 lg:w-[340px]">
         <!-- Room code card -->
         <div class="jam-card">
           <div class="jam-label">
             {snap.roomName ? `Room · ${snap.roomCode}` : 'Room code'}
           </div>
           <div
-            class="mt-2 select-text rounded-[10px] border px-3.5 py-3 text-center font-bold text-[var(--lw-text-primary)]"
-            style="background: color-mix(in srgb, var(--lw-accent) 10%, transparent); border-color: color-mix(in srgb, var(--lw-accent) 28%, transparent); font-size: 30px; letter-spacing: {snap.roomName ? '1px' : '8px'};"
+            class="mt-2 select-text rounded-[10px] border px-3.5 py-3 text-center font-bold text-[var(--ak-text-primary)]"
+            style="background: color-mix(in srgb, var(--ak-accent) 10%, transparent); border-color: color-mix(in srgb, var(--ak-accent) 28%, transparent); font-size: 30px; letter-spacing: {snap.roomName ? '1px' : '8px'};"
           >
             {snap.roomName || snap.roomCode}
           </div>
@@ -511,8 +511,8 @@
             </span>
 
             {#if snap.radio}
-              <span class="jam-pill" style="color: var(--lw-success); background: color-mix(in srgb, var(--lw-success) 14%, transparent);">
-                <span class="h-1.5 w-1.5 rounded-full bg-[var(--lw-success)]"></span>
+              <span class="jam-pill" style="color: var(--ak-success); background: color-mix(in srgb, var(--ak-success) 14%, transparent);">
+                <span class="h-1.5 w-1.5 rounded-full bg-[var(--ak-success)]"></span>
                 Live station
               </span>
             {:else if snap.permanent}
@@ -546,12 +546,12 @@
         {#if isMainHost && snap.webGuests}
           <div class="jam-card">
             <div class="jam-label">Browser guests · {webGuestCount} listening</div>
-            <p class="mt-1.5 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+            <p class="mt-1.5 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
               The invite link plays in any browser. Guests get the YouTube version (~128 kbps) straight from this PC.
             </p>
             {#if webGuestCount >= BROWSER_GUEST_WARN_AT}
-              <div class="mt-2 flex items-start gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--lw-warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--lw-warning)_12%,transparent)] px-3 py-2 text-[12px] text-[var(--lw-text-primary)]">
-                <WaveIcon name="info" size={14} class="mt-0.5 shrink-0 text-[var(--lw-warning)]" />
+              <div class="mt-2 flex items-start gap-2 rounded-[10px] border border-[color-mix(in_srgb,var(--ak-warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--ak-warning)_12%,transparent)] px-3 py-2 text-[12px] text-[var(--ak-text-primary)]">
+                <WaveIcon name="info" size={14} class="mt-0.5 shrink-0 text-[var(--ak-warning)]" />
                 <span>
                   {webGuestCount} browser guests use about {webGuestCount * 4} MB of your upload per song. If they stutter, ask some to get the app.
                 </span>
@@ -564,17 +564,17 @@
         <div class="jam-card">
           <div class="jam-label">Now playing</div>
           {#if !snap.track}
-            <p class="mt-2.5 text-[12px] text-[var(--lw-text-secondary)]">
+            <p class="mt-2.5 text-[12px] text-[var(--ak-text-secondary)]">
               Nothing yet. Play a song and it plays for everyone.
             </p>
           {:else}
             <div class="mt-2.5 flex items-center gap-3.5">
               <Artwork src={snap.track.artwork_url || ''} size={64} radius={10} />
               <div class="min-w-0 flex-1">
-                <div class="line-clamp-2 text-[14px] font-semibold text-[var(--lw-text-primary)]">
+                <div class="line-clamp-2 text-[14px] font-semibold text-[var(--ak-text-primary)]">
                   {snap.track.title}
                 </div>
-                <div class="mt-0.5 truncate text-[12px] text-[var(--lw-text-secondary)]">
+                <div class="mt-0.5 truncate text-[12px] text-[var(--ak-text-secondary)]">
                   {snap.track.artist}
                 </div>
               </div>
@@ -592,21 +592,21 @@
                 : 'Up next · admin queue'}
           </div>
           {#if sharedQueue.length === 0}
-            <p class="mt-2.5 text-[12px] text-[var(--lw-text-secondary)]">Nothing queued.</p>
+            <p class="mt-2.5 text-[12px] text-[var(--ak-text-secondary)]">Nothing queued.</p>
           {:else}
             <div class="mt-2.5 space-y-1.5">
               {#each sharedQueue.slice(0, 5) as qt, i (`${qt.id}-${i}`)}
                 <div class="flex items-center text-[13px]">
-                  <span class="w-[22px] shrink-0 text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
+                  <span class="w-[22px] shrink-0 text-[12px] text-[var(--ak-text-secondary)] tabular-nums">
                     {i + 1}
                   </span>
-                  <span class="min-w-0 flex-1 truncate text-[var(--lw-text-primary)]">
+                  <span class="min-w-0 flex-1 truncate text-[var(--ak-text-primary)]">
                     {qt.artist ? `${qt.title} · ${qt.artist}` : qt.title}
                   </span>
                 </div>
               {/each}
               {#if sharedQueue.length > 5}
-                <div class="pt-1 text-[12px] text-[var(--lw-text-secondary)]">
+                <div class="pt-1 text-[12px] text-[var(--ak-text-secondary)]">
                   +{sharedQueue.length - 5} more
                 </div>
               {/if}
@@ -622,12 +622,12 @@
               {@const isSelf = person.userId === snap.userId}
               <div class="flex items-center gap-2.5 py-0.5">
                 <div
-                  class="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold text-[var(--lw-text-primary)]"
-                  style="background: color-mix(in srgb, var(--lw-accent) 18%, transparent);"
+                  class="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full text-[12.5px] font-bold text-[var(--ak-text-primary)]"
+                  style="background: color-mix(in srgb, var(--ak-accent) 18%, transparent);"
                 >
                   {avatarInitial(person.name)}
                 </div>
-                <span class="min-w-0 flex-1 truncate text-[13px] text-[var(--lw-text-primary)]">
+                <span class="min-w-0 flex-1 truncate text-[13px] text-[var(--ak-text-primary)]">
                   {isSelf ? `${person.name} (you)` : person.name}
                 </span>
                 {#if person.isWeb}
@@ -679,11 +679,11 @@
         <div class="px-4 pt-3.5 pb-2.5">
           <div class="jam-label">Chat</div>
         </div>
-        <div class="h-px bg-[var(--lw-outline)]"></div>
+        <div class="h-px bg-[var(--ak-outline)]"></div>
 
-        <div bind:this={chatScrollEl} use:waveSmoothScroll class="lw-scroll flex-1 overflow-y-auto p-4">
+        <div bind:this={chatScrollEl} use:waveSmoothScroll class="ak-scroll flex-1 overflow-y-auto p-4">
           {#if snap.chat.length === 0}
-            <div class="flex h-full items-center justify-center text-[12px] text-[var(--lw-text-tertiary)]">
+            <div class="flex h-full items-center justify-center text-[12px] text-[var(--ak-text-tertiary)]">
               No messages yet. Say hi.
             </div>
           {:else}
@@ -697,7 +697,7 @@
                   style="margin-top: {i === 0 ? 0 : showName ? 10 : 3}px;"
                 >
                   {#if showName && !mine}
-                    <div class="mb-1 pl-1 text-[11.5px] font-semibold text-[var(--lw-text-secondary)]">
+                    <div class="mb-1 pl-1 text-[11.5px] font-semibold text-[var(--ak-text-secondary)]">
                       {line.isHost ? `${line.userName} · host` : line.userName}
                     </div>
                   {/if}
@@ -708,26 +708,26 @@
                         use:waveTooltip={'Reply'}
                         aria-label="Reply"
                         onclick={() => (replyTo = line)}
-                        class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--lw-text-tertiary)] opacity-0 transition group-hover:opacity-100 hover:bg-[var(--lw-surface-hover)] hover:text-[var(--lw-text-primary)]"
+                        class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ak-text-tertiary)] opacity-0 transition group-hover:opacity-100 hover:bg-[var(--ak-surface-hover)] hover:text-[var(--ak-text-primary)]"
                       >
                         <WaveIcon name="arrowLeft" size={12} />
                       </button>
                     {/if}
 
                     <div
-                      class="max-w-[420px] px-3 py-2 text-[13px] leading-snug text-[var(--lw-text-primary)] select-text"
+                      class="max-w-[420px] px-3 py-2 text-[13px] leading-snug text-[var(--ak-text-primary)] select-text"
                       style="
-                        background: {mine ? 'color-mix(in srgb, var(--lw-accent) 18%, transparent)' : 'var(--lw-surface-raised)'};
+                        background: {mine ? 'color-mix(in srgb, var(--ak-accent) 18%, transparent)' : 'var(--ak-surface-raised)'};
                         border-radius: 14px 14px {mine ? '4px 14px' : '14px 4px'};
                       "
                     >
                       {#if line.replyTo}
                         <div
                           class="mb-1.5 rounded-[4px] border-l-[3px] px-2 py-1 text-[11.5px]"
-                          style="background: rgba(0, 0, 0, 0.14); border-left-color: var(--lw-accent);"
+                          style="background: rgba(0, 0, 0, 0.14); border-left-color: var(--ak-accent);"
                         >
-                          <div class="font-semibold text-[var(--lw-accent-ink)]">{line.replyTo.userName}</div>
-                          <div class="line-clamp-2 text-[var(--lw-text-secondary)]">{line.replyTo.text}</div>
+                          <div class="font-semibold text-[var(--ak-accent-ink)]">{line.replyTo.userName}</div>
+                          <div class="line-clamp-2 text-[var(--ak-text-secondary)]">{line.replyTo.text}</div>
                         </div>
                       {/if}
                       <div class="break-words">{line.text}</div>
@@ -739,7 +739,7 @@
                         use:waveTooltip={'Reply'}
                         aria-label="Reply"
                         onclick={() => (replyTo = line)}
-                        class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--lw-text-tertiary)] opacity-0 transition group-hover:opacity-100 hover:bg-[var(--lw-surface-hover)] hover:text-[var(--lw-text-primary)]"
+                        class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ak-text-tertiary)] opacity-0 transition group-hover:opacity-100 hover:bg-[var(--ak-surface-hover)] hover:text-[var(--ak-text-primary)]"
                       >
                         <WaveIcon name="arrowLeft" size={12} />
                       </button>
@@ -751,23 +751,23 @@
           {/if}
         </div>
 
-        <div class="h-px bg-[var(--lw-outline)]"></div>
+        <div class="h-px bg-[var(--ak-outline)]"></div>
 
         {#if replyTo}
           <div
             class="flex items-center gap-2 border-l-[3px] py-2 pr-2 pl-3.5 text-[12px]"
-            style="background: color-mix(in srgb, var(--lw-accent) 8%, transparent); border-left-color: var(--lw-accent);"
+            style="background: color-mix(in srgb, var(--ak-accent) 8%, transparent); border-left-color: var(--ak-accent);"
           >
             <div class="min-w-0 flex-1">
-              <div class="font-semibold text-[var(--lw-accent-ink)]">Replying to {replyTo.userName}</div>
-              <div class="truncate text-[var(--lw-text-secondary)]">{replyTo.text}</div>
+              <div class="font-semibold text-[var(--ak-accent-ink)]">Replying to {replyTo.userName}</div>
+              <div class="truncate text-[var(--ak-text-secondary)]">{replyTo.text}</div>
             </div>
             <button
               type="button"
               use:waveTooltip={'Cancel reply'}
               aria-label="Cancel reply"
               onclick={() => (replyTo = null)}
-              class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--lw-text-secondary)] hover:bg-[var(--lw-surface-hover)] hover:text-[var(--lw-text-primary)]"
+              class="flex h-6 w-6 shrink-0 items-center justify-center rounded text-[var(--ak-text-secondary)] hover:bg-[var(--ak-surface-hover)] hover:text-[var(--ak-text-primary)]"
             >
               <WaveIcon name="close" size={11} />
             </button>
@@ -798,11 +798,11 @@
   .jam-card {
     padding: 16px;
     border-radius: 16px;
-    border: 1px solid var(--lw-outline);
+    border: 1px solid var(--ak-outline);
     background: linear-gradient(
       to bottom,
-      color-mix(in srgb, var(--lw-text-primary) 2.5%, var(--lw-surface)),
-      var(--lw-surface)
+      color-mix(in srgb, var(--ak-text-primary) 2.5%, var(--ak-surface)),
+      var(--ak-surface)
     );
   }
 
@@ -811,7 +811,7 @@
     font-weight: 700;
     letter-spacing: 0.9px;
     text-transform: uppercase;
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
   }
 
   .jam-pill {
@@ -822,7 +822,7 @@
     border-radius: 999px;
     font-size: 11px;
     font-weight: 600;
-    color: var(--lw-text-secondary);
-    background: color-mix(in srgb, var(--lw-text-secondary) 14%, transparent);
+    color: var(--ak-text-secondary);
+    background: color-mix(in srgb, var(--ak-text-secondary) 14%, transparent);
   }
 </style>

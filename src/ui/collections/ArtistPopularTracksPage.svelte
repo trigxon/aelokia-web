@@ -23,7 +23,7 @@
   }
 </script>
 
-<div data-lw="artist-popular-tracks" class="space-y-4 px-5 pt-6 pb-10 sm:px-8" aria-busy={loading}>
+<div data-ak="artist-popular-tracks" class="space-y-4 px-5 pt-6 pb-10 sm:px-8" aria-busy={loading}>
   <Buttons variant="ghost" size="sm" onclick={returnToArtist}>
     <WaveIcon name="chevronLeft" size={15} /> {artist?.name || 'Artist page'}
   </Buttons>

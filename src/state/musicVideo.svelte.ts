@@ -162,7 +162,7 @@ class MusicVideoStore {
     this.selectedHeight = height;
     if (!settingsStore.musicVideoEnabled) {
       settingsStore.musicVideoEnabled = true;
-      settingsStore.saveBoolPref('lw_music_video_enabled', true);
+      settingsStore.saveBoolPref('ak_music_video_enabled', true);
     }
     this.failedUrls = [];
   }
@@ -170,7 +170,7 @@ class MusicVideoStore {
   toggleVideo() {
     const next = !settingsStore.musicVideoEnabled;
     settingsStore.musicVideoEnabled = next;
-    settingsStore.saveBoolPref('lw_music_video_enabled', next);
+    settingsStore.saveBoolPref('ak_music_video_enabled', next);
     if (!next) {
       this.playingUrl = '';
       this.videoDimensions = null;

@@ -20,7 +20,7 @@ class ContextMenuState {
 
   private getUiScale(): number {
     if (typeof document === 'undefined') return 1;
-    const raw = getComputedStyle(document.documentElement).getPropertyValue('--lw-ui-scale');
+    const raw = getComputedStyle(document.documentElement).getPropertyValue('--ak-ui-scale');
     const parsed = parseFloat(raw);
     return Number.isFinite(parsed) && parsed > 0 ? parsed : 1;
   }

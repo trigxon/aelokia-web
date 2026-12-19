@@ -281,14 +281,14 @@
   <span
     bind:this={sylEl}
     data-singing={sylState === 'singing' ? '' : undefined}
-    class="lw-syl relative inline-block select-none"
+    class="ak-syl relative inline-block select-none"
   ><span
-      class="inline-block text-[var(--lw-lyric-ink)]"
+      class="inline-block text-[var(--ak-lyric-ink)]"
       style:opacity={sylState === 'singing' && masks ? 0 : sylState === 'sung' ? 1 : 0.38}
       style:text-shadow={sylState === 'sung' ? activeShadow : 'none'}
     >{text}</span>{#if sylState === 'singing' && masks}<span
         aria-hidden="true"
-        class="pointer-events-none absolute -inset-10 z-0 inline-block p-10 whitespace-pre text-[var(--lw-lyric-ink)]"
+        class="pointer-events-none absolute -inset-10 z-0 inline-block p-10 whitespace-pre text-[var(--ak-lyric-ink)]"
         style:opacity={0.38}
         style:-webkit-mask-image={masks.idle}
         style:mask-image={masks.idle}
@@ -325,7 +325,7 @@
         style:transform-origin="center center"
       >{text}</span>{/if}{#if sylState === 'singing' && masks}<span
       aria-hidden="true"
-      class="pointer-events-none absolute -inset-10 z-2 inline-block p-10 whitespace-pre text-[var(--lw-lyric-ink)]"
+      class="pointer-events-none absolute -inset-10 z-2 inline-block p-10 whitespace-pre text-[var(--ak-lyric-ink)]"
       style:opacity={masks.wipeOpacity}
       style:transform={motion.transform !== 'none' ? motion.transform : undefined}
       style:transform-origin="center center"

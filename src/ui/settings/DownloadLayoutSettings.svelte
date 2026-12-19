@@ -41,8 +41,8 @@
 </script>
 
 <div>
-  <div class="text-[13.5px] font-semibold text-[var(--lw-text-primary)]">Folder layout</div>
-  <p class="mt-1 text-[12px] text-[var(--lw-text-secondary)]">
+  <div class="text-[13.5px] font-semibold text-[var(--ak-text-primary)]">Folder layout</div>
+  <p class="mt-1 text-[12px] text-[var(--ak-text-secondary)]">
     Applies to new downloads. Existing files stay where they are until you reorganize.
   </p>
   <div class="mt-2">
@@ -55,7 +55,7 @@
       options={STRUCTURE_OPTIONS}
       onchange={(v) => {
         settingsStore.downloadFolderTemplate = v;
-        settingsStore.saveStringPref('lw_download_structure', v);
+        settingsStore.saveStringPref('ak_download_structure', v);
       }}
     />
   </div>
@@ -71,10 +71,10 @@
   closedby="any"
   use:dismissDialogOnBackdrop={() => confirmDialog?.close()}
   aria-label="Reorganize downloads"
-  class="w-[min(420px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(420px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <h2 class="text-[18px] font-semibold">Reorganize downloads</h2>
-  <p class="mt-2 text-[13px] leading-relaxed text-[var(--lw-text-secondary)]">
+  <p class="mt-2 text-[13px] leading-relaxed text-[var(--ak-text-secondary)]">
     Move downloaded files into the selected folders? This does not run on its own.
   </p>
   <div class="mt-5 flex justify-end gap-2">
@@ -88,10 +88,10 @@
   closedby="any"
   use:dismissDialogOnBackdrop={() => resultDialog?.close()}
   aria-label="Reorganize downloads result"
-  class="w-[min(380px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(380px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <h2 class="text-[18px] font-semibold">Reorganize downloads</h2>
-  <p class="mt-2 text-[13px] text-[var(--lw-text-secondary)]">{resultText}</p>
+  <p class="mt-2 text-[13px] text-[var(--ak-text-secondary)]">{resultText}</p>
   <div class="mt-5 flex justify-end">
     <Buttons variant="primary" size="sm" onclick={() => resultDialog?.close()}>OK</Buttons>
   </div>

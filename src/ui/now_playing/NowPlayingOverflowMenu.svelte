@@ -138,7 +138,7 @@
 
   function selectStyle(styleId: (typeof NOW_PLAYING_STYLES)[number]['id']) {
     settingsStore.nowPlayingStyle = styleId;
-    settingsStore.saveStringPref('lw_now_playing_style', styleId);
+    settingsStore.saveStringPref('ak_now_playing_style', styleId);
   }
 
   function changeProvider(providerId: string | null) {
@@ -203,16 +203,16 @@
       use:waveTooltip={'More options'}
       aria-label="More options"
       aria-expanded={open}
-      aria-controls="lw-now-playing-options"
+      aria-controls="ak-now-playing-options"
     >
       <WaveIcon name="more" size={15} />
     </button>
 
     <div
-      id="lw-now-playing-options"
+      id="ak-now-playing-options"
       data-open={open}
       inert={!open}
-      class="lw-popover lw-has-cascade lw-flyout-surface absolute top-9 right-0 z-40 w-[300px]"
+      class="ak-popover ak-has-cascade ak-flyout-surface absolute top-9 right-0 z-40 w-[300px]"
     >
       <!-- 1. Timing Offset Row (stays open while tapping) -->
       {#if track}
@@ -221,28 +221,28 @@
           onpointerenter={scheduleCloseSubmenu}
           class="flex items-center justify-between gap-2 px-3 pt-1 pb-1"
         >
-          <div class="min-w-0 flex-1 text-[13px] font-semibold text-[var(--lw-text-primary)]">Lyrics offset</div>
+          <div class="min-w-0 flex-1 text-[13px] font-semibold text-[var(--ak-text-primary)]">Lyrics offset</div>
           <div class="flex items-center gap-0.5 rounded-[10px] border border-white/12 bg-white/8 p-[3px] tabular-nums">
             <button
               type="button"
               onclick={() => featuresStore.adjustLyricsOffset(track.id, -500)}
-              class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+              class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
               use:waveTooltip={'-0.5s'}
             ><WaveIcon name="remove" size={11} /></button>
-            <span class="min-w-[42px] text-center text-[12px] font-semibold {offsetMs !== 0 ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-primary)]'}">
+            <span class="min-w-[42px] text-center text-[12px] font-semibold {offsetMs !== 0 ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-primary)]'}">
               {formatOffset(offsetMs)}
             </span>
             <button
               type="button"
               onclick={() => featuresStore.adjustLyricsOffset(track.id, 500)}
-              class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+              class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
               use:waveTooltip={'+0.5s'}
             ><WaveIcon name="plus" size={11} /></button>
             {#if offsetMs !== 0}
               <button
                 type="button"
                 onclick={() => featuresStore.resetLyricsOffset(track.id)}
-                class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+                class="flex h-6 w-6 cursor-pointer items-center justify-center rounded-[7px] text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
                 use:waveTooltip={'Reset to 0.0s'}
               >
                 <WaveIcon name="clear" size={11} />
@@ -259,7 +259,7 @@
             ><WaveIcon name="share" size={13} /></button>
           {/if}
         </div>
-        <div class="lw-menu-sep"></div>
+        <div class="ak-menu-sep"></div>
       {/if}
 
       <!-- 2. Cascading Second-Panel Submenus (matches _CascadingSubmenuRow in now_playing_overflow_menu.dart) -->
@@ -274,12 +274,12 @@
           type="button"
           data-highlighted={activeSubmenu === 'source'}
           onclick={() => openSubmenuNow('source')}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
-          <WaveIcon name="lyrics" size={15} class={effectiveProviderId !== 'auto' ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-secondary)]'} />
+          <WaveIcon name="lyrics" size={15} class={effectiveProviderId !== 'auto' ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-secondary)]'} />
           <span class="min-w-0 flex-1 truncate font-medium">Lyrics source</span>
-          <span class="max-w-[116px] truncate text-[12px] {effectiveProviderId !== 'auto' ? 'font-semibold text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-tertiary)]'}">{providerLabel}</span>
-          <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+          <span class="max-w-[116px] truncate text-[12px] {effectiveProviderId !== 'auto' ? 'font-semibold text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'}">{providerLabel}</span>
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
         </button>
 
         {#if activeSubmenu === 'source'}
@@ -291,26 +291,26 @@
             onpointerleave={scheduleCloseSubmenu}
             class="absolute top-[-4px] right-full z-50 w-[240px] pr-2.5"
           >
-            <div class="lw-flyout-surface">
+            <div class="ak-flyout-surface">
               <div class="flyout-scroll max-h-[352px] overflow-y-auto">
                 {#each LYRICS_PROVIDERS as p (p.id)}
                   {@const active = effectiveProviderId === p.id}
                   <button
                     type="button"
                     onclick={() => changeProvider(p.id)}
-                    class="lw-menu-row"
+                    class="ak-menu-row"
                   >
-                    <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                    <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                       {#if active}<WaveIcon name="check" size={12} />{/if}
                     </span>
                     <span class="min-w-0 flex-1 truncate">{p.label}</span>
                   </button>
                 {/each}
-                <div class="lw-menu-sep"></div>
+                <div class="ak-menu-sep"></div>
                 <button
                   type="button"
                   onclick={() => changeProvider(null)}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="refresh" size={13} />
                   <span class="min-w-0 flex-1 truncate">Try another source</span>
@@ -332,12 +332,12 @@
           type="button"
           data-highlighted={activeSubmenu === 'romanisation'}
           onclick={() => openSubmenuNow('romanisation')}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
-          <WaveIcon name="readingMode" size={15} class={featuresStore.showRomanized ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-secondary)]'} />
+          <WaveIcon name="readingMode" size={15} class={featuresStore.showRomanized ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-secondary)]'} />
           <span class="min-w-0 flex-1 truncate font-medium">Romanisation</span>
-          <span class="text-[12px] {featuresStore.showRomanized ? 'font-semibold text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-tertiary)]'}">{featuresStore.showRomanized ? 'On' : 'Off'}</span>
-          <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+          <span class="text-[12px] {featuresStore.showRomanized ? 'font-semibold text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'}">{featuresStore.showRomanized ? 'On' : 'Off'}</span>
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
         </button>
 
         {#if activeSubmenu === 'romanisation'}
@@ -349,16 +349,16 @@
             onpointerleave={scheduleCloseSubmenu}
             class="absolute top-[-4px] right-full z-50 w-[184px] pr-2.5"
           >
-            <div class="lw-flyout-surface">
+            <div class="ak-flyout-surface">
               <button
                 type="button"
                 onclick={() => {
                   featuresStore.setLyricsRomanized(false);
                   closeMenu();
                 }}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
-                <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                   {#if !featuresStore.showRomanized}<WaveIcon name="check" size={12} />{/if}
                 </span>
                 <span class="min-w-0 flex-1 truncate">Off</span>
@@ -369,9 +369,9 @@
                   featuresStore.setLyricsRomanized(true);
                   closeMenu();
                 }}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
-                <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                   {#if featuresStore.showRomanized}<WaveIcon name="check" size={12} />{/if}
                 </span>
                 <span class="min-w-0 flex-1 truncate">On</span>
@@ -392,12 +392,12 @@
           type="button"
           data-highlighted={activeSubmenu === 'translation'}
           onclick={() => openSubmenuNow('translation')}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
-          <WaveIcon name="localeLanguage" size={15} class={featuresStore.lyricsTranslationLang !== 'off' ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-secondary)]'} />
+          <WaveIcon name="localeLanguage" size={15} class={featuresStore.lyricsTranslationLang !== 'off' ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-secondary)]'} />
           <span class="min-w-0 flex-1 truncate font-medium">Translation</span>
-          <span class="text-[12px] {featuresStore.lyricsTranslationLang !== 'off' ? 'font-semibold text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-tertiary)]'}">{translationLabel}</span>
-          <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+          <span class="text-[12px] {featuresStore.lyricsTranslationLang !== 'off' ? 'font-semibold text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'}">{translationLabel}</span>
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
         </button>
 
         {#if activeSubmenu === 'translation'}
@@ -409,7 +409,7 @@
             onpointerleave={scheduleCloseSubmenu}
             class="absolute top-[-4px] right-full z-50 w-[208px] pr-2.5"
           >
-            <div class="lw-flyout-surface">
+            <div class="ak-flyout-surface">
               <div class="flyout-scroll max-h-[332px] overflow-y-auto">
                 {#each LYRICS_TRANSLATION_OPTIONS as opt (opt.id)}
                   <button
@@ -418,9 +418,9 @@
                       featuresStore.setLyricsTranslationLang(opt.id);
                       closeMenu();
                     }}
-                    class="lw-menu-row"
+                    class="ak-menu-row"
                   >
-                    <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                    <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                       {#if featuresStore.lyricsTranslationLang === opt.id}<WaveIcon name="check" size={12} />{/if}
                     </span>
                     <span class="min-w-0 flex-1 truncate">{opt.label}</span>
@@ -443,12 +443,12 @@
           type="button"
           data-highlighted={activeSubmenu === 'textSize'}
           onclick={() => openSubmenuNow('textSize')}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
-          <WaveIcon name="fontSize" size={15} class={Math.abs(featuresStore.lyricsFontScale - 1.0) > 0.05 ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-secondary)]'} />
+          <WaveIcon name="fontSize" size={15} class={Math.abs(featuresStore.lyricsFontScale - 1.0) > 0.05 ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-secondary)]'} />
           <span class="min-w-0 flex-1 truncate font-medium">Text size</span>
-          <span class="text-[12px] {Math.abs(featuresStore.lyricsFontScale - 1.0) > 0.05 ? 'font-semibold text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-tertiary)]'}">{textScaleLabel}</span>
-          <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+          <span class="text-[12px] {Math.abs(featuresStore.lyricsFontScale - 1.0) > 0.05 ? 'font-semibold text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'}">{textScaleLabel}</span>
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
         </button>
 
         {#if activeSubmenu === 'textSize'}
@@ -460,7 +460,7 @@
             onpointerleave={scheduleCloseSubmenu}
             class="absolute top-[-4px] right-full z-50 w-[196px] pr-2.5"
           >
-            <div class="lw-flyout-surface">
+            <div class="ak-flyout-surface">
               {#each LYRICS_TEXT_SCALES as item (item.scale)}
                 <button
                   type="button"
@@ -468,9 +468,9 @@
                     featuresStore.setLyricsTextScale(item.scale);
                     closeMenu();
                   }}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
-                  <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                  <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                     {#if Math.abs(featuresStore.lyricsFontScale - item.scale) < 0.05}<WaveIcon name="check" size={12} />{/if}
                   </span>
                   <span class="min-w-0 flex-1 truncate">{item.label}</span>
@@ -492,12 +492,12 @@
           type="button"
           data-highlighted={activeSubmenu === 'animation'}
           onclick={() => openSubmenuNow('animation')}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
-          <WaveIcon name="brush" size={15} class="text-[var(--lw-text-secondary)]" />
+          <WaveIcon name="brush" size={15} class="text-[var(--ak-text-secondary)]" />
           <span class="min-w-0 flex-1 truncate font-medium">Animation style</span>
-          <span class="text-[12px] text-[var(--lw-text-tertiary)]">{animationLabel}</span>
-          <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+          <span class="text-[12px] text-[var(--ak-text-tertiary)]">{animationLabel}</span>
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
         </button>
 
         {#if activeSubmenu === 'animation'}
@@ -509,7 +509,7 @@
             onpointerleave={scheduleCloseSubmenu}
             class="absolute top-[-4px] right-full z-50 w-[216px] pr-2.5"
           >
-            <div class="lw-flyout-surface max-h-[340px] overflow-y-auto">
+            <div class="ak-flyout-surface max-h-[340px] overflow-y-auto">
               {#each LYRICS_ANIMATION_OPTIONS as anim (anim.id)}
                 <button
                   type="button"
@@ -517,9 +517,9 @@
                     featuresStore.setLyricsAnimation(anim.id);
                     closeMenu();
                   }}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
-                  <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                  <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                     {#if featuresStore.lyricsAnimation === anim.id}<WaveIcon name="check" size={12} />{/if}
                   </span>
                   <span class="min-w-0 flex-1 truncate">{anim.label}</span>
@@ -530,7 +530,7 @@
         {/if}
       </div>
 
-      <div class="lw-menu-sep"></div>
+      <div class="ak-menu-sep"></div>
 
       <!-- 3. View toggles: one row of tiles instead of a row each -->
       {#snippet tile(icon: WaveIconName, label: string, on: boolean, title: string, onclick: () => void, disabled = false)}
@@ -562,7 +562,7 @@
         {@render tile('sparkles', 'Motion', settingsStore.canvasEnabled, settingsStore.canvasEnabled ? 'Animated artwork: on' : 'Animated artwork: off', () => {
           const next = !settingsStore.canvasEnabled;
           settingsStore.canvasEnabled = next;
-          settingsStore.saveBoolPref('lw_canvas_enabled', next);
+          settingsStore.saveBoolPref('ak_canvas_enabled', next);
         })}
         {@render tile(
           'video',
@@ -585,14 +585,14 @@
           type="button"
           data-highlighted={activeSubmenu === 'videoQuality'}
           onclick={() => openSubmenuNow('videoQuality')}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
-          <WaveIcon name="gauge" size={15} class={musicVideoStore.selectedHeight !== null ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-secondary)]'} />
+          <WaveIcon name="gauge" size={15} class={musicVideoStore.selectedHeight !== null ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-secondary)]'} />
           <span class="min-w-0 flex-1 truncate font-medium">Video quality</span>
-          <span class="max-w-[116px] truncate text-[12px] {musicVideoStore.selectedHeight !== null ? 'font-semibold text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-tertiary)]'}">
+          <span class="max-w-[116px] truncate text-[12px] {musicVideoStore.selectedHeight !== null ? 'font-semibold text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'}">
             {musicVideoStore.hasVideo ? musicVideoStore.activeQualityLabel : formatVideoQualityLabel(settingsStore.videoQuality)}
           </span>
-          <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+          <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
         </button>
 
         {#if activeSubmenu === 'videoQuality'}
@@ -604,7 +604,7 @@
             onpointerleave={scheduleCloseSubmenu}
             class="absolute top-[-4px] right-full z-50 w-[224px] pr-2.5"
           >
-            <div class="lw-flyout-surface">
+            <div class="ak-flyout-surface">
               <div class="flyout-scroll max-h-[340px] overflow-y-auto">
                 {#if musicVideoStore.hasVideo}
                   <button
@@ -613,14 +613,14 @@
                       musicVideoStore.selectQuality(null);
                       closeMenu();
                     }}
-                    class="lw-menu-row"
+                    class="ak-menu-row"
                   >
-                    <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                    <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                       {#if musicVideoStore.selectedHeight === null}<WaveIcon name="check" size={12} />{/if}
                     </span>
                     <span class="min-w-0 flex-1 truncate">Auto ({formatVideoQualityLabel(settingsStore.videoQuality)})</span>
                   </button>
-                  <div class="lw-menu-sep"></div>
+                  <div class="ak-menu-sep"></div>
                   {#each musicVideoStore.streams as stream (stream.url)}
                     {@const active = musicVideoStore.selectedHeight !== null && musicVideoStore.activeStream?.height === stream.height}
                     <button
@@ -629,9 +629,9 @@
                         musicVideoStore.selectQuality(stream.height);
                         closeMenu();
                       }}
-                      class="lw-menu-row"
+                      class="ak-menu-row"
                     >
-                      <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                      <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                         {#if active}<WaveIcon name="check" size={12} />{/if}
                       </span>
                       <span class="min-w-0 flex-1 truncate">{formatVideoQualityLabel(stream.height)}</span>
@@ -644,12 +644,12 @@
                       type="button"
                       onclick={() => {
                         settingsStore.videoQuality = opt.value;
-                        settingsStore.saveIntPref('lw_video_quality', opt.value);
+                        settingsStore.saveIntPref('ak_video_quality', opt.value);
                         closeMenu();
                       }}
-                      class="lw-menu-row"
+                      class="ak-menu-row"
                     >
-                      <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                      <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                         {#if active}<WaveIcon name="check" size={12} />{/if}
                       </span>
                       <span class="min-w-0 flex-1 truncate">{opt.label}</span>
@@ -662,7 +662,7 @@
         {/if}
       </div>
 
-      <div class="lw-menu-sep"></div>
+      <div class="ak-menu-sep"></div>
 
       <!-- 4. Inline NOW PLAYING STYLE segmented control -->
       <div
@@ -677,8 +677,8 @@
               type="button"
               onclick={() => selectStyle(style.id)}
               class="cursor-pointer rounded-[6px] py-1.5 text-center text-[11.5px] transition {selected
-                ? 'border border-[var(--lw-accent)]/50 bg-white/16 font-semibold text-[var(--lw-text-primary)]'
-                : 'border border-transparent font-normal text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]'}"
+                ? 'border border-[var(--ak-accent)]/50 bg-white/16 font-semibold text-[var(--ak-text-primary)]'
+                : 'border border-transparent font-normal text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]'}"
             >
               {style.label}
             </button>
@@ -706,7 +706,7 @@
     border-radius: 10px;
     border: 1px solid rgba(255, 255, 255, 0.12);
     background: rgba(255, 255, 255, 0.06);
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
     transition:
       background-color 110ms var(--ease-native),
@@ -716,13 +716,13 @@
 
   .np-quick-btn:hover {
     background: rgba(255, 255, 255, 0.12);
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
   }
 
   .np-quick-btn[data-active="true"] {
-    border-color: color-mix(in srgb, var(--lw-accent) 45%, transparent);
-    background: color-mix(in srgb, var(--lw-accent) 16%, transparent);
-    color: var(--lw-accent-ink);
+    border-color: color-mix(in srgb, var(--ak-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--ak-accent) 16%, transparent);
+    color: var(--ak-accent-ink);
   }
 
   .np-more-btn {
@@ -734,7 +734,7 @@
     border-radius: 999px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(255, 255, 255, 0.08);
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
     transition:
       background-color 110ms var(--ease-native),
@@ -743,7 +743,7 @@
 
   .np-more-btn:hover {
     background: rgba(255, 255, 255, 0.16);
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
   }
 
   /* View toggles: icon tiles in one row, accent when on. */
@@ -765,7 +765,7 @@
     border-radius: 10px;
     border: 1px solid transparent;
     background: rgba(255, 255, 255, 0.05);
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 10.5px;
     font-weight: 500;
     cursor: pointer;
@@ -782,12 +782,12 @@
   }
   .np-tile:hover:enabled {
     background: rgba(255, 255, 255, 0.1);
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
   }
   .np-tile[data-on="true"] {
-    border-color: color-mix(in srgb, var(--lw-accent) 45%, transparent);
-    background: color-mix(in srgb, var(--lw-accent) 16%, transparent);
-    color: var(--lw-accent-ink);
+    border-color: color-mix(in srgb, var(--ak-accent) 45%, transparent);
+    background: color-mix(in srgb, var(--ak-accent) 16%, transparent);
+    color: var(--ak-accent-ink);
     font-weight: 600;
   }
   .np-tile:disabled {
@@ -802,12 +802,12 @@
     align-items: center;
     justify-content: center;
     border-radius: 9px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
   }
   .np-share-btn:hover {
-    background: var(--lw-wash-hover);
-    color: var(--lw-text-primary);
+    background: var(--ak-wash-hover);
+    color: var(--ak-text-primary);
   }
 
   .flyout-scroll::-webkit-scrollbar {

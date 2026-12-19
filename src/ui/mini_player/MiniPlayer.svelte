@@ -66,7 +66,7 @@
     onclick={() => playerStore.togglePlay()}
     use:waveTooltip={playerStore.isPlaying ? 'Pause' : 'Play'}
     aria-label={playerStore.isPlaying ? 'Pause' : 'Play'}
-    class="mini-play lw-press"
+    class="mini-play ak-press"
     class:on-dark={onDark}
     style:--mini-play-size={`${size}px`}
     data-playing={playerStore.isPlaying}
@@ -80,7 +80,7 @@
 
 {#snippet seekSlider()}
   <div class="mini-seek flex min-w-0 flex-1 items-center gap-1.5 text-[10px] text-white/75 tabular-nums">
-    <span class="lw-live-text">{formatDuration(seekPosition)}</span>
+    <span class="ak-live-text">{formatDuration(seekPosition)}</span>
     <div role="group" class="min-w-0 flex-1" onpointercancel={() => (seekPreview = null)} onfocusout={() => (seekPreview = null)}>
       <WaveSlider
         label="Seek track position"
@@ -93,12 +93,12 @@
         onchange={commitSeek}
       />
     </div>
-    <span class="lw-live-text">{formatDuration(duration)}</span>
+    <span class="ak-live-text">{formatDuration(duration)}</span>
   </div>
 {/snippet}
 
 <div
-  data-lw="mini-player"
+  data-ak="mini-player"
   data-mini-style={style}
   data-themed={settingsStore.miniPlayerThemed}
   class:mini-isolated={!settingsStore.miniPlayerThemed}
@@ -110,17 +110,17 @@
   use:waveModeTransition={style}
   data-tauri-drag-region
   style:padding-left={isMac && style !== 'card' ? '76px' : undefined}
-  class="lw-route-enter relative flex h-full w-full flex-col overflow-hidden border select-none {track && (style === 'card' || style === 'ambient' || style === 'lyrics')
+  class="ak-route-enter relative flex h-full w-full flex-col overflow-hidden border select-none {track && (style === 'card' || style === 'ambient' || style === 'lyrics')
     ? 'border-white/10 bg-black text-white'
-    : 'border-[var(--lw-outline)] bg-[var(--lw-surface-raised)] text-[var(--lw-text-primary)]'}"
+    : 'border-[var(--ak-outline)] bg-[var(--ak-surface-raised)] text-[var(--ak-text-primary)]'}"
 >
   {#if !track}
     <div class="flex h-full items-center gap-2 px-2.5" data-tauri-drag-region>
-      <WaveIcon name="music" size={15} class="shrink-0 text-[var(--lw-text-secondary)]" />
+      <WaveIcon name="music" size={15} class="shrink-0 text-[var(--ak-text-secondary)]" />
       <button
         type="button"
         onclick={expand}
-        class="min-w-0 flex-1 cursor-pointer truncate text-left text-[12px] text-[var(--lw-text-secondary)]"
+        class="min-w-0 flex-1 cursor-pointer truncate text-left text-[12px] text-[var(--ak-text-secondary)]"
       >
         No track playing
       </button>
@@ -189,7 +189,7 @@
       <div class="mini-ambient-shade pointer-events-none absolute inset-0"></div>
 
       <div class="relative z-10 flex flex-1 items-center gap-3 px-3 py-2.5" data-tauri-drag-region>
-        <button type="button" onclick={expand} use:waveTooltip={'Expand to window'} aria-label="Expand to window" class="shrink-0 cursor-pointer rounded-[10px] lw-press">
+        <button type="button" onclick={expand} use:waveTooltip={'Expand to window'} aria-label="Expand to window" class="shrink-0 cursor-pointer rounded-[10px] ak-press">
           {#key track.artworkUrl}
             <div in:waveSlide={{}}>
               <Artwork src={track.artworkUrl} label={track.title} artist={track.artist} kind="track" alt={track.title} size={showLyrics ? 96 : 86} radius={10} shadow="lift" />
@@ -241,7 +241,7 @@
       </button>
       <button type="button" onclick={expand} class="min-w-0 flex-1 cursor-pointer text-left">
         <div class="truncate text-[12px] font-semibold">{track.title}</div>
-        <div class="truncate text-[11px] text-[var(--lw-text-secondary)]">{track.artist}</div>
+        <div class="truncate text-[11px] text-[var(--ak-text-secondary)]">{track.artist}</div>
       </button>
       <div class="flex shrink-0 items-center gap-0.5">
         {@render playButton(28, 13)}
@@ -258,13 +258,13 @@
         </button>
       </div>
     </div>
-    <div class="h-[2px] w-full bg-[var(--lw-wash-hover)]" aria-hidden="true">
+    <div class="h-[2px] w-full bg-[var(--ak-wash-hover)]" aria-hidden="true">
       <div class="mini-progress-fill" style:transform={`scaleX(${playerStore.progress})`}></div>
     </div>
   {:else}
     <!-- classic (380x78) -->
     <div class="flex flex-1 items-center gap-2 px-2" data-tauri-drag-region>
-      <span class="pointer-events-none flex h-6 w-3 shrink-0 items-center justify-center text-[var(--lw-text-tertiary)] opacity-55">
+      <span class="pointer-events-none flex h-6 w-3 shrink-0 items-center justify-center text-[var(--ak-text-tertiary)] opacity-55">
         ⋮
       </span>
       <button type="button" onclick={expand} class="shrink-0 cursor-pointer">
@@ -272,7 +272,7 @@
       </button>
       <button type="button" onclick={expand} class="min-w-0 flex-1 cursor-pointer text-left">
         <div class="truncate text-[12px] font-semibold">{track.title}</div>
-        <div class="truncate text-[11px] text-[var(--lw-text-secondary)]">{track.artist}</div>
+        <div class="truncate text-[11px] text-[var(--ak-text-secondary)]">{track.artist}</div>
       </button>
       <div class="flex shrink-0 items-center gap-0.5">
         <button type="button" onclick={() => playerStore.previous()} use:waveTooltip={'Previous'} aria-label="Previous" class="mini-glyph">
@@ -283,7 +283,7 @@
           <WaveIcon name="next" size={13} />
         </button>
       </div>
-      <div class="mx-0.5 h-4 w-px bg-[var(--lw-divider)]"></div>
+      <div class="mx-0.5 h-4 w-px bg-[var(--ak-divider)]"></div>
       <div class="flex shrink-0 items-center">
         <button type="button" onclick={() => appWindow?.minimize()} use:waveTooltip={'Minimize'} aria-label="Minimize" class="mini-glyph">
           <span class="h-[1px] w-2 bg-current"></span>
@@ -296,7 +296,7 @@
         </button>
       </div>
     </div>
-    <div class="h-[3px] w-full bg-[var(--lw-wash-hover)]" aria-hidden="true">
+    <div class="h-[3px] w-full bg-[var(--ak-wash-hover)]" aria-hidden="true">
       <div class="mini-progress-fill" style:transform={`scaleX(${playerStore.progress})`}></div>
     </div>
   {/if}
@@ -322,12 +322,12 @@
   .mini-card-top-shade {
     background: linear-gradient(to bottom, rgb(0 0 0 / 55%), transparent 30%);
     opacity: 0;
-    transition: opacity var(--lw-motion-normal) var(--ease-wave);
+    transition: opacity var(--ak-motion-normal) var(--ease-wave);
   }
 
   .mini-window-controls {
     opacity: 0.65;
-    transition: opacity var(--lw-motion-normal) var(--ease-wave);
+    transition: opacity var(--ak-motion-normal) var(--ease-wave);
   }
 
   .compact-controls { opacity: 0.55; }
@@ -343,8 +343,8 @@
     flex: none;
     place-items: center;
     border-radius: 50%;
-    background: var(--lw-accent);
-    color: var(--lw-on-accent);
+    background: var(--ak-accent);
+    color: var(--ak-on-accent);
     cursor: pointer;
   }
 
@@ -356,7 +356,7 @@
     align-items: center;
     justify-content: center;
     line-height: 1;
-    transition: opacity var(--lw-motion-fast) var(--ease-wave);
+    transition: opacity var(--ak-motion-fast) var(--ease-wave);
   }
 
   .mini-play[data-playing="false"] .mini-play-icons > span:last-child,
@@ -365,14 +365,14 @@
   .mini-progress-fill {
     display: block;
     height: 100%;
-    background: var(--lw-accent);
+    background: var(--ak-accent);
     transform-origin: left center;
-    transition: transform var(--lw-motion-fast) linear;
+    transition: transform var(--ak-motion-fast) linear;
   }
 
   .mini-seek {
-    --lw-text-primary: #fff;
-    --lw-outline: rgb(255 255 255 / 28%);
+    --ak-text-primary: #fff;
+    --ak-outline: rgb(255 255 255 / 28%);
   }
 
   .mini-glyph {
@@ -382,25 +382,25 @@
     align-items: center;
     justify-content: center;
     border-radius: 6px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast), color var(--lw-motion-fast),
-      scale var(--lw-motion-fast) var(--ease-wave);
+    transition: background-color var(--ak-motion-fast), color var(--ak-motion-fast),
+      scale var(--ak-motion-fast) var(--ease-wave);
   }
 
   .mini-glyph.on-dark {
     color: rgba(255, 255, 255, 0.85);
   }
 
-  .mini-glyph:active { scale: calc(1 - 0.035 * var(--lw-motion-factor)); }
+  .mini-glyph:active { scale: calc(1 - 0.035 * var(--ak-motion-factor)); }
 
   @media (hover: hover) and (pointer: fine) {
-    .mini-play:hover { background: color-mix(in srgb, var(--lw-accent) 88%, var(--lw-text-primary)); }
+    .mini-play:hover { background: color-mix(in srgb, var(--ak-accent) 88%, var(--ak-text-primary)); }
     .mini-play.on-dark:hover { background: rgb(255 255 255 / 90%); }
 
     .mini-glyph:hover {
-      background: var(--lw-wash-hover);
-      color: var(--lw-text-primary);
+      background: var(--ak-wash-hover);
+      color: var(--ak-text-primary);
     }
 
     .mini-glyph.on-dark:hover {
@@ -409,7 +409,7 @@
     }
 
     .mini-glyph.danger:hover {
-      background: var(--lw-danger);
+      background: var(--ak-danger);
       color: white;
     }
   }

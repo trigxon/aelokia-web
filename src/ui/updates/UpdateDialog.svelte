@@ -9,7 +9,7 @@
   import Select from '$src/ui/components/Select.svelte';
   import WaveIcon from '$src/ui/theme/WaveIcon.svelte';
 
-  // LastWave Desktop `UpdateDialog` parity: changelog, package picker, "Don't show again for this
+  // Update dialog parity: changelog, package picker, "Don't show again for this
   // version", download with progress + cancel, then the installer launches and the app quits.
 
   let dialogEl = $state<HTMLDialogElement | null>(null);
@@ -129,7 +129,7 @@
       const next = dontShowAgain ? update.version : settingsStore.ignoredUpdateVersion === update.version ? '' : settingsStore.ignoredUpdateVersion;
       if (next !== settingsStore.ignoredUpdateVersion) {
         settingsStore.ignoredUpdateVersion = next;
-        settingsStore.saveStringPref('lw_ignored_update_version', next);
+        settingsStore.saveStringPref('ak_ignored_update_version', next);
       }
     }
     close();
@@ -152,21 +152,21 @@
   <div class="p-6">
     {#if windowState.checkingUpdate && !update}
       <h1 id="update-title" class="text-[18px] font-bold">Checking for updates…</h1>
-      <p class="mt-2 text-[13px] text-[var(--lw-text-secondary)]">Looking for a newer release on GitHub.</p>
+      <p class="mt-2 text-[13px] text-[var(--ak-text-secondary)]">Looking for a newer release on GitHub.</p>
       <div class="mt-5 flex justify-end"><Buttons variant="secondary" onclick={close}>Close</Buttons></div>
     {:else if update}
       <div class="flex items-start gap-3">
-        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]">
+        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]">
           <WaveIcon name="download" size={18} />
         </span>
         <div class="min-w-0 flex-1">
           <div class="flex flex-wrap items-center gap-2">
             <h1 id="update-title" class="text-[18px] font-bold">Update arrived</h1>
-            <span class="rounded-[5px] bg-[color-mix(in_srgb,var(--lw-success)_18%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--lw-success)]">
+            <span class="rounded-[5px] bg-[color-mix(in_srgb,var(--ak-success)_18%,transparent)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ak-success)]">
               v{update.version}
             </span>
           </div>
-          <p class="mt-0.5 text-[12px] text-[var(--lw-text-secondary)]">
+          <p class="mt-0.5 text-[12px] text-[var(--ak-text-secondary)]">
             Current version: v{currentVersion}{releaseDate ? ` · ${releaseDate}` : ''}
           </p>
         </div>
@@ -175,22 +175,22 @@
       <p class="mt-4 text-[13px] font-semibold">
         {update.title && update.title !== update.tagName ? update.title : 'Changelog'}
       </p>
-      <div class="mt-2 max-h-[240px] overflow-y-auto rounded-[8px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-3 text-[12.5px] leading-[1.4]">
+      <div class="mt-2 max-h-[240px] overflow-y-auto rounded-[8px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-3 text-[12.5px] leading-[1.4]">
         {#each changelog as row, i (i)}
           {#if row.kind === 'gap'}
             <div class="h-1.5"></div>
           {:else if row.kind === 'heading'}
-            <div class="pt-2 pb-1 font-bold text-[var(--lw-text-primary)]">{row.text}</div>
+            <div class="pt-2 pb-1 font-bold text-[var(--ak-text-primary)]">{row.text}</div>
           {:else if row.kind === 'bullet'}
-            <div class="flex gap-1.5 py-0.5"><span class="font-bold text-[var(--lw-accent-ink)]">•</span><span>{row.text}</span></div>
+            <div class="flex gap-1.5 py-0.5"><span class="font-bold text-[var(--ak-accent-ink)]">•</span><span>{row.text}</span></div>
           {:else}
-            <div class="py-0.5 text-[var(--lw-text-secondary)]">{row.text}</div>
+            <div class="py-0.5 text-[var(--ak-text-secondary)]">{row.text}</div>
           {/if}
         {/each}
       </div>
 
       {#if errorMsg}
-        <div class="mt-3 flex items-center gap-2 rounded-[6px] bg-[color-mix(in_srgb,var(--lw-danger)_15%,transparent)] px-2.5 py-2 text-[12px] text-[var(--lw-danger)]">
+        <div class="mt-3 flex items-center gap-2 rounded-[6px] bg-[color-mix(in_srgb,var(--ak-danger)_15%,transparent)] px-2.5 py-2 text-[12px] text-[var(--ak-danger)]">
           <WaveIcon name="error" size={14} />
           <span class="min-w-0 flex-1">{errorMsg}</span>
         </div>
@@ -198,13 +198,13 @@
 
       {#if downloading}
         <div class="mt-4">
-          <div class="h-1.5 overflow-hidden rounded-full bg-[var(--lw-surface-overlay)]">
+          <div class="h-1.5 overflow-hidden rounded-full bg-[var(--ak-surface-overlay)]">
             <div
-              class="h-full rounded-full bg-[var(--lw-accent)] transition-[width] duration-150"
+              class="h-full rounded-full bg-[var(--ak-accent)] transition-[width] duration-150"
               style:width={total > 0 ? `${(progress * 100).toFixed(1)}%` : '8%'}
             ></div>
           </div>
-          <div class="mt-1.5 flex justify-between text-[11.5px] tabular-nums text-[var(--lw-text-secondary)]">
+          <div class="mt-1.5 flex justify-between text-[11.5px] tabular-nums text-[var(--ak-text-secondary)]">
             <span>{total > 0 ? `Downloading: ${Math.round(progress * 100)}%` : 'Starting download…'}</span>
             {#if total > 0}<span>{formatBytes(received)} / {formatBytes(total)}</span>{/if}
           </div>
@@ -215,7 +215,7 @@
       {:else}
         {#if assetOptions.length > 1}
           <div class="mt-3 flex items-center gap-2">
-            <span class="shrink-0 text-[12px] font-semibold text-[var(--lw-text-secondary)]">Package</span>
+            <span class="shrink-0 text-[12px] font-semibold text-[var(--ak-text-secondary)]">Package</span>
             <Select
               expanded
               class="min-w-0 flex-1"
@@ -228,7 +228,7 @@
           </div>
         {/if}
         <label class="mt-3 flex cursor-pointer items-center gap-2 text-[12.5px]">
-          <input type="checkbox" bind:checked={dontShowAgain} class="accent-[var(--lw-accent)]" />
+          <input type="checkbox" bind:checked={dontShowAgain} class="accent-[var(--ak-accent)]" />
           Don't show again for this version
         </label>
         <div class="mt-5 flex flex-wrap justify-end gap-2">
@@ -247,7 +247,7 @@
       {/if}
     {:else}
       <h1 id="update-title" class="text-[18px] font-bold">AELOKIA is up to date</h1>
-      <p class="mt-2 text-[13px] text-[var(--lw-text-secondary)]">
+      <p class="mt-2 text-[13px] text-[var(--ak-text-secondary)]">
         You're on the latest version{currentVersion ? `, v${currentVersion}` : ''}.
       </p>
       <div class="mt-5 flex justify-end"><Buttons variant="secondary" onclick={close}>Close</Buttons></div>

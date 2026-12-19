@@ -166,7 +166,7 @@
   use:dismissDialogOnBackdrop={onClose}
   onclose={onClose}
   aria-label={title}
-  class="w-[min(360px,calc(100vw-32px))] p-5 text-[var(--lw-text-primary)]"
+  class="w-[min(360px,calc(100vw-32px))] p-5 text-[var(--ak-text-primary)]"
 >
   <form
     onsubmit={(e) => {
@@ -191,7 +191,7 @@
         draggingSv = true;
         updateFromSvPointer(e);
       }}
-      class="picker-slider relative h-[168px] w-full cursor-crosshair overflow-hidden rounded-[12px] border border-[var(--lw-outline)] select-none"
+      class="picker-slider relative h-[168px] w-full cursor-crosshair overflow-hidden rounded-[12px] border border-[var(--ak-outline)] select-none"
       style:background-color={pureHueHex}
       style:background-image="linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent)"
     >
@@ -219,7 +219,7 @@
         draggingHue = true;
         updateFromHuePointer(e);
       }}
-      class="picker-slider relative h-3.5 w-full cursor-pointer rounded-full border border-[var(--lw-outline)] select-none"
+      class="picker-slider relative h-3.5 w-full cursor-pointer rounded-full border border-[var(--ak-outline)] select-none"
       style:background="linear-gradient(to right, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%)"
     >
       <span
@@ -233,7 +233,7 @@
     <!-- Preview + Hex input -->
     <div class="flex items-center gap-2.5">
       <div
-        class="h-9 w-11 shrink-0 rounded-[10px] border border-[var(--lw-outline)]"
+        class="h-9 w-11 shrink-0 rounded-[10px] border border-[var(--ak-outline)]"
         style:background-color={currentHex}
       ></div>
       <Input
@@ -258,7 +258,7 @@
   .picker-slider:focus-visible {
     outline: none;
     box-shadow:
-      inset 0 0 0 2px var(--lw-focus-ring, var(--lw-accent)),
+      inset 0 0 0 2px var(--ak-focus-ring, var(--ak-accent)),
       inset 0 0 0 3px rgb(0 0 0 / 35%);
   }
 </style>

@@ -28,9 +28,9 @@
 {#if track}
   <div class="pointer-events-none absolute inset-x-0 bottom-5 z-30 flex justify-center px-5">
     <div
-      data-lw="immersive-player-dock"
+      data-ak="immersive-player-dock"
       data-idle={immersiveState.controlsIdle}
-      class="immersive-dock lw-player-controls"
+      class="immersive-dock ak-player-controls"
       class:pointer-events-auto={!immersiveState.controlsIdle}
       onmousedown={(e) => {
         if ((e.target as HTMLElement | null)?.closest('button')) e.preventDefault();
@@ -49,10 +49,10 @@
           radius={8}
         />
         <div class="min-w-0 flex-1">
-          <div class="truncate text-[12.5px] font-semibold leading-tight text-[var(--lw-text-primary)]">
+          <div class="truncate text-[12.5px] font-semibold leading-tight text-[var(--ak-text-primary)]">
             {track.title}
           </div>
-          <div class="truncate text-[11px] leading-tight text-[var(--lw-text-secondary)]">
+          <div class="truncate text-[11px] leading-tight text-[var(--ak-text-secondary)]">
             {track.artist}
           </div>
         </div>
@@ -72,7 +72,7 @@
       </div>
 
       <!-- Transport + Seekbar -->
-      <div data-lw="player-controls" class="immersive-dock-center">
+      <div data-ak="player-controls" class="immersive-dock-center">
         <div class="immersive-transport">
           <button
             type="button"
@@ -146,8 +146,8 @@
           </button>
         </div>
 
-        <div data-lw="player-seekbar" class="immersive-progress tabular-nums">
-          <span class="lw-live-text immersive-time text-right">{formatDuration(position)}</span>
+        <div data-ak="player-seekbar" class="immersive-progress tabular-nums">
+          <span class="ak-live-text immersive-time text-right">{formatDuration(position)}</span>
           <div class="min-w-0 flex-1">
             <WaveSlider
               value={position}
@@ -168,7 +168,7 @@
               }}
             />
           </div>
-          <span class="lw-live-text immersive-time">{duration > 0 ? formatDuration(duration) : '--:--'}</span>
+          <span class="ak-live-text immersive-time">{duration > 0 ? formatDuration(duration) : '--:--'}</span>
         </div>
       </div>
 
@@ -216,11 +216,11 @@
     border-radius: 16px;
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(20, 20, 24, 0.72);
-    box-shadow: var(--lw-shadow-flyout);
+    box-shadow: var(--ak-shadow-flyout);
     backdrop-filter: blur(28px) saturate(1.25);
     -webkit-backdrop-filter: blur(28px) saturate(1.25);
-    color: var(--lw-text-primary);
-    animation: immersive-dock-in var(--lw-motion-normal) var(--ease-wave) backwards;
+    color: var(--ak-text-primary);
+    animation: immersive-dock-in var(--ak-motion-normal) var(--ease-wave) backwards;
   }
 
   @keyframes immersive-dock-in {
@@ -245,7 +245,7 @@
     border-color: rgba(0, 0, 0, 0.12);
   }
 
-  :global(:root[data-theme="light"]:is([data-platform="linux"], [data-performance="true"], [data-haze-material="solid"]:not([data-glass="true"]))) :global(.lw-dark-stage) .immersive-dock {
+  :global(:root[data-theme="light"]:is([data-platform="linux"], [data-performance="true"], [data-haze-material="solid"]:not([data-glass="true"]))) :global(.ak-dark-stage) .immersive-dock {
     background: rgba(24, 24, 28, 0.96);
     border-color: rgba(255, 255, 255, 0.14);
   }
@@ -284,7 +284,7 @@
   .immersive-time {
     min-width: 34px;
     font-size: 11px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
   .immersive-dock-right {
@@ -303,16 +303,16 @@
     align-items: center;
     justify-content: center;
     border-radius: 8px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     transition:
-      background-color var(--lw-motion-fast),
-      color var(--lw-motion-fast),
-      opacity var(--lw-motion-fast);
+      background-color var(--ak-motion-fast),
+      color var(--ak-motion-fast),
+      opacity var(--ak-motion-fast);
   }
 
   .immersive-glyph:hover {
-    background: var(--lw-wash-hover);
-    color: var(--lw-text-primary);
+    background: var(--ak-wash-hover);
+    color: var(--ak-text-primary);
   }
 
   .immersive-glyph:active {
@@ -320,7 +320,7 @@
   }
 
   .immersive-glyph[aria-pressed="true"] {
-    color: var(--lw-accent-ink);
+    color: var(--ak-accent-ink);
   }
 
   .immersive-play {
@@ -334,10 +334,10 @@
     border-radius: 9999px;
     background: #ffffff;
     color: #141418;
-    transition: opacity var(--lw-motion-fast);
+    transition: opacity var(--ak-motion-fast);
   }
 
-  :global(:root[data-theme="light"]) :global(:not(.lw-dark-stage)) .immersive-dock .immersive-play {
+  :global(:root[data-theme="light"]) :global(:not(.ak-dark-stage)) .immersive-dock .immersive-play {
     background: #141418;
     color: #ffffff;
   }

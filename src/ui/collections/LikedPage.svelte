@@ -80,7 +80,7 @@
   </HeroHeader>
 
   {#if isYoutube && libraryStore.ytLikedError}
-    <div role="alert" class="text-[13px] text-[var(--lw-warn)]">{libraryStore.ytLikedError}</div>
+    <div role="alert" class="text-[13px] text-[var(--ak-warn)]">{libraryStore.ytLikedError}</div>
   {/if}
   {#if allTracks.length > 0}
     <div class="max-w-[340px]">

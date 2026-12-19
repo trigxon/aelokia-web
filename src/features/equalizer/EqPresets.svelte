@@ -74,12 +74,12 @@
 
 <section>
   <div class="mb-2 flex items-center justify-between">
-    <span class="text-[11px] font-semibold tracking-[0.6px] text-[var(--lw-text-tertiary)] uppercase">Presets</span>
+    <span class="text-[11px] font-semibold tracking-[0.6px] text-[var(--ak-text-tertiary)] uppercase">Presets</span>
     {#if !saving}
       <button
         type="button"
         onclick={startSave}
-        class="flex cursor-pointer items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+        class="flex cursor-pointer items-center gap-1 rounded-[6px] px-1.5 py-0.5 text-[11.5px] font-medium text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
       >
         <WaveIcon name="plus" size={11} />
         Save current
@@ -88,7 +88,7 @@
   </div>
 
   {#if saving}
-    <div class="mb-3 rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-3">
+    <div class="mb-3 rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-3">
       <div class="flex items-center gap-2">
         <div class="min-w-0 flex-1">
           <Input
@@ -105,15 +105,15 @@
         <Buttons variant="ghost" size="sm" onclick={() => (saving = false)}>Cancel</Buttons>
       </div>
       {#if error}
-        <p class="mt-2 text-[11.5px] text-[var(--lw-danger)]">{error}</p>
+        <p class="mt-2 text-[11.5px] text-[var(--ak-danger)]">{error}</p>
       {:else if full && !overwriting}
-        <p class="mt-2 text-[11.5px] text-[var(--lw-text-secondary)]">
+        <p class="mt-2 text-[11.5px] text-[var(--ak-text-secondary)]">
           You've saved {MAX_USER_PRESETS} presets. Delete one, or use an existing name to replace it.
         </p>
       {:else if overwriting}
-        <p class="mt-2 text-[11.5px] text-[var(--lw-text-secondary)]">Replaces your saved “{name.trim()}”.</p>
+        <p class="mt-2 text-[11.5px] text-[var(--ak-text-secondary)]">Replaces your saved “{name.trim()}”.</p>
       {:else}
-        <p class="mt-2 text-[11.5px] text-[var(--lw-text-tertiary)]">
+        <p class="mt-2 text-[11.5px] text-[var(--ak-text-tertiary)]">
           Saves the current 15 bands. {MAX_USER_PRESETS - userCount} of {MAX_USER_PRESETS} slots left.
         </p>
       {/if}
@@ -121,16 +121,16 @@
   {/if}
 
   {#if userCount > 0}
-    <div class="mb-1.5 text-[11px] text-[var(--lw-text-secondary)]">
-      Mine <span class="text-[var(--lw-text-tertiary)] tabular-nums">· {userCount}/{MAX_USER_PRESETS}</span>
+    <div class="mb-1.5 text-[11px] text-[var(--ak-text-secondary)]">
+      Mine <span class="text-[var(--ak-text-tertiary)] tabular-nums">· {userCount}/{MAX_USER_PRESETS}</span>
     </div>
     <div class="mb-3 flex flex-wrap gap-1.5">
       {#each featuresStore.userPresets as preset (preset.name)}
         {@const active = isActive(preset.name)}
         <div
           class="inline-flex h-7 items-center rounded-full border text-[11.5px] transition-colors {active
-            ? 'border-transparent bg-[var(--lw-accent)] font-semibold text-[var(--lw-on-accent)]'
-            : 'border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]'}"
+            ? 'border-transparent bg-[var(--ak-accent)] font-semibold text-[var(--ak-on-accent)]'
+            : 'border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]'}"
         >
           <button
             type="button"
@@ -144,7 +144,7 @@
             <button
               type="button"
               onclick={() => confirmDelete(preset.name)}
-              class="mr-1 h-5 cursor-pointer rounded-full bg-[var(--lw-danger)] px-2 text-[10.5px] font-semibold text-white"
+              class="mr-1 h-5 cursor-pointer rounded-full bg-[var(--ak-danger)] px-2 text-[10.5px] font-semibold text-white"
             >
               Delete
             </button>
@@ -153,7 +153,7 @@
               type="button"
               aria-label={`Delete preset ${preset.name}`}
               onclick={() => askDelete(preset.name)}
-              class="mr-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full opacity-60 hover:bg-[var(--lw-wash-hover)] hover:opacity-100"
+              class="mr-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded-full opacity-60 hover:bg-[var(--ak-wash-hover)] hover:opacity-100"
             >
               <WaveIcon name="close" size={8} />
             </button>
@@ -161,7 +161,7 @@
         </div>
       {/each}
     </div>
-    <div class="mb-1.5 text-[11px] text-[var(--lw-text-secondary)]">Built-in</div>
+    <div class="mb-1.5 text-[11px] text-[var(--ak-text-secondary)]">Built-in</div>
   {/if}
 
   <div class="flex flex-wrap gap-1.5">

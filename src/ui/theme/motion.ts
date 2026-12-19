@@ -4,7 +4,7 @@ import { fly } from 'svelte/transition';
 import { settingsStore } from '$src/state/settings.svelte';
 import { WaveMotion } from './tokens';
 
-// Matches LastWave Desktop motion.dart (origin/HEAD smooth desktop transitions)
+// Smooth desktop-grade motion curves (origin/HEAD smooth transitions)
 export const WAVE_ENTRANCE_STEP_MS = 25;
 export const WAVE_ENTRANCE_ITEM_MS = 160;
 export const WAVE_ENTRANCE_MAX_STAGGER = 4;

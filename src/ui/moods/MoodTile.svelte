@@ -57,7 +57,7 @@
     box-shadow: 0 1px 0 rgb(255 255 255 / 12%) inset, 0 6px 18px rgb(0 0 0 / 28%);
     cursor: pointer;
     text-align: left;
-    transition: transform var(--lw-motion-fast) var(--ease-wave);
+    transition: transform var(--ak-motion-fast) var(--ease-wave);
   }
   .mood-art {
     position: absolute;
@@ -100,16 +100,16 @@
     text-shadow: 0 1px 4px rgb(0 0 0 / 35%);
   }
   .mood-tile:focus-visible {
-    outline: 2px solid var(--lw-focus-ring, var(--lw-accent));
+    outline: 2px solid var(--ak-focus-ring, var(--ak-accent));
     outline-offset: 2px;
   }
   .mood-tile:active {
-    transform: scale(calc(1 - 0.02 * var(--lw-motion-factor)));
+    transform: scale(calc(1 - 0.02 * var(--ak-motion-factor)));
   }
   @media (hover: hover) and (pointer: fine) {
     .mood-tile:hover {
       z-index: 1;
-      transform: scale(calc(1 + 0.05 * var(--lw-motion-factor)));
+      transform: scale(calc(1 + 0.05 * var(--ak-motion-factor)));
       box-shadow: 0 1px 0 rgb(255 255 255 / 16%) inset, 0 10px 26px rgb(0 0 0 / 38%);
     }
   }

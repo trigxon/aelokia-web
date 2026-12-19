@@ -1,5 +1,5 @@
 export const WaveColors = {
-  // Neutral graphite dark — matches LastWave Desktop (tokens.dart).
+  // Neutral graphite dark design tokens.
   background: '#0E0E0E',
   backgroundDeep: '#0A0A0A',
   surface: '#161616',

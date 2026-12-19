@@ -209,23 +209,23 @@
             searchResults = [];
             searchQuery = '';
           }}
-          class="cursor-pointer text-[12px] text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]"
+          class="cursor-pointer text-[12px] text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]"
         >
           Clear
         </button>
       </div>
       <div class="space-y-2">
         {#each searchResults as ep (ep.id)}
-          <div class="flex items-center justify-between gap-4 rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-3.5">
+          <div class="flex items-center justify-between gap-4 rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-3.5">
             <div class="flex min-w-0 flex-1 items-center gap-3">
               <Artwork src={ep.artworkUrl} size={52} radius={10} />
               <div class="min-w-0 flex-1">
                 <div class="truncate text-[14px] font-semibold">{ep.title}</div>
-                <p class="mt-0.5 line-clamp-1 text-[12px] text-[var(--lw-text-secondary)]">
+                <p class="mt-0.5 line-clamp-1 text-[12px] text-[var(--ak-text-secondary)]">
                   {ep.showTitle || ep.description}
                 </p>
                 {#if ep.publishedAt || ep.durationSec > 0}
-                  <div class="mt-1 flex gap-3 text-[11px] text-[var(--lw-text-tertiary)] tabular-nums">
+                  <div class="mt-1 flex gap-3 text-[11px] text-[var(--ak-text-tertiary)] tabular-nums">
                     {#if ep.publishedAt}<span>{ep.publishedAt}</span>{/if}
                     {#if ep.durationSec > 0}<span>{formatDuration(ep.durationSec)}</span>{/if}
                   </div>
@@ -244,36 +244,36 @@
       <button
         type="button"
         onclick={() => (selectedShow = null)}
-        class="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-semibold text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]"
+        class="inline-flex cursor-pointer items-center gap-1.5 text-[12.5px] font-semibold text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]"
       >
         <WaveIcon name="chevronLeft" size={15} /> Back to Podcasts
       </button>
 
-      <div class="flex items-center gap-4 rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-4">
+      <div class="flex items-center gap-4 rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-4">
         <Artwork src={selectedShow.artworkUrl} size={84} radius={12} />
         <div class="min-w-0 flex-1">
           <div class="text-[19px] font-bold">{selectedShow.title}</div>
           {#if selectedShow.publisher}
-            <div class="text-[12.5px] text-[var(--lw-text-secondary)]">{selectedShow.publisher}</div>
+            <div class="text-[12.5px] text-[var(--ak-text-secondary)]">{selectedShow.publisher}</div>
           {/if}
           {#if selectedShow.description}
-            <p class="mt-1 line-clamp-2 text-[12px] text-[var(--lw-text-tertiary)]">{selectedShow.description}</p>
+            <p class="mt-1 line-clamp-2 text-[12px] text-[var(--ak-text-tertiary)]">{selectedShow.description}</p>
           {/if}
         </div>
       </div>
 
       {#if loadingShow && activeEpisodes.length === 0}
-        <div class="py-8 text-center text-[13px] text-[var(--lw-text-secondary)]">Loading episodes...</div>
+        <div class="py-8 text-center text-[13px] text-[var(--ak-text-secondary)]">Loading episodes...</div>
       {:else}
         <div class="space-y-2">
           {#each activeEpisodes as ep (ep.id)}
-            <div class="flex items-center justify-between gap-4 rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-4">
+            <div class="flex items-center justify-between gap-4 rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-4">
               <div class="min-w-0 flex-1">
                 <div class="text-[14px] font-semibold">{ep.title}</div>
                 {#if ep.description}
-                  <p class="mt-1 line-clamp-2 text-[12.5px] text-[var(--lw-text-secondary)]">{ep.description}</p>
+                  <p class="mt-1 line-clamp-2 text-[12.5px] text-[var(--ak-text-secondary)]">{ep.description}</p>
                 {/if}
-                <div class="mt-1.5 flex items-center gap-3 text-[11.5px] text-[var(--lw-text-tertiary)] tabular-nums">
+                <div class="mt-1.5 flex items-center gap-3 text-[11.5px] text-[var(--ak-text-tertiary)] tabular-nums">
                   {#if ep.publishedAt}<span>{ep.publishedAt}</span>{/if}
                   {#if ep.durationSec > 0}<span>{formatDuration(ep.durationSec)}</span>{/if}
                 </div>
@@ -294,7 +294,7 @@
       {/if}
     </div>
   {:else if featuresStore.podcastsLoading && featuresStore.podcastShelves.length === 0}
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-6 py-10 text-center text-[13px] text-[var(--lw-text-secondary)]">
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-6 py-10 text-center text-[13px] text-[var(--ak-text-secondary)]">
       Loading YouTube Music podcasts...
     </div>
   {:else if featuresStore.podcastShelves.length === 0}
@@ -315,7 +315,7 @@
           <h2 class="text-[16px] font-bold tracking-[-0.2px]">{shelf.title}</h2>
 
           {#if shelf.shows.length > 0}
-            <div use:waveSmoothScroll={{ axis: 'x', drag: true }} class="lw-scroll-x flex gap-3.5 py-1">
+            <div use:waveSmoothScroll={{ axis: 'x', drag: true }} class="ak-scroll-x flex gap-3.5 py-1">
               {#each shelf.shows as show (show.id)}
                 <button
                   type="button"
@@ -326,7 +326,7 @@
                     <Artwork src={show.artworkUrl} alt={show.title} size={176} radius={12} />
                   </div>
                   <div class="mt-2 truncate text-[13px] font-semibold">{show.title}</div>
-                  <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">
+                  <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">
                     {show.publisher || 'Podcast'}
                   </div>
                 </button>
@@ -335,23 +335,23 @@
           {/if}
 
           {#if shelf.episodes.length > 0}
-            <div use:waveSmoothScroll={{ axis: 'x', drag: true }} class="lw-scroll-x flex gap-3.5 py-1">
+            <div use:waveSmoothScroll={{ axis: 'x', drag: true }} class="ak-scroll-x flex gap-3.5 py-1">
               {#each shelf.episodes as ep (`${shelf.title}-${ep.id}`)}
                 <button
                   type="button"
                   onclick={() => playEpisode(ep, shelf.episodes)}
                   class="group w-[220px] shrink-0 cursor-pointer text-left"
                 >
-                  <div class="relative aspect-video w-full overflow-hidden rounded-[12px] bg-[var(--lw-surface)]">
+                  <div class="relative aspect-video w-full overflow-hidden rounded-[12px] bg-[var(--ak-surface)]">
                     <Artwork src={ep.artworkUrl} alt={ep.title} radius={12} class="h-full w-full" />
                     <div class="absolute inset-0 flex items-center justify-center bg-black/45 opacity-0 transition-opacity group-hover:opacity-100">
-                      <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--lw-accent)] text-[var(--lw-on-accent)]">
+                      <div class="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ak-accent)] text-[var(--ak-on-accent)]">
                         <WaveIcon name="play" size={16} filled />
                       </div>
                     </div>
                   </div>
                   <div class="mt-2 line-clamp-1 text-[13px] font-semibold">{ep.title}</div>
-                  <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">
+                  <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">
                     {ep.showTitle || ep.publishedAt || (ep.durationSec > 0 ? formatDuration(ep.durationSec) : 'Episode')}
                   </div>
                 </button>

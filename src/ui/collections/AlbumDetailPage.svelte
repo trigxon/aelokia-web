@@ -126,7 +126,7 @@
       {#if loading && tracks.length === 0}
         <Skeletons variant="rows" rows={8} />
       {:else}
-        <div class="lw-enter" style:--lw-rise="8px">
+        <div class="ak-enter" style:--ak-rise="8px">
           <DesktopTable {tracks} showAlbum={false} />
         </div>
       {/if}

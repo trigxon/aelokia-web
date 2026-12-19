@@ -106,7 +106,7 @@
           </Buttons>
         {/snippet}
       </HeroHeader>
-      <div class="lw-enter" style:--lw-rise="8px">
+      <div class="ak-enter" style:--ak-rise="8px">
         <DesktopTable {tracks} />
       </div>
     {/if}

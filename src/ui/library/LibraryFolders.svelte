@@ -53,15 +53,15 @@
   </div>
 
   {#if libraryStore.localFolders.length === 0}
-    <p class="text-[12px] text-[var(--lw-text-tertiary)]">
+    <p class="text-[12px] text-[var(--ak-text-tertiary)]">
       No local folders added yet. Add a folder to index FLAC, ALAC, WAV, MP3, and Opus files.
     </p>
   {:else}
     <div class="space-y-1.5">
       {#each libraryStore.localFolders as folder (folder)}
-        <div class="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3.5 py-2.5">
+        <div class="flex items-center justify-between gap-3 rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3.5 py-2.5">
           <div class="flex min-w-0 items-center gap-2.5">
-            <WaveIcon name="folderOpen" size={15} class="shrink-0 text-[var(--lw-text-secondary)]" />
+            <WaveIcon name="folderOpen" size={15} class="shrink-0 text-[var(--ak-text-secondary)]" />
             <span class="truncate text-[13px]">{folder}</span>
           </div>
           <Buttons

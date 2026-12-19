@@ -115,7 +115,7 @@
           <!-- svelte-ignore a11y_autofocus -->
           <input
             id={id + '-name'}
-            class="lw-text-field"
+            class="ak-text-field"
             bind:value={name}
             placeholder="Playlist name"
             disabled={saving || Boolean(createdPlaylist)}
@@ -127,7 +127,7 @@
             <label for={id + '-description'}>Description <span>Optional</span></label>
             <input
               id={id + '-description'}
-              class="lw-text-field"
+              class="ak-text-field"
               bind:value={description}
               placeholder="What’s this playlist for?"
               disabled={saving}
@@ -150,11 +150,11 @@
 
 <style>
   .new-playlist-dialog {
-    width: round(nearest, min(440px, calc(100vw - 32px)), var(--lw-px-step, 1px));
+    width: round(nearest, min(440px, calc(100vw - 32px)), var(--ak-px-step, 1px));
   }
 
   .playlist-dialog-body {
-    padding: 24px round(nearest, clamp(18px, 5vw, 26px), var(--lw-px-step, 1px)) 22px;
+    padding: 24px round(nearest, clamp(18px, 5vw, 26px), var(--ak-px-step, 1px)) 22px;
   }
 
   .playlist-dialog-heading {
@@ -170,10 +170,10 @@
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid var(--lw-outline-soft);
+    border: 1px solid var(--ak-outline-soft);
     border-radius: 10px;
-    background: color-mix(in srgb, #abc17e 17%, var(--lw-surface-raised));
-    color: var(--lw-text-primary);
+    background: color-mix(in srgb, #abc17e 17%, var(--ak-surface-raised));
+    color: var(--ak-text-primary);
   }
 
   .playlist-dialog-heading h2 {
@@ -190,12 +190,12 @@
     padding: 9px 10px;
     margin-bottom: 18px;
     border-radius: 10px;
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 
   .playlist-dialog-track-text {
     min-width: 0;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 12px;
     line-height: 1.4;
   }
@@ -208,7 +208,7 @@
   }
 
   .playlist-dialog-track-text strong {
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-size: 13px;
     font-weight: 650;
   }
@@ -234,7 +234,7 @@
 
   .playlist-field label span {
     margin-inline-start: 5px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 11px;
     font-weight: 400;
   }
@@ -250,7 +250,7 @@
 
   .playlist-dialog-error {
     margin-top: 12px;
-    color: var(--lw-danger);
+    color: var(--ak-danger);
     font-size: 12px;
     line-height: 1.45;
   }
@@ -260,8 +260,8 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    padding: 14px round(nearest, clamp(18px, 5vw, 26px), var(--lw-px-step, 1px));
-    border-top: 1px solid var(--lw-divider);
-    background: color-mix(in srgb, var(--lw-surface) 40%, var(--lw-surface-raised));
+    padding: 14px round(nearest, clamp(18px, 5vw, 26px), var(--ak-px-step, 1px));
+    border-top: 1px solid var(--ak-divider);
+    background: color-mix(in srgb, var(--ak-surface) 40%, var(--ak-surface-raised));
   }
 </style>

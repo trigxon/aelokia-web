@@ -84,25 +84,25 @@
   });
 </script>
 
-<section aria-labelledby={`${id}-title`} class="lw-offscreen-skip min-w-0 space-y-2.5">
+<section aria-labelledby={`${id}-title`} class="ak-offscreen-skip min-w-0 space-y-2.5">
   <div class="flex items-end justify-between gap-3">
     <div class="min-w-0">
       {#if eyebrow}
-        <p class="mb-0.5 text-[10px] font-bold tracking-[1px] text-[var(--lw-text-tertiary)] uppercase">{eyebrow}</p>
+        <p class="mb-0.5 text-[10px] font-bold tracking-[1px] text-[var(--ak-text-tertiary)] uppercase">{eyebrow}</p>
       {/if}
-      <h2 id={`${id}-title`} class="truncate text-[15px] font-semibold tracking-[-0.1px] leading-[1.3] text-[var(--lw-text-primary)]">
+      <h2 id={`${id}-title`} class="truncate text-[15px] font-semibold tracking-[-0.1px] leading-[1.3] text-[var(--ak-text-primary)]">
         {title}
       </h2>
     </div>
     <div class="flex shrink-0 items-center gap-1">
       {@render headerAction?.()}
       {#if onSeeAll}
-        <button type="button" class="lw-press shelf-all" onclick={onSeeAll}>{seeAllLabel}</button>
+        <button type="button" class="ak-press shelf-all" onclick={onSeeAll}>{seeAllLabel}</button>
       {/if}
       {#if canGoBack || canGoForward}
         <button
           type="button"
-          class="lw-press shelf-arrow"
+          class="ak-press shelf-arrow"
           use:waveTooltip={`Scroll ${title.toLowerCase()} left`}
           aria-label={`Previous ${title.toLowerCase()}`}
           aria-controls={`${id}-rail`}
@@ -113,7 +113,7 @@
         </button>
         <button
           type="button"
-          class="lw-press shelf-arrow"
+          class="ak-press shelf-arrow"
           use:waveTooltip={`Scroll ${title.toLowerCase()} right`}
           aria-label={`More ${title.toLowerCase()}`}
           aria-controls={`${id}-rail`}
@@ -131,7 +131,7 @@
       id={`${id}-rail`}
       bind:this={viewport}
       use:waveSmoothScroll={{ axis: 'x', drag: true, snap: snapTarget }}
-      class="lw-scroll-x shelf-viewport"
+      class="ak-scroll-x shelf-viewport"
       style:--shelf-card-width={`${cardWidth || preferredCardWidth}px`}
       style:--shelf-gap={`${cardGap}px`}
       style:--shelf-inset={`${railInset}px`}
@@ -180,28 +180,28 @@
     height: 28px;
     place-items: center;
     border-radius: 6px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast) var(--ease-native), color var(--lw-motion-fast) var(--ease-native);
+    transition: background-color var(--ak-motion-fast) var(--ease-native), color var(--ak-motion-fast) var(--ease-native);
   }
   .shelf-arrow {
     width: 28px;
-    border: 1px solid var(--lw-outline-soft);
-    background: var(--lw-surface);
+    border: 1px solid var(--ak-outline-soft);
+    background: var(--ak-surface);
   }
   .shelf-all {
     padding-inline: 8px;
     font-size: 12px;
     font-weight: 500;
-    color: var(--lw-accent-ink);
+    color: var(--ak-accent-ink);
   }
   .shelf-arrow:dir(rtl) :global(svg) { transform: scaleX(-1); }
   .shelf-arrow[aria-disabled="true"] { opacity: 0.35; cursor: default; }
   .shelf-arrow[aria-disabled="true"]:active { scale: 1; }
   @media (hover: hover) {
     .shelf-arrow:not([aria-disabled="true"]):hover {
-      background: var(--lw-wash-hover);
-      color: var(--lw-text-primary);
+      background: var(--ak-wash-hover);
+      color: var(--ak-text-primary);
     }
     .shelf-all:hover {
       text-decoration: underline;

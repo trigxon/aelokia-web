@@ -22,7 +22,7 @@ import type {
   Track,
 } from './types';
 
-const SEARCH_HISTORY_KEY = 'lw_recent_search_results';
+const SEARCH_HISTORY_KEY = 'ak_recent_search_results';
 const SEARCH_HISTORY_LIMIT = 12;
 
 interface BackendYtTrack {

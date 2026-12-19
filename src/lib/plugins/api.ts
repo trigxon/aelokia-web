@@ -10,7 +10,7 @@ import { createPluginStorage } from './storage';
 import { getThemeVariant, onThemeVariantChange } from './themeVariant';
 import type {
   CustomAppRouteSlot,
-  LastWaveAPI,
+  AelokiaAPI,
   OverrideViewSlot,
   PlayerBarControlSlot,
   SidebarSlotItem,
@@ -20,7 +20,7 @@ import type {
 import { uiSlots } from './uiSlots.svelte';
 import { APP_VERSION } from './version';
 
-let cachedApi: LastWaveAPI | null = null;
+let cachedApi: AelokiaAPI | null = null;
 // Frames are pulled with `spectrum_latest` (raw bytes over invoke), not pushed over a Channel:
 // every Channel message under 8 KiB is a `webview.eval`, ~30 freshly compiled scripts a second,
 // which is what made WebView2 memory climb with spectrum themes. The backend stops decoding
@@ -82,10 +82,10 @@ function subscribeSpectrum(fn: (frame: SpectrumFrame) => void): () => void {
   };
 }
 
-export function installLastWaveApi(): LastWaveAPI {
+export function installAelokiaApi(): AelokiaAPI {
   if (cachedApi) return cachedApi;
 
-  const api: LastWaveAPI = Object.freeze({
+  const api: AelokiaAPI = Object.freeze({
     version: APP_VERSION,
     player: Object.freeze({
       play: () => {
@@ -187,7 +187,7 @@ export function installLastWaveApi(): LastWaveAPI {
   });
 
   (window as any).Aelokia = api;
-  window.LastWave = api;
+  window.Aelokia = api;
   cachedApi = api;
   return api;
 }

@@ -32,7 +32,7 @@
   <div class="p-6">
     <h1 id="crop-title" class="text-[17px] font-bold">Adjust Cover Crop</h1>
     <div class="mt-4 flex justify-center">
-      <div class="h-48 w-48 overflow-hidden rounded-[12px] border border-[var(--lw-outline)] bg-[var(--lw-surface)]">
+      <div class="h-48 w-48 overflow-hidden rounded-[12px] border border-[var(--ak-outline)] bg-[var(--ak-surface)]">
         <img
           src={imageUrl}
           alt="Crop preview"
@@ -42,7 +42,7 @@
       </div>
     </div>
     <div class="mt-4 flex items-center gap-3">
-      <span class="text-[12px] text-[var(--lw-text-secondary)]">Zoom</span>
+      <span class="text-[12px] text-[var(--ak-text-secondary)]">Zoom</span>
       <WaveSlider
         label="Cover zoom"
         min={1}

@@ -89,7 +89,7 @@
   <div class="flex items-center justify-between gap-3 py-1">
     <div class="min-w-0 flex-1">
       <div class="text-[13.5px] font-semibold">Spotify Canvas</div>
-      <div class="text-[12px] text-[var(--lw-text-secondary)]">
+      <div class="text-[12px] text-[var(--ak-text-secondary)]">
         Use Spotify's vertical looping video in Full Bleed (needs a connected account)
       </div>
     </div>
@@ -106,7 +106,7 @@
   <div class="flex items-center justify-between gap-3 py-1">
     <div class="min-w-0 flex-1">
       <div class="text-[13.5px] font-semibold">Prefer Spotify Canvas</div>
-      <div class="text-[12px] text-[var(--lw-text-secondary)]">
+      <div class="text-[12px] text-[var(--ak-text-secondary)]">
         Prefer Spotify Canvas over Apple Music &amp; Tidal in Full Bleed
       </div>
     </div>
@@ -116,7 +116,7 @@
       checked={settingsStore.spotifyCanvasEnabled && settingsStore.preferSpotifyCanvas}
       onchange={(v) => {
         settingsStore.preferSpotifyCanvas = v;
-        settingsStore.saveBoolPref('lw_prefer_spotify_canvas', v);
+        settingsStore.saveBoolPref('ak_prefer_spotify_canvas', v);
       }}
     />
   </div>
@@ -124,7 +124,7 @@
   <div class="flex items-center justify-between gap-3 pt-1">
     <div class="min-w-0 flex-1">
       <div class="text-[13.5px] font-semibold">Recommendations</div>
-      <div class="text-[12px] text-[var(--lw-text-secondary)]">
+      <div class="text-[12px] text-[var(--ak-text-secondary)]">
         {settingsStore.recommendationSource === 'spotify'
           ? settingsStore.spotifyConnected
             ? "Autoplay and radio use Spotify's own song radio."
@@ -143,7 +143,7 @@
         ]}
         onchange={(v) => {
           settingsStore.recommendationSource = v as 'youtube' | 'spotify';
-          settingsStore.saveStringPref('lw_reco_source', v);
+          settingsStore.saveStringPref('ak_reco_source', v);
         }}
       />
     </div>
@@ -155,7 +155,7 @@
   closedby="any"
   use:dismissDialogOnBackdrop={() => cookieDialog?.close()}
   aria-label="Connect Spotify with cookies"
-  class="w-[min(460px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(460px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <form
     onsubmit={(e) => {
@@ -165,12 +165,12 @@
     class="space-y-4"
   >
     <h2 class="text-[18px] font-semibold">Connect Spotify with cookies</h2>
-    <p class="text-[12.5px] leading-relaxed text-[var(--lw-text-secondary)]">
-      Sign in to <button type="button" onclick={() => openUrl('https://open.spotify.com/')} class="cursor-pointer font-medium text-[var(--lw-accent-ink)] hover:underline">open.spotify.com</button> in your browser, open DevTools → Application → Cookies, and paste the value of <code class="rounded bg-[var(--lw-surface)] px-1.5 py-0.5 font-mono text-[11.5px]">sp_dc</code>.
+    <p class="text-[12.5px] leading-relaxed text-[var(--ak-text-secondary)]">
+      Sign in to <button type="button" onclick={() => openUrl('https://open.spotify.com/')} class="cursor-pointer font-medium text-[var(--ak-accent-ink)] hover:underline">open.spotify.com</button> in your browser, open DevTools → Application → Cookies, and paste the value of <code class="rounded bg-[var(--ak-surface)] px-1.5 py-0.5 font-mono text-[11.5px]">sp_dc</code>.
     </p>
     <Input bind:value={spDcInput} autofocus placeholder="AQB..." />
     {#if cookieError}
-      <p class="text-[12px] text-[var(--lw-danger)]">{cookieError}</p>
+      <p class="text-[12px] text-[var(--ak-danger)]">{cookieError}</p>
     {/if}
     <div class="flex justify-end gap-2 pt-1">
       <Buttons variant="secondary" size="sm" onclick={() => cookieDialog?.close()}>Cancel</Buttons>

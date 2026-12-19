@@ -314,11 +314,11 @@
   {#if settingsStore.ytConnected}
     <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
       <div class="flex min-w-0 flex-1 basis-[180px] items-center gap-3">
-        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)]">
+        <div class="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)]">
           {#if displayAvatar}
             <Artwork src={displayAvatar} alt={settingsStore.ytAccountName || 'YouTube Music'} label={settingsStore.ytAccountName || 'YouTube'} size={44} circle />
           {:else}
-            <WaveIcon name="video" size={20} class="text-[var(--lw-text-secondary)]" />
+            <WaveIcon name="video" size={20} class="text-[var(--ak-text-secondary)]" />
           {/if}
         </div>
         <div class="min-w-0">
@@ -326,18 +326,18 @@
             {settingsStore.ytAccountName || settingsStore.ytAccountEmail || 'YouTube account'}
           </div>
           {#if settingsStore.ytAccountEmail}
-            <div class="mt-0.5 truncate text-[12px] text-[var(--lw-text-secondary)]">
+            <div class="mt-0.5 truncate text-[12px] text-[var(--ak-text-secondary)]">
               {settingsStore.ytAccountEmail}
             </div>
           {/if}
-          <div class="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--lw-text-secondary)]">
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full {isStale ? 'bg-[var(--lw-warn)]' : 'bg-[var(--lw-accent)]'}" aria-hidden="true"></span>
+          <div class="mt-1.5 flex items-center gap-1.5 text-[11px] font-medium text-[var(--ak-text-secondary)]">
+            <span class="h-1.5 w-1.5 shrink-0 rounded-full {isStale ? 'bg-[var(--ak-warn)]' : 'bg-[var(--ak-accent)]'}" aria-hidden="true"></span>
             {isStale ? 'Reconnect needed' : 'Connected'}
           </div>
         </div>
       </div>
       <div class="min-w-0 flex-1 basis-[220px] sm:max-w-[260px]">
-        <div class="mb-1.5 text-[11px] font-medium text-[var(--lw-text-secondary)]">Channel / account</div>
+        <div class="mb-1.5 text-[11px] font-medium text-[var(--ak-text-secondary)]">Channel / account</div>
         <Select
           expanded
           label="YouTube channel or account"
@@ -357,20 +357,20 @@
         Add account
       </Buttons>
       <div class="ml-auto flex flex-wrap items-center gap-1">
-        <Buttons variant="ghost" size="sm" class="!border-[var(--lw-outline-soft)]" disabled={busy} onclick={() => void handleSignOut(activeAccountId)}>
+        <Buttons variant="ghost" size="sm" class="!border-[var(--ak-outline-soft)]" disabled={busy} onclick={() => void handleSignOut(activeAccountId)}>
           Remove account
         </Buttons>
-        <Buttons variant="ghost" size="sm" class="!border-[var(--lw-outline-soft)]" disabled={busy} onclick={() => void handleSignOut()}>
+        <Buttons variant="ghost" size="sm" class="!border-[var(--ak-outline-soft)]" disabled={busy} onclick={() => void handleSignOut()}>
           Sign out all accounts
         </Buttons>
       </div>
     </div>
 
     {#if isStale}
-      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--lw-warn)]/40 bg-[var(--lw-warn)]/12 px-3.5 py-2.5 text-[12px]">
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-[var(--ak-warn)]/40 bg-[var(--ak-warn)]/12 px-3.5 py-2.5 text-[12px]">
         <div>
-          <div class="font-semibold text-[var(--lw-text-primary)]">YouTube Music session expired</div>
-          <div class="text-[var(--lw-text-secondary)]">
+          <div class="font-semibold text-[var(--ak-text-primary)]">YouTube Music session expired</div>
+          <div class="text-[var(--ak-text-secondary)]">
             YouTube rejected the saved session. Reconnect to restore library &amp; history.
           </div>
         </div>
@@ -387,10 +387,10 @@
       </div>
     {/if}
 
-    <div class="mt-4 flex items-center justify-between gap-5 border-t border-[var(--lw-divider)] pt-4 pb-1">
+    <div class="mt-4 flex items-center justify-between gap-5 border-t border-[var(--ak-divider)] pt-4 pb-1">
       <div class="min-w-0 flex-1">
         <div class="text-[13.5px] font-semibold">Sync listening history</div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">
           Songs you play here show up in your YouTube Music history
         </div>
       </div>
@@ -399,7 +399,7 @@
         checked={settingsStore.syncYtHistory}
         onchange={(v) => {
           settingsStore.syncYtHistory = v;
-          settingsStore.saveBoolPref('lw_sync_yt_history', v);
+          settingsStore.saveBoolPref('ak_sync_yt_history', v);
         }}
       />
     </div>
@@ -424,8 +424,8 @@
     </div>
 
     {#if profiles.length > 0}
-      <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--lw-divider)] pt-2.5">
-        <span class="text-[12px] text-[var(--lw-text-secondary)]">Saved accounts:</span>
+      <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--ak-divider)] pt-2.5">
+        <span class="text-[12px] text-[var(--ak-text-secondary)]">Saved accounts:</span>
         {#each profiles as p (p.email)}
           <Buttons
             variant="secondary"
@@ -447,26 +447,26 @@
   closedby="any"
   use:dismissDialogOnBackdrop={() => addDialog?.close()}
   aria-label="Add to YouTube Music"
-  class="w-[min(460px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(460px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <h2 class="text-[18px] font-semibold">Add to YouTube Music</h2>
-  <p class="mt-1.5 text-[12px] text-[var(--lw-text-secondary)]">
+  <p class="mt-1.5 text-[12px] text-[var(--ak-text-secondary)]">
     Each identity keeps its own cookie jar, so adding one never signs the others out.
   </p>
   <div class="mt-4 space-y-2">
     <button
       type="button"
       onclick={() => void handleWebSignIn(true)}
-      class="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3 py-3 text-left transition-colors hover:border-[var(--lw-outline)] hover:bg-[var(--lw-surface-overlay)]"
+      class="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3 py-3 text-left transition-colors hover:border-[var(--ak-outline)] hover:bg-[var(--ak-surface-overlay)]"
     >
-      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]"><WaveIcon name="contact" size={17} /></span>
+      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]"><WaveIcon name="contact" size={17} /></span>
       <div class="min-w-0 flex-1">
         <div class="text-[13.5px] font-semibold">Google account</div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">
           Sign in to another Google account in a browser window
         </div>
       </div>
-      <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+      <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
     </button>
 
     <button
@@ -476,16 +476,16 @@
         cookieError = '';
         cookieDialog?.showModal();
       }}
-      class="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3 py-3 text-left transition-colors hover:border-[var(--lw-outline)] hover:bg-[var(--lw-surface-overlay)]"
+      class="flex w-full cursor-pointer items-center gap-3 rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3 py-3 text-left transition-colors hover:border-[var(--ak-outline)] hover:bg-[var(--ak-surface-overlay)]"
     >
-      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]"><WaveIcon name="link" size={17} /></span>
+      <span class="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]"><WaveIcon name="link" size={17} /></span>
       <div class="min-w-0 flex-1">
         <div class="text-[13.5px] font-semibold">Cookies</div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">
           Paste a session exported from your own browser — works when the built-in window is blocked
         </div>
       </div>
-      <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+      <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
     </button>
   </div>
   <div class="mt-5 flex justify-end">
@@ -499,10 +499,10 @@
   closedby="any"
   use:dismissDialogOnBackdrop={() => cookieDialog?.close()}
   aria-label="Connect with cookies"
-  class="w-[min(540px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(540px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <h2 class="text-[18px] font-semibold">Connect with cookies</h2>
-  <p class="mt-2 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+  <p class="mt-2 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
     Use this when the built-in sign-in window is blocked or cannot load. The jar comes from your own browser, so Google sees a normal desktop session.
   </p>
 
@@ -529,7 +529,7 @@
     </Buttons>
   </div>
 
-  <p class="mt-2.5 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+  <p class="mt-2.5 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
     In Chrome/Edge: sign in to music.youtube.com, press F12 → Network, reload the page, open any music.youtube.com request and copy its Cookie request header value. Firefox and cookies.txt exports also work.
   </p>
 
@@ -537,15 +537,15 @@
     bind:value={cookiesInput}
     rows={5}
     placeholder="SID=...; __Secure-3PAPISID=...; SAPISID=..."
-    class="lw-text-field mt-3 w-full resize-y rounded-[10px] p-3 font-mono text-[12px] text-[var(--lw-text-primary)] placeholder:text-[var(--lw-text-tertiary)]"
+    class="ak-text-field mt-3 w-full resize-y rounded-[10px] p-3 font-mono text-[12px] text-[var(--ak-text-primary)] placeholder:text-[var(--ak-text-tertiary)]"
   ></textarea>
 
   {#if cookiesInput.trim()}
-    <div class="mt-2 flex items-start gap-1.5 text-[12px] text-[var(--lw-text-secondary)]">
+    <div class="mt-2 flex items-start gap-1.5 text-[12px] text-[var(--ak-text-secondary)]">
       <WaveIcon
         name={detectedMissing.length === 0 ? 'check' : 'alert'}
         size={14}
-        class="mt-0.5 shrink-0 {detectedMissing.length === 0 ? 'text-[var(--lw-success)]' : 'text-[var(--lw-warn)]'}"
+        class="mt-0.5 shrink-0 {detectedMissing.length === 0 ? 'text-[var(--ak-success)]' : 'text-[var(--ak-warn)]'}"
       />
       <span>
         {detectedMissing.length === 0
@@ -556,7 +556,7 @@
   {/if}
 
   {#if cookieError}
-    <p class="mt-2 text-[12px] text-[var(--lw-danger)]">{cookieError}</p>
+    <p class="mt-2 text-[12px] text-[var(--ak-danger)]">{cookieError}</p>
   {/if}
 
   <div class="mt-5 flex justify-end gap-2">

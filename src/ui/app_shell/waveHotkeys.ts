@@ -51,7 +51,7 @@ export function attachWaveHotkeys(): () => void {
         break;
       case 'focusSearch': {
         e.preventDefault();
-        const input = document.querySelector<HTMLInputElement>('[data-lw="title-search"]');
+        const input = document.querySelector<HTMLInputElement>('[data-ak="title-search"]');
         if (input) {
           input.focus();
           input.select();

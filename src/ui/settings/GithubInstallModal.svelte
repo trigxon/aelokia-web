@@ -63,7 +63,7 @@
 >
   <div class="flex items-start justify-between gap-3">
     <div>
-      <div class="text-[10.5px] font-bold tracking-[0.8px] text-[var(--lw-text-tertiary)] uppercase">
+      <div class="text-[10.5px] font-bold tracking-[0.8px] text-[var(--ak-text-tertiary)] uppercase">
         Direct Community Install
       </div>
       <h3 id="github-install-title" class="mt-0.5 text-[16px] font-bold tracking-[-0.02em]">
@@ -75,16 +75,16 @@
       onclick={onClose}
       use:waveTooltip={'Close'}
       aria-label="Close"
-      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lw-text-tertiary)] transition-colors duration-[140ms] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ak-text-tertiary)] transition-colors duration-[140ms] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
     >
       <WaveIcon name="close" size={15} />
     </button>
   </div>
 
-  <p class="mt-2.5 text-[12.5px] leading-relaxed text-[var(--lw-text-secondary)]">
-    Enter <code class="rounded bg-[var(--lw-wash)] px-1.5 py-0.5 text-[11.5px]">owner/repo</code>,
-    <code class="rounded bg-[var(--lw-wash)] px-1.5 py-0.5 text-[11.5px]">owner/repo@commit</code>, or a raw
-    <code class="rounded bg-[var(--lw-wash)] px-1.5 py-0.5 text-[11.5px]">manifest.json</code> URL. Repositories without a pinned commit resolve the latest SHA via the GitHub API.
+  <p class="mt-2.5 text-[12.5px] leading-relaxed text-[var(--ak-text-secondary)]">
+    Enter <code class="rounded bg-[var(--ak-wash)] px-1.5 py-0.5 text-[11.5px]">owner/repo</code>,
+    <code class="rounded bg-[var(--ak-wash)] px-1.5 py-0.5 text-[11.5px]">owner/repo@commit</code>, or a raw
+    <code class="rounded bg-[var(--ak-wash)] px-1.5 py-0.5 text-[11.5px]">manifest.json</code> URL. Repositories without a pinned commit resolve the latest SHA via the GitHub API.
   </p>
 
   <form onsubmit={handleSubmit} class="mt-4 space-y-3">
@@ -95,7 +95,7 @@
     />
 
     {#if errorMsg}
-      <div class="rounded-[8px] border border-[var(--lw-danger)]/35 bg-[var(--lw-danger)]/12 px-3 py-2 text-[12px] text-[var(--lw-danger)]">
+      <div class="rounded-[8px] border border-[var(--ak-danger)]/35 bg-[var(--ak-danger)]/12 px-3 py-2 text-[12px] text-[var(--ak-danger)]">
         {errorMsg}
       </div>
     {/if}

@@ -24,18 +24,18 @@
 {#if activeLine}
   <WaveHaze
     level="l3"
-    class="rounded-[12px] border border-[var(--lw-outline)] bg-[var(--lw-panel-translucent)] px-5 py-3 text-center shadow-[var(--lw-shadow-flyout)]"
+    class="rounded-[12px] border border-[var(--ak-outline)] bg-[var(--ak-panel-translucent)] px-5 py-3 text-center shadow-[var(--ak-shadow-flyout)]"
   >
     {#key activeIdx}
-      <div dir="auto" class="text-[18px] font-bold text-[var(--lw-text-primary)]">{activeLine.text}</div>
+      <div dir="auto" class="text-[18px] font-bold text-[var(--ak-text-primary)]">{activeLine.text}</div>
       {#if featuresStore.showRomanized && activeLine.romanized}
-        <div dir="ltr" class="mt-0.5 text-[12px] italic tracking-[0.01em] text-[var(--lw-text-tertiary)]">{activeLine.romanized}</div>
+        <div dir="ltr" class="mt-0.5 text-[12px] italic tracking-[0.01em] text-[var(--ak-text-tertiary)]">{activeLine.romanized}</div>
       {/if}
       {#if featuresStore.showTranslation && activeLine.translation}
         <div
           dir="ltr"
           class="{featuresStore.showRomanized && activeLine.romanized ? 'mt-1' : 'mt-0.5'} text-[13px] font-medium"
-          style:color="color-mix(in srgb, var(--lw-accent-ink) 30%, var(--lw-text-primary))"
+          style:color="color-mix(in srgb, var(--ak-accent-ink) 30%, var(--ak-text-primary))"
         >
           {activeLine.translation}
         </div>

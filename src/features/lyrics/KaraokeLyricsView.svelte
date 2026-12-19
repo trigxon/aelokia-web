@@ -93,8 +93,8 @@
   // Every lyric line is its own GPU layer; at 125%/150% scaling a fractional height put every
   // following line on a half device pixel, and the compositor rounded them differently from
   // frame to frame (lyrics and the frosted buttons over them jumped 1-2px). Lengths that stack
-  // lines vertically are rounded to --lw-px-step, a whole number of device pixels.
-  const devPx = (v: number) => `round(nearest, ${v.toFixed(2)}px, var(--lw-px-step, 1px))`;
+  // lines vertically are rounded to --ak-px-step, a whole number of device pixels.
+  const devPx = (v: number) => `round(nearest, ${v.toFixed(2)}px, var(--ak-px-step, 1px))`;
 
   function pokeControls() {
     const secs = featuresStore.lyricsAutoHideSeconds;
@@ -442,19 +442,19 @@
   let activeShadow = $derived.by(() => {
     switch (animStyle) {
       case 'apple_fluid':
-        return '0 0 10px color-mix(in srgb, var(--lw-lyric-ink) 38%, transparent)';
+        return '0 0 10px color-mix(in srgb, var(--ak-lyric-ink) 38%, transparent)';
       case 'karaoke_bounce':
-        return '0 0 6px color-mix(in srgb, var(--lw-lyric-ink) 30%, transparent)';
+        return '0 0 6px color-mix(in srgb, var(--ak-lyric-ink) 30%, transparent)';
       case 'kinetic_pop':
-        return '0 4px 10px rgba(0, 0, 0, 0.52), 0 0 6px color-mix(in srgb, var(--lw-lyric-ink) 28%, transparent)';
+        return '0 4px 10px rgba(0, 0, 0, 0.52), 0 0 6px color-mix(in srgb, var(--ak-lyric-ink) 28%, transparent)';
       case 'neon_cyber':
-        return '0 0 10px color-mix(in srgb, var(--lw-accent) 90%, transparent), 0 0 24px color-mix(in srgb, var(--lw-accent) 55%, transparent)';
+        return '0 0 10px color-mix(in srgb, var(--ak-accent) 90%, transparent), 0 0 24px color-mix(in srgb, var(--ak-accent) 55%, transparent)';
       case 'italic_wave':
-        return '0 1px 14px color-mix(in srgb, var(--lw-lyric-ink) 45%, transparent)';
+        return '0 1px 14px color-mix(in srgb, var(--ak-lyric-ink) 45%, transparent)';
       case 'glitch_snap':
         return '-2.2px 0 1.5px rgba(0, 240, 255, 0.8), 2.2px 0 1.5px rgba(255, 42, 133, 0.8)';
       case 'elastic_tilt':
-        return '0 0 14px color-mix(in srgb, var(--lw-accent) 50%, transparent), 2px 5px 12px rgba(0, 0, 0, 0.5)';
+        return '0 0 14px color-mix(in srgb, var(--ak-accent) 50%, transparent), 2px 5px 12px rgba(0, 0, 0, 0.5)';
       case 'hyper_warp':
         return '-1.5px 0 6px rgba(0, 245, 255, 0.72), 1.5px 1px 14px rgba(123, 47, 255, 0.65)';
       case 'chaos_vortex':
@@ -590,7 +590,7 @@
     const viewH = scrollEl.clientHeight;
     const maxScroll = Math.max(0, scrollEl.scrollHeight - viewH);
     const dpr = window.devicePixelRatio || 1;
-    const zoom = parseFloat(document.documentElement.style.getPropertyValue('--lw-ui-scale')) || 1;
+    const zoom = parseFloat(document.documentElement.style.getPropertyValue('--ak-ui-scale')) || 1;
     const tops = new Array<number>(doc.lines.length).fill(-1);
     const nodes = scrollEl.querySelectorAll<HTMLElement>('[data-lyric-idx]');
     let scrollRect: DOMRect | null = null;
@@ -907,13 +907,13 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  data-lw="lyrics-view"
+  data-ak="lyrics-view"
   data-animation={animStyle}
   class:reduce-motion={reduceMotion}
   class:over-video={overVideo}
   onpointerenter={pokeControls}
   onpointermove={pokeControls}
-  class="lw-karaoke-root relative flex h-full min-h-0 w-full flex-col"
+  class="ak-karaoke-root relative flex h-full min-h-0 w-full flex-col"
 >
   <!-- 1. OG Flutter `_KaraokeToolbar` (auto-hides on idle, stays visible on empty/instrumental so source switcher works) -->
   {#if showHeaderControls && track}
@@ -925,9 +925,9 @@
       style:padding={`${compact ? 4 : 4}px ${(compact ? 8 : 4) + toolbarRightInset}px 8px ${compact ? 8 : 4}px`}
     >
       <div
-        class="flex items-center gap-1.5 rounded-[14px] border border-[var(--lw-outline)] bg-[var(--lw-panel-translucent)] px-3 py-1.5"
+        class="flex items-center gap-1.5 rounded-[14px] border border-[var(--ak-outline)] bg-[var(--ak-panel-translucent)] px-3 py-1.5"
       >
-        <span class="min-w-0 flex-1 truncate text-[12px] font-semibold text-[var(--lw-text-primary)]">
+        <span class="min-w-0 flex-1 truncate text-[12px] font-semibold text-[var(--ak-text-primary)]">
           {toolbarStatusTitle}
         </span>
 
@@ -950,7 +950,7 @@
               pokeControls();
             }}
             use:waveTooltip={doc?.provider ? `Source: ${doc.provider} · Change` : 'Change lyrics source'}
-            class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--lw-text-primary)]/90 transition hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+            class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--ak-text-primary)]/90 transition hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
           >
             <WaveIcon name="lyrics" size={13} />
           </button>
@@ -958,7 +958,7 @@
           <div
             data-open={sourceMenuOpen}
             inert={!sourceMenuOpen}
-            class="lw-popover lw-flyout-surface absolute top-8 right-0 z-50 max-h-[360px] w-[236px] overflow-y-auto"
+            class="ak-popover ak-flyout-surface absolute top-8 right-0 z-50 max-h-[360px] w-[236px] overflow-y-auto"
           >
             {#each LYRICS_PROVIDERS as p (p.id)}
               {@const checked = effectiveSelectedProvider === p.id}
@@ -969,15 +969,15 @@
                   sourceMenuOpen = false;
                   pokeControls();
                 }}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
-                <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                   {#if checked}<WaveIcon name="check" size={12} />{/if}
                 </span>
                 <span class="min-w-0 flex-1 truncate">{p.label}</span>
               </button>
             {/each}
-            <div class="lw-menu-sep"></div>
+            <div class="ak-menu-sep"></div>
             <button
               type="button"
               onclick={() => {
@@ -985,7 +985,7 @@
                 sourceMenuOpen = false;
                 pokeControls();
               }}
-              class="lw-menu-row"
+              class="ak-menu-row"
             >
               <WaveIcon name="refresh" size={13} />
               <span class="min-w-0 flex-1 truncate">Try another source</span>
@@ -996,17 +996,17 @@
         <!-- Timing Offset Pill `[-] 0.0s [+] [Reset]` -->
         {#if hasLyrics && doc?.synced && !untimed}
           <div
-            class="flex items-center gap-0.5 rounded-[10px] border border-[var(--lw-outline)] bg-[var(--lw-wash-hover)] px-1 py-0.5 tabular-nums"
+            class="flex items-center gap-0.5 rounded-[10px] border border-[var(--ak-outline)] bg-[var(--ak-wash-hover)] px-1 py-0.5 tabular-nums"
           >
             <button
               type="button"
               onclick={() => featuresStore.adjustLyricsOffset(track.id, -500)}
               use:waveTooltip={'Lyrics earlier (-0.5s)'}
-              class="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[7px] text-[var(--lw-text-primary)]/90 hover:bg-[var(--lw-wash-hover)]"
+              class="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[7px] text-[var(--ak-text-primary)]/90 hover:bg-[var(--ak-wash-hover)]"
             ><WaveIcon name="remove" size={11} /></button>
             <span
               use:waveTooltip={'Timing offset for this track'}
-              class="px-1 text-[11px] font-semibold {offsetMs !== 0 ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-primary)]'}"
+              class="px-1 text-[11px] font-semibold {offsetMs !== 0 ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-primary)]'}"
             >
               {formatOffset(offsetMs)}
             </span>
@@ -1014,14 +1014,14 @@
               type="button"
               onclick={() => featuresStore.adjustLyricsOffset(track.id, 500)}
               use:waveTooltip={'Lyrics later (+0.5s)'}
-              class="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[7px] text-[var(--lw-text-primary)]/90 hover:bg-[var(--lw-wash-hover)]"
+              class="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[7px] text-[var(--ak-text-primary)]/90 hover:bg-[var(--ak-wash-hover)]"
             ><WaveIcon name="plus" size={11} /></button>
             {#if offsetMs !== 0}
               <button
                 type="button"
                 onclick={() => featuresStore.resetLyricsOffset(track.id)}
                 use:waveTooltip={'Reset offset to 0.0s'}
-                class="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[7px] text-[var(--lw-text-primary)]/90 hover:bg-[var(--lw-wash-hover)]"
+                class="flex h-[22px] w-[22px] cursor-pointer items-center justify-center rounded-[7px] text-[var(--ak-text-primary)]/90 hover:bg-[var(--ak-wash-hover)]"
               >
                 <WaveIcon name="reset" size={11} />
               </button>
@@ -1051,7 +1051,7 @@
                 pokeControls();
               }}
               use:waveTooltip={'More'}
-              class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] transition hover:bg-[var(--lw-wash-hover)] {selectMode ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-primary)]/90'}"
+              class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] transition hover:bg-[var(--ak-wash-hover)] {selectMode ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-primary)]/90'}"
             >
               <WaveIcon name="more" size={13} />
             </button>
@@ -1059,17 +1059,17 @@
             <div
               data-open={moreMenuOpen}
               inert={!moreMenuOpen}
-              class="lw-popover lw-has-cascade lw-flyout-surface absolute top-8 right-0 z-50 w-[232px]"
+              class="ak-popover ak-has-cascade ak-flyout-surface absolute top-8 right-0 z-50 w-[232px]"
             >
               <button
                 type="button"
                 onpointerenter={scheduleCloseMoreSubmenu}
                 onclick={() => featuresStore.setLyricsRomanized(!featuresStore.showRomanized)}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
                 <WaveIcon name="readingMode" size={13} />
                 <span class="min-w-0 flex-1 truncate">Romanisation</span>
-                <span class="lw-menu-hint">{featuresStore.showRomanized ? 'On' : 'Off'}</span>
+                <span class="ak-menu-hint">{featuresStore.showRomanized ? 'On' : 'Off'}</span>
               </button>
 
               <!-- Text size submenu -->
@@ -1083,11 +1083,11 @@
                   type="button"
                   data-highlighted={moreSubmenu === 'textSize'}
                   onclick={() => (moreSubmenu = moreSubmenu === 'textSize' ? null : 'textSize')}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="fontSize" size={13} />
                   <span class="min-w-0 flex-1 truncate">Text size</span>
-                  <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+                  <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
                 </button>
                 {#if moreSubmenu === 'textSize'}
                   <div
@@ -1097,7 +1097,7 @@
                     onpointerleave={scheduleCloseMoreSubmenu}
                     class="absolute top-[-4px] right-full z-50 w-[184px] pr-1.5"
                   >
-                    <div class="lw-flyout-surface">
+                    <div class="ak-flyout-surface">
                       {#each LYRICS_TEXT_SCALES as s (s.scale)}
                         <button
                           type="button"
@@ -1106,9 +1106,9 @@
                             moreMenuOpen = false;
                             moreSubmenu = null;
                           }}
-                          class="lw-menu-row"
+                          class="ak-menu-row"
                         >
-                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                             {#if Math.abs(featuresStore.lyricsFontScale - s.scale) < 0.04}<WaveIcon name="check" size={12} />{/if}
                           </span>
                           <span class="min-w-0 flex-1 truncate">{s.label}</span>
@@ -1130,11 +1130,11 @@
                   type="button"
                   data-highlighted={moreSubmenu === 'translation'}
                   onclick={() => (moreSubmenu = moreSubmenu === 'translation' ? null : 'translation')}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="localeLanguage" size={13} />
                   <span class="min-w-0 flex-1 truncate">Translation</span>
-                  <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+                  <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
                 </button>
                 {#if moreSubmenu === 'translation'}
                   <div
@@ -1144,7 +1144,7 @@
                     onpointerleave={scheduleCloseMoreSubmenu}
                     class="absolute top-[-4px] right-full z-50 w-[196px] pr-1.5"
                   >
-                    <div class="lw-flyout-surface max-h-[320px] overflow-y-auto">
+                    <div class="ak-flyout-surface max-h-[320px] overflow-y-auto">
                       {#each LYRICS_TRANSLATION_OPTIONS as opt (opt.id)}
                         <button
                           type="button"
@@ -1153,9 +1153,9 @@
                             moreMenuOpen = false;
                             moreSubmenu = null;
                           }}
-                          class="lw-menu-row"
+                          class="ak-menu-row"
                         >
-                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                             {#if featuresStore.lyricsTranslationLang === opt.id}<WaveIcon name="check" size={12} />{/if}
                           </span>
                           <span class="min-w-0 flex-1 truncate">{opt.label}</span>
@@ -1177,11 +1177,11 @@
                   type="button"
                   data-highlighted={moreSubmenu === 'autoHide'}
                   onclick={() => (moreSubmenu = moreSubmenu === 'autoHide' ? null : 'autoHide')}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="clock" size={13} />
                   <span class="min-w-0 flex-1 truncate">Auto-hide</span>
-                  <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+                  <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
                 </button>
                 {#if moreSubmenu === 'autoHide'}
                   <div
@@ -1191,7 +1191,7 @@
                     onpointerleave={scheduleCloseMoreSubmenu}
                     class="absolute top-[-4px] right-full z-50 w-[184px] pr-1.5"
                   >
-                    <div class="lw-flyout-surface">
+                    <div class="ak-flyout-surface">
                       {#each LYRICS_AUTO_HIDE_OPTIONS as opt (opt.seconds)}
                         <button
                           type="button"
@@ -1201,9 +1201,9 @@
                             moreSubmenu = null;
                             pokeControls();
                           }}
-                          class="lw-menu-row"
+                          class="ak-menu-row"
                         >
-                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                             {#if featuresStore.lyricsAutoHideSeconds === opt.seconds}<WaveIcon name="check" size={12} />{/if}
                           </span>
                           <span class="min-w-0 flex-1 truncate">{opt.label}</span>
@@ -1225,11 +1225,11 @@
                   type="button"
                   data-highlighted={moreSubmenu === 'animation'}
                   onclick={() => (moreSubmenu = moreSubmenu === 'animation' ? null : 'animation')}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="brush" size={13} />
                   <span class="min-w-0 flex-1 truncate">Animation style</span>
-                  <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+                  <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
                 </button>
                 {#if moreSubmenu === 'animation'}
                   <div
@@ -1239,7 +1239,7 @@
                     onpointerleave={scheduleCloseMoreSubmenu}
                     class="absolute top-[-4px] right-full z-50 w-[208px] pr-1.5"
                   >
-                    <div class="lw-flyout-surface max-h-[320px] overflow-y-auto">
+                    <div class="ak-flyout-surface max-h-[320px] overflow-y-auto">
                       {#each LYRICS_ANIMATION_OPTIONS as anim (anim.id)}
                         <button
                           type="button"
@@ -1248,9 +1248,9 @@
                             moreMenuOpen = false;
                             moreSubmenu = null;
                           }}
-                          class="lw-menu-row"
+                          class="ak-menu-row"
                         >
-                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                          <span class="flex w-[13px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                             {#if featuresStore.lyricsAnimation === anim.id}<WaveIcon name="check" size={12} />{/if}
                           </span>
                           <span class="min-w-0 flex-1 truncate">{anim.label}</span>
@@ -1261,13 +1261,13 @@
                 {/if}
               </div>
 
-              <div class="lw-menu-sep"></div>
+              <div class="ak-menu-sep"></div>
 
               <button
                 type="button"
                 onpointerenter={scheduleCloseMoreSubmenu}
                 onclick={toggleSelectMode}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
                 <WaveIcon name="queue" size={13} />
                 <span class="min-w-0 flex-1 truncate">
@@ -1279,7 +1279,7 @@
                 type="button"
                 onpointerenter={scheduleCloseMoreSubmenu}
                 onclick={shareSongExcerpt}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
                 <WaveIcon name="share" size={13} />
                 <span class="min-w-0 flex-1 truncate">Share song card</span>
@@ -1290,7 +1290,7 @@
                 disabled={!selectMode || selectedIndices.length === 0}
                 onpointerenter={scheduleCloseMoreSubmenu}
                 onclick={shareSelectedLines}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
                 <WaveIcon name="share" size={13} />
                 <span class="min-w-0 flex-1 truncate">
@@ -1312,7 +1312,7 @@
               else following = false;
             }}
             use:waveTooltip={following ? 'Pause automatic scrolling' : 'Return to the line being sung'}
-            class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] transition hover:bg-[var(--lw-wash-hover)] {following ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-primary)]/90'}"
+            class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] transition hover:bg-[var(--ak-wash-hover)] {following ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-primary)]/90'}"
           >
             <WaveIcon name={following ? 'pin' : 'unpin'} size={13} />
           </button>
@@ -1323,7 +1323,7 @@
             type="button"
             onclick={onClose}
             use:waveTooltip={'Close panel'}
-            class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--lw-text-primary)]/90 transition hover:bg-[var(--lw-wash-hover)]"
+            class="flex h-[26px] w-[26px] cursor-pointer items-center justify-center rounded-[10px] text-[var(--ak-text-primary)]/90 transition hover:bg-[var(--ak-wash-hover)]"
           >
             <WaveIcon name="close" size={13} />
           </button>
@@ -1335,10 +1335,10 @@
   <!-- 2. Multi-line Share Card Selection Banner (`_SelectBanner`) -->
   {#if selectMode}
     <div
-      class="mx-2 mb-2 flex shrink-0 items-center gap-2 rounded-[10px] border border-[var(--lw-accent)]/50 bg-[var(--lw-accent-subtle)] px-3 py-1.5"
+      class="mx-2 mb-2 flex shrink-0 items-center gap-2 rounded-[10px] border border-[var(--ak-accent)]/50 bg-[var(--ak-accent-subtle)] px-3 py-1.5"
     >
-      <WaveIcon name="checkList" size={13} class="shrink-0 text-[var(--lw-accent-ink)]" />
-      <span class="min-w-0 flex-1 truncate text-[12px] text-[var(--lw-text-secondary)]">
+      <WaveIcon name="checkList" size={13} class="shrink-0 text-[var(--ak-accent-ink)]" />
+      <span class="min-w-0 flex-1 truncate text-[12px] text-[var(--ak-text-secondary)]">
         {selectedIndices.length === 0
           ? 'Tap lines to include them on the card'
           : selectedIndices.length === 1
@@ -1361,20 +1361,20 @@
   <div class="relative min-h-0 flex-1">
     {#if !track}
       <div class="flex h-full min-h-[200px] flex-col items-center justify-center px-6 text-center">
-        <div class="text-[15px] font-semibold text-[var(--lw-text-primary)]">Nothing playing</div>
-        <div class="mt-1 text-[12.5px] text-[var(--lw-text-secondary)]">
+        <div class="text-[15px] font-semibold text-[var(--ak-text-primary)]">Nothing playing</div>
+        <div class="mt-1 text-[12.5px] text-[var(--ak-text-secondary)]">
           Play a track to view synced lyrics.
         </div>
       </div>
     {:else if !doc && featuresStore.lyricsLoading}
       <div class="flex h-full min-h-[200px] flex-col items-center justify-center gap-2.5 px-6 text-center">
-        <div class="h-5 w-5 animate-spin rounded-full border-2 border-[var(--lw-outline)] border-t-[var(--lw-accent)]"></div>
-        <div class="text-[13px] font-medium text-[var(--lw-text-secondary)]">Finding lyrics…</div>
+        <div class="h-5 w-5 animate-spin rounded-full border-2 border-[var(--ak-outline)] border-t-[var(--ak-accent)]"></div>
+        <div class="text-[13px] font-medium text-[var(--ak-text-secondary)]">Finding lyrics…</div>
       </div>
     {:else if !doc && errorMsg}
       <div class="flex h-full min-h-[200px] flex-col items-center justify-center gap-2 px-6 text-center">
-        <div class="text-[15px] font-semibold text-[var(--lw-text-primary)]">Lyrics unavailable</div>
-        <div class="text-[12.5px] text-[var(--lw-text-secondary)]">
+        <div class="text-[15px] font-semibold text-[var(--ak-text-primary)]">Lyrics unavailable</div>
+        <div class="text-[12.5px] text-[var(--ak-text-secondary)]">
           Check your connection and try again.
         </div>
         <div class="mt-2">
@@ -1389,15 +1389,15 @@
       </div>
     {:else if doc?.isInstrumental}
       <div class="flex h-full min-h-[200px] flex-col items-center justify-center gap-1.5 px-6 text-center">
-        <WaveIcon name="music" size={24} class="mb-1 text-[var(--lw-text-tertiary)]" />
-        <div class="text-[15px] font-semibold text-[var(--lw-text-primary)]">Instrumental</div>
-        <div class="text-[12.5px] text-[var(--lw-text-secondary)]">No lyrics for this track.</div>
+        <WaveIcon name="music" size={24} class="mb-1 text-[var(--ak-text-tertiary)]" />
+        <div class="text-[15px] font-semibold text-[var(--ak-text-primary)]">Instrumental</div>
+        <div class="text-[12.5px] text-[var(--ak-text-secondary)]">No lyrics for this track.</div>
       </div>
     {:else if !doc || doc.lines.length === 0}
       <div class="flex h-full min-h-[200px] flex-col items-center justify-center gap-1.5 px-6 text-center">
-        <WaveIcon name="lyrics" size={24} class="mb-1 text-[var(--lw-text-tertiary)]" />
-        <div class="text-[15px] font-semibold text-[var(--lw-text-primary)]">No lyrics found</div>
-        <div class="text-[12.5px] text-[var(--lw-text-secondary)]">
+        <WaveIcon name="lyrics" size={24} class="mb-1 text-[var(--ak-text-tertiary)]" />
+        <div class="text-[15px] font-semibold text-[var(--ak-text-primary)]">No lyrics found</div>
+        <div class="text-[12.5px] text-[var(--ak-text-secondary)]">
           Pick another source, or check back later.
         </div>
         <div class="mt-2 flex items-center gap-2">
@@ -1424,8 +1424,8 @@
         bind:clientWidth={viewportWidth}
         onwheel={handleUserWheel}
         ontouchmove={handleTouchMove}
-        class="lw-karaoke-scroll relative h-full w-full overflow-y-auto"
-        style:padding={compact ? `round(nearest, 24vh, var(--lw-px-step, 1px)) 16px 84px 16px` : `round(nearest, 18vh, var(--lw-px-step, 1px)) 28px 120px 28px`}
+        class="ak-karaoke-scroll relative h-full w-full overflow-y-auto"
+        style:padding={compact ? `round(nearest, 24vh, var(--ak-px-step, 1px)) 16px 84px 16px` : `round(nearest, 18vh, var(--ak-px-step, 1px)) 28px 120px 28px`}
       >
         <div class="mx-auto flex w-full max-w-[960px] flex-col">
           {#each doc.lines as line, i (`${doc.trackId}-${i}-${line.startMs}`)}
@@ -1453,7 +1453,7 @@
               isActive && !reduceMotion && (animStyle === 'hyper_warp' || animStyle === 'chaos_vortex')}
 
             <div
-              data-lw="lyrics-line"
+              data-ak="lyrics-line"
               data-lyric-idx={i}
               data-active={isCurrent}
               data-stanza-start={line.stanzaStart || undefined}
@@ -1490,18 +1490,18 @@
               <!-- Tappable Lyric Block -->
               <div
                 class="max-w-full rounded-[12px] transition-colors duration-150 {selected
-                  ? 'bg-[var(--lw-accent)]/16'
+                  ? 'bg-[var(--ak-accent)]/16'
                   : ''}"
                 style:max-width={isUnison || compact || !hasDuet
-                  ? 'round(down, 94%, var(--lw-px-step, 1px))'
-                  : 'round(down, 86%, var(--lw-px-step, 1px))'}
+                  ? 'round(down, 94%, var(--ak-px-step, 1px))'
+                  : 'round(down, 86%, var(--ak-px-step, 1px))'}
               >
                 <button
                   type="button"
                   disabled={!canTap}
                   onclick={() => seekToLine(line, i)}
                   dir={rtl ? 'rtl' : 'ltr'}
-                  class="lw-lyric-btn group block w-full rounded-[10px] {canTap
+                  class="ak-lyric-btn group block w-full rounded-[10px] {canTap
                     ? 'cursor-pointer'
                     : 'cursor-default'} {isDuetRight
                     ? 'text-right'
@@ -1523,7 +1523,7 @@
                     : `transform ${lineTransitionDuration} ${lineTransitionCurve}, opacity 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 150ms ease`}
                 >
                   <div
-                    class="lw-lyric-reactor"
+                    class="ak-lyric-reactor"
                     style:transform={usesReactor ? activeReactorTransform(rtl) : undefined}
                     style:transform-origin={rtl || isDuetRight
                       ? 'right center'
@@ -1533,7 +1533,7 @@
                   >
                     <!-- Main Sung Text / Progressive Word-by-Word Karaoke Wipe -->
                     <div
-                      class="lw-lyric-main"
+                      class="ak-lyric-main"
                       style:font-size={`${effectiveSize.toFixed(1)}px`}
                       style:font-weight={lineFontWeight}
                       style:font-style={lineFontStyle}
@@ -1541,7 +1541,7 @@
                       style:letter-spacing={`${tracking}px`}
                     >
                       {#if isActive && wordGroups?.length}
-                        <span class="text-[var(--lw-lyric-ink)]">
+                        <span class="text-[var(--ak-lyric-ink)]">
                           {#each wordGroups as wg, wgi (wgi)}
                             <span
                               class="lyric-word"
@@ -1559,7 +1559,7 @@
                         </span>
                       {:else}
                         <span
-                          class="text-[var(--lw-lyric-ink)]"
+                          class="text-[var(--ak-lyric-ink)]"
                           style:text-shadow={isActive && activeShadow !== 'none' ? activeShadow : undefined}
                         >{line.text}</span>
                       {/if}
@@ -1570,7 +1570,7 @@
                       {@const romanWords = romanWordGroupsByLine[i]}
                       <div
                         dir="ltr"
-                        class="lw-lyric-sub mt-0.5 font-normal italic tracking-[0.01em] text-[var(--lw-lyric-ink)] transition-opacity duration-200"
+                        class="ak-lyric-sub mt-0.5 font-normal italic tracking-[0.01em] text-[var(--ak-lyric-ink)] transition-opacity duration-200"
                         style:font-size={`${romFontSize.toFixed(1)}px`}
                         style:line-height={devPx(romFontSize * 1.28)}
                         style:opacity={isActive ? (romanWords?.length ? 0.86 : 0.76) : 0.72}
@@ -1595,14 +1595,14 @@
                     {#if featuresStore.showTranslation && line.translation}
                       <div
                         dir="ltr"
-                        class="lw-lyric-sub {featuresStore.showRomanized && line.romanized ? 'mt-1.5' : 'mt-1'} font-medium transition-opacity duration-200 {isUnison
+                        class="ak-lyric-sub {featuresStore.showRomanized && line.romanized ? 'mt-1.5' : 'mt-1'} font-medium transition-opacity duration-200 {isUnison
                           ? ''
                           : isDuetRight
-                            ? 'border-r-2 border-[var(--lw-accent-ink)]/55 pr-2'
-                            : 'border-l-2 border-[var(--lw-accent-ink)]/55 pl-2'}"
+                            ? 'border-r-2 border-[var(--ak-accent-ink)]/55 pr-2'
+                            : 'border-l-2 border-[var(--ak-accent-ink)]/55 pl-2'}"
                         style:font-size={`${transFontSize.toFixed(1)}px`}
                         style:line-height={devPx(transFontSize * 1.3)}
-                        style:color="color-mix(in srgb, var(--lw-accent-ink) 28%, var(--lw-lyric-ink))"
+                        style:color="color-mix(in srgb, var(--ak-accent-ink) 28%, var(--ak-lyric-ink))"
                         style:opacity={isActive ? 0.94 : 0.82}
                       >
                         {line.translation}
@@ -1621,9 +1621,9 @@
         <button
           type="button"
           onclick={resumeFollowing}
-          class="lw-flyout-surface absolute right-4 bottom-4 z-30 flex cursor-pointer items-center gap-1.5 !rounded-[18px] px-3.5 py-2 text-[12px] font-semibold text-[var(--lw-text-primary)] shadow-[var(--lw-shadow-flyout)] transition hover:bg-[var(--lw-surface-overlay)]"
+          class="ak-flyout-surface absolute right-4 bottom-4 z-30 flex cursor-pointer items-center gap-1.5 !rounded-[18px] px-3.5 py-2 text-[12px] font-semibold text-[var(--ak-text-primary)] shadow-[var(--ak-shadow-flyout)] transition hover:bg-[var(--ak-surface-overlay)]"
         >
-          <WaveIcon name="down" size={12} class="text-[var(--lw-accent-ink)]" />
+          <WaveIcon name="down" size={12} class="text-[var(--ak-accent-ink)]" />
           <span>Return to current</span>
         </button>
       {/if}
@@ -1639,15 +1639,15 @@
 />
 
 <style>
-  .lw-karaoke-root {
-    --lw-lyric-ink: var(--lw-text-primary);
+  .ak-karaoke-root {
+    --ak-lyric-ink: var(--ak-text-primary);
   }
-  .lw-karaoke-root.over-video .lw-lyric-main,
-  .lw-karaoke-root.over-video .lw-lyric-sub {
+  .ak-karaoke-root.over-video .ak-lyric-main,
+  .ak-karaoke-root.over-video .ak-lyric-sub {
     text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72), 0 1px 2px rgba(0, 0, 0, 0.55);
   }
-  .lw-karaoke-scroll {
-    /* Stable compositor layer: see .lw-scroll in app.css (stops lines snapping apart). */
+  .ak-karaoke-scroll {
+    /* Stable compositor layer: see .ak-scroll in app.css (stops lines snapping apart). */
     will-change: scroll-position;
     /* The follow spring owns positioning while instrumental-break rows change height. */
     overflow-anchor: none;
@@ -1655,7 +1655,7 @@
     scrollbar-width: none;
     /* Eased edge fade (ease-in-out stops, not a linear ramp): lines melt away over the top 12%
        and bottom 22% instead of being cut by a visible band. */
-    --lw-lyric-fade: linear-gradient(
+    --ak-lyric-fade: linear-gradient(
       to bottom,
       transparent 0%,
       rgb(0 0 0 / 0.08) 2%,
@@ -1668,18 +1668,18 @@
       rgb(0 0 0 / 0.08) 96%,
       transparent 100%
     );
-    -webkit-mask-image: var(--lw-lyric-fade);
-    mask-image: var(--lw-lyric-fade);
+    -webkit-mask-image: var(--ak-lyric-fade);
+    mask-image: var(--ak-lyric-fade);
   }
-  .lw-karaoke-scroll::-webkit-scrollbar {
+  .ak-karaoke-scroll::-webkit-scrollbar {
     display: none;
     width: 0;
     height: 0;
   }
-  .lw-lyric-main {
+  .ak-lyric-main {
     overflow-wrap: break-word;
   }
-  .lw-lyric-main > span {
+  .ak-lyric-main > span {
     transition: text-shadow 140ms ease-out;
   }
   .lyric-word {
@@ -1700,19 +1700,19 @@
   .lyric-break {
     gap: 0.18em;
     line-height: 1.1;
-    color: var(--lw-lyric-ink);
+    color: var(--ak-lyric-ink);
     opacity: 0;
     pointer-events: none;
     transform: translateY(-4px) scale(0.96);
     transform-origin: left center;
     transition:
-      opacity var(--lw-motion-slow) var(--ease-native),
-      transform var(--lw-motion-slow) var(--ease-native);
+      opacity var(--ak-motion-slow) var(--ease-native),
+      transform var(--ak-motion-slow) var(--ease-native);
   }
   .lyric-break.break-active {
     opacity: 1;
     transform: none;
-    transition-duration: var(--lw-motion-normal);
+    transition-duration: var(--ak-motion-normal);
   }
   .break-note {
     /* Plain text note, never the colour emoji Windows substitutes for U+266A. */
@@ -1720,7 +1720,7 @@
     font-variant-emoji: text;
     margin-inline-end: 0.17em;
     font-weight: 700;
-    text-shadow: 0 0 10px color-mix(in srgb, var(--lw-lyric-ink) 60%, transparent);
+    text-shadow: 0 0 10px color-mix(in srgb, var(--ak-lyric-ink) 60%, transparent);
     animation: lyric-break-pulse 1400ms ease-in-out infinite;
     animation-play-state: paused;
   }
@@ -1730,7 +1730,7 @@
     flex: none;
     opacity: 0.72;
     transform: scale(0.94);
-    transition: opacity var(--lw-motion-normal) ease, transform var(--lw-motion-normal) var(--ease-native);
+    transition: opacity var(--ak-motion-normal) ease, transform var(--ak-motion-normal) var(--ease-native);
   }
   .break-dot::before {
     display: block;
@@ -1764,7 +1764,7 @@
     0%, 100% { opacity: 0.88; transform: scale(1); }
     50% { opacity: 1; transform: scale(1.13); }
   }
-  .reduce-motion :is(.lyric-break, .break-dot, .lw-lyric-main > span) {
+  .reduce-motion :is(.lyric-break, .break-dot, .ak-lyric-main > span) {
     transition: none;
   }
   .reduce-motion :is(.lyric-break, .break-dot) {
@@ -1775,8 +1775,8 @@
     animation: none;
   }
   @media (hover: hover) and (pointer: fine) {
-    [data-lw="lyrics-line"]:not([data-active="true"]) .lw-lyric-btn:not(:disabled):hover {
-      background-color: var(--lw-wash-hover);
+    [data-ak="lyrics-line"]:not([data-active="true"]) .ak-lyric-btn:not(:disabled):hover {
+      background-color: var(--ak-wash-hover);
       opacity: 0.88 !important;
     }
   }

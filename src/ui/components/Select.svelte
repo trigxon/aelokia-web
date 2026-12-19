@@ -229,15 +229,15 @@
   onclick={toggleMenu}
   onkeydown={onTriggerKeyDown}
   data-open={open}
-  class="lw-select-trigger {expanded ? 'w-full' : ''} {className}"
+  class="ak-select-trigger {expanded ? 'w-full' : ''} {className}"
 >
   <span
-    class="lw-select-label truncate"
+    class="ak-select-label truncate"
     style:font-family={selectedOption?.fontFamily || undefined}
   >
     {displayLabel}
   </span>
-  <WaveIcon name="chevronDown" size={10} class="lw-select-chevron" />
+  <WaveIcon name="chevronDown" size={10} class="ak-select-chevron" />
 </button>
 
 {#if menuMounted}
@@ -249,7 +249,7 @@
     aria-label={label}
     tabindex="-1"
     onkeydown={onMenuKeyDown}
-    class="lw-popover lw-flyout-surface lw-select-flyout"
+    class="ak-popover ak-flyout-surface ak-select-flyout"
     class:upward={openUpward}
     data-open={open}
     inert={!open}
@@ -268,9 +268,9 @@
         data-highlighted={highlightIdx === idx}
         onpointerenter={() => (highlightIdx = idx)}
         onclick={() => pickOption(opt)}
-        class="lw-menu-row"
+        class="ak-menu-row"
       >
-        <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+        <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
           {#if isSelected}
             <WaveIcon name="check" size={13} />
           {/if}
@@ -282,7 +282,7 @@
           {opt.label}
         </span>
         {#if opt.hint}
-          <span class="lw-menu-hint">{opt.hint}</span>
+          <span class="ak-menu-hint">{opt.hint}</span>
         {/if}
       </button>
     {/each}
@@ -290,7 +290,7 @@
 {/if}
 
 <style>
-  .lw-select-trigger {
+  .ak-select-trigger {
     display: inline-flex;
     height: 36px;
     min-width: 148px;
@@ -299,58 +299,58 @@
     justify-content: space-between;
     gap: 8px;
     padding: 0 14px;
-    border: 1px solid var(--lw-control-stroke);
-    border-bottom-color: var(--lw-control-stroke-bottom);
+    border: 1px solid var(--ak-control-stroke);
+    border-bottom-color: var(--ak-control-stroke-bottom);
     border-radius: 10px;
-    background: var(--lw-control-fill);
-    color: var(--lw-text-primary);
+    background: var(--ak-control-fill);
+    color: var(--ak-text-primary);
     font-family: inherit;
     font-size: 13px;
     line-height: 1.2;
     text-align: left;
     cursor: pointer;
     transition:
-      background-color var(--lw-motion-fast) var(--ease-native),
-      border-color var(--lw-motion-fast) var(--ease-native);
+      background-color var(--ak-motion-fast) var(--ease-native),
+      border-color var(--ak-motion-fast) var(--ease-native);
   }
 
-  .lw-select-trigger:not(:disabled):hover,
-  .lw-select-trigger[data-open="true"] {
-    background: var(--lw-control-fill-hover);
+  .ak-select-trigger:not(:disabled):hover,
+  .ak-select-trigger[data-open="true"] {
+    background: var(--ak-control-fill-hover);
   }
 
-  .lw-select-trigger:focus-visible {
-    border-color: var(--lw-accent);
+  .ak-select-trigger:focus-visible {
+    border-color: var(--ak-accent);
     outline: none;
   }
 
-  .lw-select-trigger:disabled {
+  .ak-select-trigger:disabled {
     opacity: 0.45;
     cursor: default;
   }
 
-  .lw-select-label {
+  .ak-select-label {
     min-width: 0;
     flex: 1;
   }
 
-  .lw-select-chevron {
+  .ak-select-chevron {
     flex-shrink: 0;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
-  .lw-select-flyout {
+  .ak-select-flyout {
     position: fixed;
     inset: auto;
     margin: 0;
     z-index: 9000;
     overflow-y: auto;
     overscroll-behavior: contain;
-    --lw-popover-origin: top left;
+    --ak-popover-origin: top left;
   }
 
-  .lw-select-flyout.upward {
-    --lw-popover-origin: bottom left;
-    --lw-popover-offset: 4px;
+  .ak-select-flyout.upward {
+    --ak-popover-origin: bottom left;
+    --ak-popover-offset: 4px;
   }
 </style>

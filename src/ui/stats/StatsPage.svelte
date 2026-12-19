@@ -556,13 +556,13 @@
 </script>
 
 {#snippet card(title: string, icon: WaveIconName, note: string, body: Snippet, action?: Snippet)}
-  <section data-lw="stats-card" data-card={slug(title)} class="stats-card rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-4">
+  <section data-ak="stats-card" data-card={slug(title)} class="stats-card rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-4">
     <div class="mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-      <span class="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]">
+      <span class="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]">
         <WaveIcon name={icon} size={14} />
       </span>
       <h2 class="text-[14px] font-semibold">{title}</h2>
-      {#if note}<span class="text-[11.5px] text-[var(--lw-text-tertiary)]">{note}</span>{/if}
+      {#if note}<span class="text-[11.5px] text-[var(--ak-text-tertiary)]">{note}</span>{/if}
       {#if action}<div class="ml-auto flex items-center gap-1.5">{@render action()}</div>{/if}
     </div>
     {@render body()}
@@ -585,7 +585,7 @@
 {#snippet genreRow(g: GenreStat, compact: boolean, max: number)}
   <button
     type="button"
-    data-lw="stats-genre"
+    data-ak="stats-genre"
     data-rank={g.rank}
     data-genre={g.genre}
     data-other={g.genre === OTHER_GENRE || undefined}
@@ -601,16 +601,16 @@
         <span class="truncate text-[13.5px] font-semibold">{g.genre}</span>
         {#if g.genre !== OTHER_GENRE}{@render change(g)}{/if}
       </span>
-      <span class="block truncate text-[11.5px] text-[var(--lw-text-secondary)]">
+      <span class="block truncate text-[11.5px] text-[var(--ak-text-secondary)]">
         {g.topArtists.length ? g.topArtists.join(', ') : `${nf.format(g.tracks)} ${g.tracks === 1 ? 'song' : 'songs'}`}
       </span>
       <span class="genre-track mt-1.5" aria-hidden="true">
-        <span data-lw="stats-genre-bar" class="genre-fill" class:other={g.genre === OTHER_GENRE} style:width="{Math.max(2, (g.plays / Math.max(1, max)) * 100)}%"></span>
+        <span data-ak="stats-genre-bar" class="genre-fill" class:other={g.genre === OTHER_GENRE} style:width="{Math.max(2, (g.plays / Math.max(1, max)) * 100)}%"></span>
       </span>
     </span>
     {#if !compact}
-      <span class="hidden w-[64px] shrink-0 text-right text-[11.5px] text-[var(--lw-text-tertiary)] tabular-nums sm:block">{nf.format(g.tracks)} {g.tracks === 1 ? 'song' : 'songs'}</span>
-      <span class="hidden w-[70px] shrink-0 text-right text-[11.5px] text-[var(--lw-text-tertiary)] tabular-nums sm:block">{formatDuration(g.seconds)}</span>
+      <span class="hidden w-[64px] shrink-0 text-right text-[11.5px] text-[var(--ak-text-tertiary)] tabular-nums sm:block">{nf.format(g.tracks)} {g.tracks === 1 ? 'song' : 'songs'}</span>
+      <span class="hidden w-[70px] shrink-0 text-right text-[11.5px] text-[var(--ak-text-tertiary)] tabular-nums sm:block">{formatDuration(g.seconds)}</span>
     {/if}
     <span class="w-[46px] shrink-0 text-right text-[13px] font-semibold tabular-nums">{pct(g.share)}</span>
   </button>
@@ -630,13 +630,13 @@
 {#snippet rankedRow(item: RankedItem, kind: 'track' | 'artist' | 'album', compact: boolean)}
   <button
     type="button"
-    data-lw="stats-rank"
+    data-ak="stats-rank"
     data-rank={item.rank}
     data-kind={kind}
     onclick={() => openItem(item, kind)}
-    class="group flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--lw-wash-hover)]"
+    class="group flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--ak-wash-hover)]"
   >
-    <span class="w-6 shrink-0 text-center text-[13px] font-bold tabular-nums" style:color={RANK_COLORS[item.rank - 1] ?? 'var(--lw-text-tertiary)'}>{item.rank}</span>
+    <span class="w-6 shrink-0 text-center text-[13px] font-bold tabular-nums" style:color={RANK_COLORS[item.rank - 1] ?? 'var(--ak-text-tertiary)'}>{item.rank}</span>
     {#if kind === 'artist'}
       <Artwork src={artFor(item, kind)} label={item.name} kind="artist" size={compact ? 36 : 42} circle />
     {:else}
@@ -648,23 +648,23 @@
         {@render change(item)}
       </div>
       {#if kind !== 'artist'}
-        <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{item.artist}</div>
+        <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{item.artist}</div>
       {:else}
-        <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{formatDuration(item.seconds, true)} listened</div>
+        <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{formatDuration(item.seconds, true)} listened</div>
       {/if}
       {#if !compact}
         <div class="mt-1 h-[4px] w-full max-w-[420px] overflow-hidden rounded-full bg-[var(--stats-empty)]">
-          <div data-lw="stats-rank-bar" class="h-full rounded-full bg-[var(--lw-accent)]" style:width="{Math.max(2, (item.plays / listMax) * 100)}%"></div>
+          <div data-ak="stats-rank-bar" class="h-full rounded-full bg-[var(--ak-accent)]" style:width="{Math.max(2, (item.plays / listMax) * 100)}%"></div>
         </div>
       {/if}
     </div>
     {#if !compact}
-      <span class="hidden w-[90px] shrink-0 text-right text-[11.5px] text-[var(--lw-text-tertiary)] md:block">{relativeTime(item.lastAt)}</span>
-      <span class="hidden w-[70px] shrink-0 text-right text-[11.5px] text-[var(--lw-text-tertiary)] tabular-nums sm:block">{formatDuration(item.seconds)}</span>
-      <span class="hidden w-[52px] shrink-0 text-right text-[11.5px] text-[var(--lw-text-tertiary)] tabular-nums sm:block">{pct(item.share)}</span>
+      <span class="hidden w-[90px] shrink-0 text-right text-[11.5px] text-[var(--ak-text-tertiary)] md:block">{relativeTime(item.lastAt)}</span>
+      <span class="hidden w-[70px] shrink-0 text-right text-[11.5px] text-[var(--ak-text-tertiary)] tabular-nums sm:block">{formatDuration(item.seconds)}</span>
+      <span class="hidden w-[52px] shrink-0 text-right text-[11.5px] text-[var(--ak-text-tertiary)] tabular-nums sm:block">{pct(item.share)}</span>
     {/if}
     <span class="w-[68px] shrink-0 text-right text-[12px] font-semibold tabular-nums">
-      {nf.format(item.plays)}<span class="ml-1 font-normal text-[var(--lw-text-tertiary)]">{item.plays === 1 ? 'play' : 'plays'}</span>
+      {nf.format(item.plays)}<span class="ml-1 font-normal text-[var(--ak-text-tertiary)]">{item.plays === 1 ? 'play' : 'plays'}</span>
     </span>
   </button>
 {/snippet}
@@ -675,33 +675,33 @@
     <button
       type="button"
       onclick={() => playAt(i)}
-      class="flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--lw-wash-hover)]"
+      class="flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--ak-wash-hover)]"
     >
       <Artwork src={trackArtFor(title, artist)} label={title} artist={artist} kind="track" size={36} radius={8} />
       <div class="min-w-0 flex-1">
         <div class="truncate text-[13px] font-semibold">{title}</div>
-        <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{artist}</div>
+        <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{artist}</div>
       </div>
-      <span class="shrink-0 text-[11.5px] text-[var(--lw-text-tertiary)] tabular-nums">
+      <span class="shrink-0 text-[11.5px] text-[var(--ak-text-tertiary)] tabular-nums">
         {showDay ? relativeTime(log.at[i]) : clockTime(log.at[i])}
       </span>
     </button>
   {/if}
 {/snippet}
 
-<div data-lw="stats-page" class="stats-root w-full space-y-5 px-6 pt-[22px] pb-12">
+<div data-ak="stats-page" class="stats-root w-full space-y-5 px-6 pt-[22px] pb-12">
   <header class="flex flex-wrap items-end justify-between gap-3">
     <div class="min-w-0">
       <h1 class="text-[22px] font-bold tracking-[-0.4px] leading-[1.15]">Statistics</h1>
       {#if hasPlays && stats?.firstDayEver != null}
-        <p class="mt-1 text-[12px] text-[var(--lw-text-tertiary)]">
+        <p class="mt-1 text-[12px] text-[var(--ak-text-tertiary)]">
           {nf.format(log?.at.length ?? 0)} plays since {formatDay(stats.firstDayEver)}
         </p>
       {/if}
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      <div class="flex flex-wrap items-center gap-0.5 rounded-full border border-[var(--lw-outline)] bg-[var(--lw-surface)] p-1" role="radiogroup" aria-label="Period">
+      <div class="flex flex-wrap items-center gap-0.5 rounded-full border border-[var(--ak-outline)] bg-[var(--ak-surface)] p-1" role="radiogroup" aria-label="Period">
         {#each PERIODS as p (p.id)}
           <button
             type="button"
@@ -709,8 +709,8 @@
             aria-checked={period === p.id}
             onclick={() => (period = p.id)}
             class="cursor-pointer rounded-full px-3 py-1 text-[12px] font-semibold transition-colors {period === p.id
-              ? 'bg-[var(--lw-accent)] text-[var(--lw-on-accent)]'
-              : 'text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]'}"
+              ? 'bg-[var(--ak-accent)] text-[var(--ak-on-accent)]'
+              : 'text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]'}"
           >
             {p.label}
           </button>
@@ -722,7 +722,7 @@
     </div>
   </header>
 
-  <div class="flex items-center gap-1 overflow-x-auto border-b border-[var(--lw-divider)]" role="tablist">
+  <div class="flex items-center gap-1 overflow-x-auto border-b border-[var(--ak-divider)]" role="tablist">
     {#each TABS as item (item.id)}
       {@const active = tab === item.id}
       <button
@@ -731,8 +731,8 @@
         aria-selected={active}
         onclick={() => (tab = item.id)}
         class="mr-3 flex shrink-0 cursor-pointer items-center gap-1.5 border-b-2 px-0.5 py-2 text-[13.5px] transition-colors {active
-          ? 'border-[var(--lw-accent)] font-semibold text-[var(--lw-text-primary)]'
-          : 'border-transparent text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]'}"
+          ? 'border-[var(--ak-accent)] font-semibold text-[var(--ak-text-primary)]'
+          : 'border-transparent text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]'}"
       >
         <WaveIcon name={item.icon} size={14} />
         {item.label}
@@ -741,18 +741,18 @@
   </div>
 
   {#if loadError}
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-6 text-center text-[13px] text-[var(--lw-text-secondary)]">
-      Could not read your local play history. <button type="button" class="cursor-pointer text-[var(--lw-accent-ink)] hover:underline" onclick={() => (refreshNonce += 1)}>Try again</button>
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-6 text-center text-[13px] text-[var(--ak-text-secondary)]">
+      Could not read your local play history. <button type="button" class="cursor-pointer text-[var(--ak-accent-ink)] hover:underline" onclick={() => (refreshNonce += 1)}>Try again</button>
     </div>
   {:else if !log}
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      {#each Array(8) as _, i (i)}<div class="lw-skeleton h-[104px] rounded-[14px]"></div>{/each}
+      {#each Array(8) as _, i (i)}<div class="ak-skeleton h-[104px] rounded-[14px]"></div>{/each}
     </div>
   {:else if !hasPlays}
-    <div class="rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-6 py-14 text-center">
-      <WaveIcon name="stats" size={34} class="mx-auto text-[var(--lw-accent-ink)]" />
+    <div class="rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-6 py-14 text-center">
+      <WaveIcon name="stats" size={34} class="mx-auto text-[var(--ak-accent-ink)]" />
       <div class="mt-3 text-[16px] font-semibold">No listening history yet</div>
-      <p class="mx-auto mt-1 max-w-[420px] text-[12.5px] text-[var(--lw-text-secondary)]">
+      <p class="mx-auto mt-1 max-w-[420px] text-[12.5px] text-[var(--ak-text-secondary)]">
         Every song you play is logged on this device only. Come back after a few tracks to see your charts, habits and top lists.
       </p>
     </div>
@@ -776,16 +776,16 @@
       {#snippet personaBody()}
         <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
           {#each persona.slice(0, 4) as p, i (p.id)}
-            <div data-lw="stats-persona" data-persona={p.id} data-lead={i === 0} class="persona rounded-[12px] px-3.5 py-3">
+            <div data-ak="stats-persona" data-persona={p.id} data-lead={i === 0} class="persona rounded-[12px] px-3.5 py-3">
               <div class="flex items-center gap-2">
-                <span class="grid h-[28px] w-[28px] place-items-center rounded-full bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]">
+                <span class="grid h-[28px] w-[28px] place-items-center rounded-full bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]">
                   <WaveIcon name={PERSONA_ICONS[p.id]} size={14} />
                 </span>
                 <span class="truncate text-[14px] font-bold">{p.title}</span>
               </div>
-              <div class="mt-1.5 text-[11.5px] leading-[1.4] text-[var(--lw-text-secondary)]">{p.detail}</div>
-              <div class="mt-2 h-[3px] overflow-hidden rounded-full bg-[var(--lw-wash-hover)]">
-                <div data-lw="stats-persona-meter" class="h-full rounded-full bg-[var(--lw-accent)]" style:width="{Math.round(p.strength * 100)}%"></div>
+              <div class="mt-1.5 text-[11.5px] leading-[1.4] text-[var(--ak-text-secondary)]">{p.detail}</div>
+              <div class="mt-2 h-[3px] overflow-hidden rounded-full bg-[var(--ak-wash-hover)]">
+                <div data-ak="stats-persona-meter" class="h-full rounded-full bg-[var(--ak-accent)]" style:width="{Math.round(p.strength * 100)}%"></div>
               </div>
             </div>
           {/each}
@@ -801,10 +801,10 @@
           <div class="flex h-[150px] items-end gap-[2px]" role="img" aria-label="Listening activity chart">
             {#if timelineAvg > 0}
               <div
-                class="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--lw-text-tertiary)] opacity-50"
+                class="pointer-events-none absolute inset-x-0 border-t border-dashed border-[var(--ak-text-tertiary)] opacity-50"
                 style:bottom="{(timelineAvg / timelineMax) * 150}px"
               >
-                <span class="absolute right-0 -top-[15px] text-[10px] text-[var(--lw-text-tertiary)] tabular-nums">
+                <span class="absolute right-0 -top-[15px] text-[10px] text-[var(--ak-text-tertiary)] tabular-nums">
                   avg {timelineMetric === 'plays' ? Math.round(timelineAvg) : formatDuration(timelineAvg)}
                 </span>
               </div>
@@ -821,7 +821,7 @@
                 disabled={b.plays === 0}
               >
                 <span
-                  data-lw="stats-bar"
+                  data-ak="stats-bar"
                   class="bar w-full rounded-t-[4px]"
                   class:empty={b.plays === 0}
                   class:selected
@@ -835,7 +835,7 @@
             {#each stats.timeline.buckets as b, i (i)}
               {@const n = stats.timeline.buckets.length}
               {@const step = n > 60 ? 8 : n > 30 ? 5 : n > 14 ? 3 : 1}
-              <span class="min-w-0 flex-1 overflow-visible text-center text-[9.5px] whitespace-nowrap text-[var(--lw-text-tertiary)]">
+              <span class="min-w-0 flex-1 overflow-visible text-center text-[9.5px] whitespace-nowrap text-[var(--ak-text-tertiary)]">
                 {stats.timeline.unit === 'hour' ? b.label : i % step === 0 || i === n - 1 ? b.label : ''}
               </span>
             {/each}
@@ -844,7 +844,7 @@
       {/if}
     {/snippet}
     {#snippet timelineAction()}
-      <div class="flex items-center gap-0.5 rounded-full border border-[var(--lw-outline-soft)] p-0.5" role="radiogroup" aria-label="Chart metric">
+      <div class="flex items-center gap-0.5 rounded-full border border-[var(--ak-outline-soft)] p-0.5" role="radiogroup" aria-label="Chart metric">
         {#each [['time', 'Time'], ['plays', 'Plays']] as [id, label] (id)}
           <button
             type="button"
@@ -852,8 +852,8 @@
             aria-checked={timelineMetric === id}
             onclick={() => (timelineMetric = id as 'plays' | 'time')}
             class="cursor-pointer rounded-full px-2.5 py-0.5 text-[11px] font-semibold {timelineMetric === id
-              ? 'bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]'
-              : 'text-[var(--lw-text-tertiary)] hover:text-[var(--lw-text-primary)]'}">{label}</button>
+              ? 'bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]'
+              : 'text-[var(--ak-text-tertiary)] hover:text-[var(--ak-text-primary)]'}">{label}</button>
         {/each}
       </div>
     {/snippet}
@@ -867,38 +867,38 @@
 
     {#if selection && inspector}
       {@const ins = inspector}
-      <section bind:this={inspectorEl} class="rounded-[14px] border border-[var(--lw-accent)]/40 bg-[var(--lw-surface)] p-4">
+      <section bind:this={inspectorEl} class="rounded-[14px] border border-[var(--ak-accent)]/40 bg-[var(--ak-surface)] p-4">
         <div class="mb-3 flex flex-wrap items-center gap-2">
-          <WaveIcon name="search" size={14} class="text-[var(--lw-accent-ink)]" />
+          <WaveIcon name="search" size={14} class="text-[var(--ak-accent-ink)]" />
           <h2 class="text-[14px] font-semibold">{selection.title}</h2>
-          <span class="text-[11.5px] text-[var(--lw-text-tertiary)]">
+          <span class="text-[11.5px] text-[var(--ak-text-tertiary)]">
             {nf.format(ins.plays.length)} plays · {formatDuration(ins.seconds, true)} · {ins.artists} artists
           </span>
-          <button type="button" class="ml-auto grid h-7 w-7 cursor-pointer place-items-center rounded-full hover:bg-[var(--lw-wash-hover)]" aria-label="Close" onclick={() => (selection = null)}>
+          <button type="button" class="ml-auto grid h-7 w-7 cursor-pointer place-items-center rounded-full hover:bg-[var(--ak-wash-hover)]" aria-label="Close" onclick={() => (selection = null)}>
             <WaveIcon name="close" size={12} />
           </button>
         </div>
         <div class="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
           <div>
-            <div class="mb-1.5 text-[11px] font-semibold tracking-wide text-[var(--lw-text-tertiary)] uppercase">Most played</div>
+            <div class="mb-1.5 text-[11px] font-semibold tracking-wide text-[var(--ak-text-tertiary)] uppercase">Most played</div>
             {#each ins.top as [ti, count] (ti)}
               {@const [title, artist] = log.tracks[ti]}
               <div class="flex items-center gap-2.5 px-1 py-1">
                 <Artwork src={trackArtFor(title, artist)} label={title} artist={artist} kind="track" size={30} radius={6} />
                 <div class="min-w-0 flex-1">
                   <div class="truncate text-[12.5px] font-semibold">{title}</div>
-                  <div class="truncate text-[11px] text-[var(--lw-text-secondary)]">{artist}</div>
+                  <div class="truncate text-[11px] text-[var(--ak-text-secondary)]">{artist}</div>
                 </div>
-                <span class="text-[11.5px] text-[var(--lw-text-tertiary)] tabular-nums">×{count}</span>
+                <span class="text-[11.5px] text-[var(--ak-text-tertiary)] tabular-nums">×{count}</span>
               </div>
             {/each}
           </div>
           <div>
-            <div class="mb-1.5 text-[11px] font-semibold tracking-wide text-[var(--lw-text-tertiary)] uppercase">Played</div>
+            <div class="mb-1.5 text-[11px] font-semibold tracking-wide text-[var(--ak-text-tertiary)] uppercase">Played</div>
             <div class="max-h-[260px] overflow-y-auto pr-1">
               {#each ins.plays.slice(0, 60) as i (i)}{@render playRow(i, selection.from !== selection.to)}{/each}
               {#if ins.plays.length > 60}
-                <div class="px-2 pt-1 text-[11.5px] text-[var(--lw-text-tertiary)]">+{nf.format(ins.plays.length - 60)} more</div>
+                <div class="px-2 pt-1 text-[11.5px] text-[var(--ak-text-tertiary)]">+{nf.format(ins.plays.length - 60)} more</div>
               {/if}
             </div>
           </div>
@@ -914,11 +914,11 @@
             <div class="min-w-[560px]">
               <div class="grid grid-cols-[34px_repeat(24,minmax(0,1fr))] gap-[3px]">
                 {#each stats.weekdayHour as row, w (w)}
-                  <span class="self-center text-[10px] text-[var(--lw-text-tertiary)]">{WEEKDAY_NAMES[w].slice(0, 3)}</span>
+                  <span class="self-center text-[10px] text-[var(--ak-text-tertiary)]">{WEEKDAY_NAMES[w].slice(0, 3)}</span>
                   {#each row as plays, h (h)}
                     <button
                       type="button"
-                      data-lw="stats-heat-cell"
+                      data-ak="stats-heat-cell"
                       class="heat-cell aspect-square cursor-pointer rounded-[3px]"
                       class:selected={selection?.weekday === w && selection?.hour === h}
                       style:--heat={plays ? 0.14 + 0.86 * Math.sqrt(plays / heatMax) : 0}
@@ -931,7 +931,7 @@
                 {/each}
                 <span></span>
                 {#each Array(24) as _, h (h)}
-                  <span class="text-center text-[9px] text-[var(--lw-text-tertiary)]">{h % 3 === 0 ? formatHourShort(h) : ''}</span>
+                  <span class="text-center text-[9px] text-[var(--ak-text-tertiary)]">{h % 3 === 0 ? formatHourShort(h) : ''}</span>
                 {/each}
               </div>
             </div>
@@ -952,17 +952,17 @@
               ></span>
             {/each}
           </div>
-          <div class="mt-1 flex justify-between text-[9.5px] text-[var(--lw-text-tertiary)]">
+          <div class="mt-1 flex justify-between text-[9.5px] text-[var(--ak-text-tertiary)]">
             <span>12a</span><span>6a</span><span>12p</span><span>6p</span><span>11p</span>
           </div>
           <div class="mt-4 space-y-1.5">
             {#each stats.weekdayTotals as c, w (w)}
               <div class="flex items-center gap-2 text-[11px]">
-                <span class="w-8 text-[var(--lw-text-tertiary)]">{WEEKDAY_NAMES[w].slice(0, 3)}</span>
+                <span class="w-8 text-[var(--ak-text-tertiary)]">{WEEKDAY_NAMES[w].slice(0, 3)}</span>
                 <div class="h-[7px] flex-1 overflow-hidden rounded-full bg-[var(--stats-empty)]">
-                  <div class="h-full rounded-full bg-[var(--lw-accent)]" style:width="{(c / weekdayMax) * 100}%" style:opacity={w === stats.busiestWeekday ? 1 : 0.55}></div>
+                  <div class="h-full rounded-full bg-[var(--ak-accent)]" style:width="{(c / weekdayMax) * 100}%" style:opacity={w === stats.busiestWeekday ? 1 : 0.55}></div>
                 </div>
-                <span class="w-10 text-right text-[var(--lw-text-secondary)] tabular-nums">{nf.format(c)}</span>
+                <span class="w-10 text-right text-[var(--ak-text-secondary)] tabular-nums">{nf.format(c)}</span>
               </div>
             {/each}
           </div>
@@ -976,10 +976,10 @@
       <div class="overflow-x-auto">
         <div class="relative min-w-[700px] pt-4">
           {#each calMonths as m (m.col)}
-            <span class="absolute top-0 text-[10px] text-[var(--lw-text-tertiary)]" style:left="calc(28px + {m.col} * (100% - 28px) / {cal.length})">{m.label}</span>
+            <span class="absolute top-0 text-[10px] text-[var(--ak-text-tertiary)]" style:left="calc(28px + {m.col} * (100% - 28px) / {cal.length})">{m.label}</span>
           {/each}
           <div class="flex gap-[3px]">
-            <div class="grid w-[25px] shrink-0 grid-rows-7 gap-[3px] text-[9.5px] text-[var(--lw-text-tertiary)]">
+            <div class="grid w-[25px] shrink-0 grid-rows-7 gap-[3px] text-[9.5px] text-[var(--ak-text-tertiary)]">
               <span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span>
             </div>
             {#each cal as col, c (c)}
@@ -990,7 +990,7 @@
                   {:else}
                     <button
                       type="button"
-                      data-lw="stats-cal-cell"
+                      data-ak="stats-cal-cell"
                       class="cal-cell aspect-square cursor-pointer rounded-[2.5px]"
                       data-level={calLevel(cell.plays)}
                       class:today={cell.day === idx?.todayDay}
@@ -1005,7 +1005,7 @@
               </div>
             {/each}
           </div>
-          <div class="mt-2 flex items-center justify-end gap-1 text-[10px] text-[var(--lw-text-tertiary)]">
+          <div class="mt-2 flex items-center justify-end gap-1 text-[10px] text-[var(--ak-text-tertiary)]">
             Less
             {#each [0, 1, 2, 3, 4] as l (l)}<span class="cal-cell h-[10px] w-[10px] rounded-[2px]" data-level={l}></span>{/each}
             More
@@ -1023,7 +1023,7 @@
           <div class="min-w-0">
             <div class="hl-label">Top artist</div>
             <div class="truncate text-[15px] font-bold">{top.name}</div>
-            <div class="text-[11.5px] text-[var(--lw-text-secondary)]">{nf.format(top.plays)} plays · {formatDuration(top.seconds, true)}</div>
+            <div class="text-[11.5px] text-[var(--ak-text-secondary)]">{nf.format(top.plays)} plays · {formatDuration(top.seconds, true)}</div>
           </div>
         </button>
       {/if}
@@ -1034,32 +1034,32 @@
           <div class="min-w-0">
             <div class="hl-label">Top track</div>
             <div class="truncate text-[15px] font-bold">{tt.name}</div>
-            <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{tt.artist} · {nf.format(tt.plays)} plays</div>
+            <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{tt.artist} · {nf.format(tt.plays)} plays</div>
           </div>
         </button>
       {/if}
       {#if stats.onRepeat}
         {@const r = stats.onRepeat}
         <div class="highlight">
-          <span class="grid h-16 w-16 shrink-0 place-items-center rounded-[12px] bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]"><WaveIcon name="repeat" size={26} /></span>
+          <span class="grid h-16 w-16 shrink-0 place-items-center rounded-[12px] bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]"><WaveIcon name="repeat" size={26} /></span>
           <div class="min-w-0">
             <div class="hl-label">On repeat</div>
             <div class="truncate text-[15px] font-bold">{r.name}</div>
-            <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{r.run}× in a row · {relativeDay(r.day)}</div>
+            <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{r.run}× in a row · {relativeDay(r.day)}</div>
           </div>
         </div>
       {/if}
       {#if stats.biggestDay}
         {@const b = stats.biggestDay}
         <button type="button" onclick={() => selectDay(b.day, b.plays)} class="highlight cursor-pointer text-left">
-          <span class="grid h-16 w-16 shrink-0 place-items-center rounded-[12px] bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]">
+          <span class="grid h-16 w-16 shrink-0 place-items-center rounded-[12px] bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]">
             <span class="text-[22px] leading-none font-bold">{dayToDate(b.day).getDate()}</span>
             <span class="-mt-3 text-[10px] font-semibold uppercase">{dayToDate(b.day).toLocaleDateString(undefined, { month: 'short' })}</span>
           </span>
           <div class="min-w-0">
             <div class="hl-label">Biggest day</div>
             <div class="truncate text-[15px] font-bold">{relativeDay(b.day)}</div>
-            <div class="text-[11.5px] text-[var(--lw-text-secondary)]">{nf.format(b.plays)} plays · {formatDuration(b.seconds, true)}</div>
+            <div class="text-[11.5px] text-[var(--ak-text-secondary)]">{nf.format(b.plays)} plays · {formatDuration(b.seconds, true)}</div>
           </div>
         </button>
       {/if}
@@ -1070,13 +1070,13 @@
       {#snippet tracksPreview()}
         {#if stats}<div class="space-y-0.5">{#each stats.topTracks.slice(0, 8) as item (item.key)}{@render rankedRow(item, 'track', true)}{/each}</div>{/if}
       {/snippet}
-      {#snippet seeTracks()}<button type="button" onclick={() => (tab = 'tracks')} class="cursor-pointer text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline">See all {nf.format(stats?.topTracks.length ?? 0)}</button>{/snippet}
+      {#snippet seeTracks()}<button type="button" onclick={() => (tab = 'tracks')} class="cursor-pointer text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline">See all {nf.format(stats?.topTracks.length ?? 0)}</button>{/snippet}
       {@render card('Top tracks', 'music', SCOPE[period], tracksPreview, seeTracks)}
 
       {#snippet artistsPreview()}
         {#if stats}<div class="space-y-0.5">{#each stats.topArtists.slice(0, 8) as item (item.key)}{@render rankedRow(item, 'artist', true)}{/each}</div>{/if}
       {/snippet}
-      {#snippet seeArtists()}<button type="button" onclick={() => (tab = 'artists')} class="cursor-pointer text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline">See all {nf.format(stats?.topArtists.length ?? 0)}</button>{/snippet}
+      {#snippet seeArtists()}<button type="button" onclick={() => (tab = 'artists')} class="cursor-pointer text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline">See all {nf.format(stats?.topArtists.length ?? 0)}</button>{/snippet}
       {@render card('Top artists', 'artist', SCOPE[period], artistsPreview, seeArtists)}
     </div>
 
@@ -1089,7 +1089,7 @@
           </div>
         {/if}
       {/snippet}
-      {#snippet seeGenres()}<button type="button" onclick={() => (tab = 'genres')} class="cursor-pointer text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline">See all {nf.format(genreData?.items.length ?? 0)}</button>{/snippet}
+      {#snippet seeGenres()}<button type="button" onclick={() => (tab = 'genres')} class="cursor-pointer text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline">See all {nf.format(genreData?.items.length ?? 0)}</button>{/snippet}
       {@render card('Top genres', 'genres', `${SCOPE[period]} · from Apple Music`, genresPreview, seeGenres)}
     {/if}
 
@@ -1098,20 +1098,20 @@
         {#if stats}
           <div class="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8">
             {#each stats.topAlbums.slice(0, 8) as album, ai (album.key)}
-              <button type="button" onclick={() => openItem(album, 'album')} class="min-w-0 cursor-pointer rounded-[12px] p-1.5 text-left transition-colors hover:bg-[var(--lw-wash-hover)] {ai >= 6 ? 'hidden 2xl:block' : ''}">
+              <button type="button" onclick={() => openItem(album, 'album')} class="min-w-0 cursor-pointer rounded-[12px] p-1.5 text-left transition-colors hover:bg-[var(--ak-wash-hover)] {ai >= 6 ? 'hidden 2xl:block' : ''}">
                 <div class="relative">
                   <Artwork src={artFor(album, 'album')} label={album.name} artist={album.artist} kind="album" radius={10} shadow="lift" class="aspect-square w-full" />
                   <span class="absolute top-1.5 left-1.5 rounded-full bg-black/65 px-1.5 py-0.5 text-[10px] font-bold text-white tabular-nums">#{album.rank}</span>
                 </div>
                 <div class="mt-1.5 truncate text-[12.5px] font-semibold">{album.name}</div>
-                <div class="truncate text-[11px] text-[var(--lw-text-secondary)]">{album.artist}</div>
-                <div class="text-[10.5px] text-[var(--lw-text-tertiary)] tabular-nums">{nf.format(album.plays)} plays</div>
+                <div class="truncate text-[11px] text-[var(--ak-text-secondary)]">{album.artist}</div>
+                <div class="text-[10.5px] text-[var(--ak-text-tertiary)] tabular-nums">{nf.format(album.plays)} plays</div>
               </button>
             {/each}
           </div>
         {/if}
       {/snippet}
-      {#snippet seeAlbums()}<button type="button" onclick={() => (tab = 'albums')} class="cursor-pointer text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline">See all {nf.format(stats?.topAlbums.length ?? 0)}</button>{/snippet}
+      {#snippet seeAlbums()}<button type="button" onclick={() => (tab = 'albums')} class="cursor-pointer text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline">See all {nf.format(stats?.topAlbums.length ?? 0)}</button>{/snippet}
       {@render card('Top albums', 'album', SCOPE[period], albumsPreview, seeAlbums)}
     {/if}
 
@@ -1124,15 +1124,15 @@
                 <button type="button" onclick={() => goArtistByName(a.name)} class="discover-item group cursor-pointer" use:waveTooltip={a.name}>
                   <Artwork src={artFor(a, 'artist')} label={a.name} kind="artist" size={64} circle />
                   <span class="mt-2 w-full truncate text-center text-[12.5px] font-semibold">{a.name}</span>
-                  <span class="text-[11px] text-[var(--lw-text-tertiary)] tabular-nums">{nf.format(a.plays)} {a.plays === 1 ? 'play' : 'plays'}</span>
+                  <span class="text-[11px] text-[var(--ak-text-tertiary)] tabular-nums">{nf.format(a.plays)} {a.plays === 1 ? 'play' : 'plays'}</span>
                 </button>
               {/each}
             </div>
             {#if stats.newArtists.length > 18}
-              <div class="mt-2 text-[11.5px] text-[var(--lw-text-tertiary)]">+{stats.newArtists.length - 18} more first heard {SCOPE[period]}</div>
+              <div class="mt-2 text-[11.5px] text-[var(--ak-text-tertiary)]">+{stats.newArtists.length - 18} more first heard {SCOPE[period]}</div>
             {/if}
           {:else}
-            <div class="py-6 text-center text-[12.5px] text-[var(--lw-text-tertiary)]">No new artists {SCOPE[period]}. Try a radio or genre mix.</div>
+            <div class="py-6 text-center text-[12.5px] text-[var(--ak-text-tertiary)]">No new artists {SCOPE[period]}. Try a radio or genre mix.</div>
           {/if}
         {/snippet}
         {@render card('New discoveries', 'compass', `artists you first played ${SCOPE[period]}`, discoveriesBody)}
@@ -1141,15 +1141,15 @@
       {#snippet recentBody()}
         {#if stats}<div class="space-y-0.5">{#each stats.history.slice(0, 8) as i (i)}{@render playRow(i, true)}{/each}</div>{/if}
       {/snippet}
-      {#snippet seeHistory()}<button type="button" onclick={() => (tab = 'history')} class="cursor-pointer text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline">Full history</button>{/snippet}
+      {#snippet seeHistory()}<button type="button" onclick={() => (tab = 'history')} class="cursor-pointer text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline">Full history</button>{/snippet}
       {@render card('Recently played', 'history', '', recentBody, seeHistory)}
     </div>
   {:else if stats && tab === 'genres'}
     {#if !genreData}
-      <div class="lw-skeleton h-[188px] rounded-[16px]"></div>
-      <div class="space-y-2">{#each Array(6) as _, i (i)}<div class="lw-skeleton h-[60px] rounded-[12px]"></div>{/each}</div>
+      <div class="ak-skeleton h-[188px] rounded-[16px]"></div>
+      <div class="space-y-2">{#each Array(6) as _, i (i)}<div class="ak-skeleton h-[60px] rounded-[12px]"></div>{/each}</div>
     {:else if genreData.totalPlays === 0}
-      <div class="rounded-[14px] bg-[var(--lw-surface)] px-6 py-12 text-center text-[13px] text-[var(--lw-text-secondary)]">
+      <div class="rounded-[14px] bg-[var(--ak-surface)] px-6 py-12 text-center text-[13px] text-[var(--ak-text-secondary)]">
         No plays {SCOPE[period]}. Pick a longer period to see your genres.
       </div>
     {:else if genreData.items.length === 0}
@@ -1160,7 +1160,7 @@
         <div class="min-w-0 flex-1">
           <div class="hl-label">Genres · from Apple Music</div>
           <h2 class="genre-hero-name">Finding your genres…</h2>
-          <p class="mt-1 text-[13px] text-[var(--lw-text-secondary)] tabular-nums">
+          <p class="mt-1 text-[13px] text-[var(--ak-text-secondary)] tabular-nums">
             {nf.format(known)} of {nf.format(log?.tracks.length ?? 0)} songs looked up. This fills in on its own in the background, most-played first.
           </p>
           <div class="genre-track mt-3" style:max-width="360px"><span class="genre-fill" style:width="{Math.max(2, (known / Math.max(1, log?.tracks.length ?? 1)) * 100)}%"></span></div>
@@ -1171,16 +1171,16 @@
       {@const lead = real[0]}
       {@const max = Math.max(1, ...genreData.items.map((g) => g.plays))}
       {#if lead}
-        <section data-lw="stats-genre-hero" class="genre-hero">
+        <section data-ak="stats-genre-hero" class="genre-hero">
           {@render genreMosaic(lead, 148)}
           <div class="min-w-0 flex-1">
             <div class="hl-label">Your top genre · {SCOPE[period]}</div>
             <h2 class="genre-hero-name">{lead.genre}</h2>
-            <p class="mt-1 text-[13px] text-[var(--lw-text-secondary)] tabular-nums">
+            <p class="mt-1 text-[13px] text-[var(--ak-text-secondary)] tabular-nums">
               {pct(lead.share)} of your plays · {nf.format(lead.plays)} plays · {formatDuration(lead.seconds)} · {nf.format(lead.tracks)} {lead.tracks === 1 ? 'song' : 'songs'}
             </p>
             {#if lead.topArtists.length}
-              <p class="mt-0.5 truncate text-[12.5px] text-[var(--lw-text-tertiary)]">Mostly {lead.topArtists.join(', ')}</p>
+              <p class="mt-0.5 truncate text-[12.5px] text-[var(--ak-text-tertiary)]">Mostly {lead.topArtists.join(', ')}</p>
             {/if}
             <div class="mt-3.5">
               <Buttons variant="primary" size="sm" onclick={() => playGenre(lead)}>
@@ -1201,10 +1201,10 @@
       {/snippet}
       {@render card('All genres', 'genres', `${SCOPE[period]} · ${nf.format(real.length)} ${real.length === 1 ? 'genre' : 'genres'}`, allGenres)}
 
-      <p class="flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-[var(--lw-text-tertiary)]">
+      <p class="flex flex-wrap items-center gap-x-1.5 text-[11.5px] text-[var(--ak-text-tertiary)]">
         <WaveIcon name="info" size={12} />
         Genres come from Apple Music. Songs Apple has no genre for are grouped under Other.
-        {#if genresPending > 0}<span class="text-[var(--lw-text-secondary)]">Looking up {nf.format(genresPending)} more {genresPending === 1 ? 'song' : 'songs'} in the background…</span>{/if}
+        {#if genresPending > 0}<span class="text-[var(--ak-text-secondary)]">Looking up {nf.format(genresPending)} more {genresPending === 1 ? 'song' : 'songs'} in the background…</span>{/if}
       </p>
     {/if}
   {:else if stats && (tab === 'tracks' || tab === 'artists' || tab === 'albums')}
@@ -1214,7 +1214,7 @@
       <div class="w-full max-w-[320px]">
         <Input type="search" bind:value={query} prefixIcon="search" placeholder="Filter {tab}…" ariaLabel="Filter {tab}" />
       </div>
-      <div class="flex items-center gap-0.5 rounded-full border border-[var(--lw-outline-soft)] p-0.5" role="radiogroup" aria-label="Sort">
+      <div class="flex items-center gap-0.5 rounded-full border border-[var(--ak-outline-soft)] p-0.5" role="radiogroup" aria-label="Sort">
         {#each [['plays', 'Plays'], ['time', 'Time'], ['recent', 'Recent'], ['name', 'A–Z']] as [id, label] (id)}
           <button
             type="button"
@@ -1222,22 +1222,22 @@
             aria-checked={sortKey === id}
             onclick={() => (sortKey = id as SortKey)}
             class="cursor-pointer rounded-full px-2.5 py-1 text-[11.5px] font-semibold {sortKey === id
-              ? 'bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]'
-              : 'text-[var(--lw-text-tertiary)] hover:text-[var(--lw-text-primary)]'}">{label}</button>
+              ? 'bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]'
+              : 'text-[var(--ak-text-tertiary)] hover:text-[var(--ak-text-primary)]'}">{label}</button>
         {/each}
       </div>
-      <span class="ml-auto text-[12px] text-[var(--lw-text-tertiary)]">
+      <span class="ml-auto text-[12px] text-[var(--ak-text-tertiary)]">
         {query ? `${nf.format(listItems.length)} of ${nf.format(total)}` : nf.format(total)} {tab} · {SCOPE[period]}
       </span>
     </div>
 
     {#if listItems.length === 0}
-      <div class="rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] py-12 text-center text-[12.5px] text-[var(--lw-text-tertiary)]">
+      <div class="rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] py-12 text-center text-[12.5px] text-[var(--ak-text-tertiary)]">
         {query ? 'No matches.' : `Nothing played ${SCOPE[period]}.`}
       </div>
     {:else}
-      <div class="rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-2">
-        <div class="hidden items-center gap-3 px-2 pb-1.5 text-[10.5px] font-semibold tracking-wide text-[var(--lw-text-tertiary)] uppercase sm:flex">
+      <div class="rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-2">
+        <div class="hidden items-center gap-3 px-2 pb-1.5 text-[10.5px] font-semibold tracking-wide text-[var(--ak-text-tertiary)] uppercase sm:flex">
           <span class="w-6 text-center">#</span>
           <span class="flex-1 {kind === 'artist' ? 'pl-[54px]' : 'pl-[54px]'}">{kind === 'track' ? 'Track' : kind === 'artist' ? 'Artist' : 'Album'}</span>
           <span class="hidden w-[90px] text-right md:block">Last played</span>
@@ -1260,18 +1260,18 @@
       <div class="w-full max-w-[320px]">
         <Input type="search" bind:value={query} prefixIcon="search" placeholder="Search history…" ariaLabel="Search history" />
       </div>
-      <span class="ml-auto text-[12px] text-[var(--lw-text-tertiary)]">{nf.format(historyTotal)} plays · {SCOPE[period]}</span>
+      <span class="ml-auto text-[12px] text-[var(--ak-text-tertiary)]">{nf.format(historyTotal)} plays · {SCOPE[period]}</span>
     </div>
     {#if historyGroups.length === 0}
-      <div class="rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] py-12 text-center text-[12.5px] text-[var(--lw-text-tertiary)]">
+      <div class="rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] py-12 text-center text-[12.5px] text-[var(--ak-text-tertiary)]">
         {query ? 'No matches.' : `Nothing played ${SCOPE[period]}.`}
       </div>
     {:else}
       {#each historyGroups as g (g.day)}
-        <section class="rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-2">
+        <section class="rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-2">
           <div class="flex items-baseline gap-2 px-2 pt-1 pb-1.5">
             <h2 class="text-[13.5px] font-semibold">{relativeDay(g.day)}</h2>
-            <span class="text-[11.5px] text-[var(--lw-text-tertiary)]">{g.plays.length} plays · {formatDuration(g.seconds, true)}</span>
+            <span class="text-[11.5px] text-[var(--ak-text-tertiary)]">{g.plays.length} plays · {formatDuration(g.seconds, true)}</span>
           </div>
           <div class="space-y-0.5">{#each g.plays as i (i)}{@render playRow(i, false)}{/each}</div>
         </section>
@@ -1286,29 +1286,29 @@
 </div>
 
 {#snippet tile(icon: WaveIconName, title: string, value: string, sub: string, delta: { text: string; up: boolean; title: string } | null)}
-  <div data-lw="stats-tile" data-tile={slug(title)} class="metric-tile rounded-[14px] border border-[var(--lw-outline-soft)] px-[18px] py-4">
+  <div data-ak="stats-tile" data-tile={slug(title)} class="metric-tile rounded-[14px] border border-[var(--ak-outline-soft)] px-[18px] py-4">
     <div class="flex items-center gap-2.5">
-      <span class="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-[var(--lw-accent-subtle)] text-[var(--lw-accent-ink)]"><WaveIcon name={icon} size={13} /></span>
-      <span class="flex-1 text-[10px] font-semibold tracking-[0.08em] text-[var(--lw-text-tertiary)] uppercase">{title}</span>
+      <span class="grid h-[26px] w-[26px] place-items-center rounded-[8px] bg-[var(--ak-accent-subtle)] text-[var(--ak-accent-ink)]"><WaveIcon name={icon} size={13} /></span>
+      <span class="flex-1 text-[10px] font-semibold tracking-[0.08em] text-[var(--ak-text-tertiary)] uppercase">{title}</span>
       {#if delta}
         <span class="delta tabular-nums" data-up={delta.up} use:waveTooltip={delta.title}>{delta.text}</span>
       {/if}
     </div>
-    <div data-lw="stats-tile-value" class="mt-3 truncate text-[28px] leading-[1.1] font-bold tracking-[-0.5px] tabular-nums">{value}</div>
-    <div class="mt-1 truncate text-[11.5px] text-[var(--lw-text-secondary)]" title={sub}>{sub}</div>
+    <div data-ak="stats-tile-value" class="mt-3 truncate text-[28px] leading-[1.1] font-bold tracking-[-0.5px] tabular-nums">{value}</div>
+    <div class="mt-1 truncate text-[11.5px] text-[var(--ak-text-secondary)]" title={sub}>{sub}</div>
   </div>
 {/snippet}
 
 <style>
   .persona {
-    background: color-mix(in srgb, var(--lw-accent) 6%, var(--lw-wash-hover));
+    background: color-mix(in srgb, var(--ak-accent) 6%, var(--ak-wash-hover));
   }
   .persona[data-lead='true'] {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--lw-accent) 18%, transparent), color-mix(in srgb, var(--lw-accent) 5%, transparent));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ak-accent) 18%, transparent), color-mix(in srgb, var(--ak-accent) 5%, transparent));
   }
 
   .metric-tile {
-    background: linear-gradient(135deg, color-mix(in srgb, var(--lw-accent) 7%, var(--lw-surface)), var(--lw-surface));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ak-accent) 7%, var(--ak-surface)), var(--ak-surface));
   }
 
   .delta {
@@ -1316,37 +1316,37 @@
     padding: 2px 7px;
     font-size: 10px;
     font-weight: 700;
-    background: color-mix(in srgb, var(--lw-text-tertiary) 14%, transparent);
-    color: var(--lw-text-secondary);
+    background: color-mix(in srgb, var(--ak-text-tertiary) 14%, transparent);
+    color: var(--ak-text-secondary);
   }
   .delta[data-up='true'] {
-    background: color-mix(in srgb, var(--lw-accent) 16%, transparent);
-    color: var(--lw-accent-ink);
+    background: color-mix(in srgb, var(--ak-accent) 16%, transparent);
+    color: var(--ak-accent-ink);
   }
 
   .rank-change {
     flex-shrink: 0;
     font-size: 9.5px;
     font-weight: 700;
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
   }
   .rank-change[data-tone='up'] {
-    color: var(--lw-success, #3ddc84);
+    color: var(--ak-success, #3ddc84);
   }
   .rank-change[data-tone='down'] {
-    color: var(--lw-danger, #ff5d6c);
+    color: var(--ak-danger, #ff5d6c);
   }
   .rank-change[data-tone='new'] {
     border-radius: 4px;
     padding: 0 4px;
-    background: var(--lw-accent-subtle);
-    color: var(--lw-accent-ink);
+    background: var(--ak-accent-subtle);
+    color: var(--ak-accent-ink);
   }
 
 
   .bar {
     display: block;
-    background: color-mix(in srgb, var(--lw-accent) var(--bar-mix, 52%), transparent);
+    background: color-mix(in srgb, var(--ak-accent) var(--bar-mix, 52%), transparent);
     transition: background-color 120ms ease, height 240ms var(--ease-wave);
   }
   .bar.empty {
@@ -1355,10 +1355,10 @@
   .bar.today,
   .bar-slot:hover .bar:not(.empty),
   .bar.selected {
-    background: var(--lw-accent);
+    background: var(--ak-accent);
   }
   .bar.selected {
-    box-shadow: 0 0 0 1.5px var(--lw-text-primary);
+    box-shadow: 0 0 0 1.5px var(--ak-text-primary);
   }
   .bar-slot:disabled {
     cursor: default;
@@ -1366,22 +1366,22 @@
 
   /* Empty days, hours and bar tracks stay visible as faint dots. */
   .stats-root {
-    --stats-empty: color-mix(in srgb, var(--lw-text-primary) 9%, transparent);
+    --stats-empty: color-mix(in srgb, var(--ak-text-primary) 9%, transparent);
   }
 
   /* Light accents wash out on white: give bars and heat cells more weight there. */
   :global(:root[data-theme='light']) .stats-root {
     --bar-mix: 72%;
-    --stats-empty: color-mix(in srgb, var(--lw-text-primary) 8%, transparent);
+    --stats-empty: color-mix(in srgb, var(--ak-text-primary) 8%, transparent);
   }
 
   /* Outlines are gone app-wide, so cards separate from the page with depth instead. */
-  .stats-root :global([data-lw='stats-card']),
+  .stats-root :global([data-ak='stats-card']),
   .metric-tile,
   .highlight {
     border-radius: 16px;
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--lw-text-primary) 6%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--ak-text-primary) 6%, transparent),
       0 10px 28px -16px rgba(0, 0, 0, 0.55);
   }
 
@@ -1400,26 +1400,26 @@
     transition: background-color 120ms ease;
   }
   .discover-item:hover {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 
   .hour-bar {
     display: block;
-    background: color-mix(in srgb, var(--lw-accent) calc(var(--bar-mix, 52%) - 7%), transparent);
+    background: color-mix(in srgb, var(--ak-accent) calc(var(--bar-mix, 52%) - 7%), transparent);
   }
   .hour-bar.peak {
-    background: var(--lw-accent);
+    background: var(--ak-accent);
   }
 
   .heat-cell {
-    background: color-mix(in srgb, var(--lw-accent) calc(var(--heat) * 100%), var(--stats-empty));
+    background: color-mix(in srgb, var(--ak-accent) calc(var(--heat) * 100%), var(--stats-empty));
   }
   .heat-cell:disabled {
     cursor: default;
   }
   .heat-cell:not(:disabled):hover,
   .heat-cell.selected {
-    outline: 1.5px solid var(--lw-text-primary);
+    outline: 1.5px solid var(--ak-text-primary);
     outline-offset: -1px;
   }
 
@@ -1427,27 +1427,27 @@
     background: var(--stats-empty);
   }
   .cal-cell[data-level='1'] {
-    background: color-mix(in srgb, var(--lw-accent) 30%, var(--stats-empty));
+    background: color-mix(in srgb, var(--ak-accent) 30%, var(--stats-empty));
   }
   .cal-cell[data-level='2'] {
-    background: color-mix(in srgb, var(--lw-accent) 52%, var(--stats-empty));
+    background: color-mix(in srgb, var(--ak-accent) 52%, var(--stats-empty));
   }
   .cal-cell[data-level='3'] {
-    background: color-mix(in srgb, var(--lw-accent) 76%, var(--stats-empty));
+    background: color-mix(in srgb, var(--ak-accent) 76%, var(--stats-empty));
   }
   .cal-cell[data-level='4'] {
-    background: var(--lw-accent);
+    background: var(--ak-accent);
   }
   button.cal-cell:disabled {
     cursor: default;
   }
   button.cal-cell.today {
-    outline: 1px solid var(--lw-text-secondary);
+    outline: 1px solid var(--ak-text-secondary);
     outline-offset: -1px;
   }
   button.cal-cell:not(:disabled):hover,
   button.cal-cell.selected {
-    outline: 1.5px solid var(--lw-text-primary);
+    outline: 1.5px solid var(--ak-text-primary);
     outline-offset: -1px;
   }
 
@@ -1457,21 +1457,21 @@
     gap: 14px;
     min-width: 0;
     border-radius: 14px;
-    border: 1px solid var(--lw-outline-soft);
-    background: linear-gradient(135deg, color-mix(in srgb, var(--lw-accent) 10%, var(--lw-surface)), var(--lw-surface));
+    border: 1px solid var(--ak-outline-soft);
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ak-accent) 10%, var(--ak-surface)), var(--ak-surface));
     padding: 14px;
     contain: layout style paint;
     transition: background-color 120ms ease;
   }
   button.highlight:hover {
-    background: color-mix(in srgb, var(--lw-accent) 14%, var(--lw-surface));
+    background: color-mix(in srgb, var(--ak-accent) 14%, var(--ak-surface));
   }
   .hl-label {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--lw-accent-ink);
+    color: var(--ak-accent-ink);
   }
 
   /* ── Genres ── */
@@ -1492,7 +1492,7 @@
     padding: 6px 8px;
   }
   .genre-row:hover {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
   .genre-rank {
     width: 18px;
@@ -1500,10 +1500,10 @@
     text-align: center;
     font-size: 12.5px;
     font-weight: 700;
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
   }
   .genre-row[data-rank='1'] .genre-rank {
-    color: var(--lw-accent-ink);
+    color: var(--ak-accent-ink);
   }
   .genre-mosaic {
     display: grid;
@@ -1527,7 +1527,7 @@
     display: grid;
     grid-column: 1 / -1;
     place-items: center;
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
   }
   /* Single-hue magnitude bars: 4px rail with rounded data ends. Other is neutral so it never
      reads as a favourite. */
@@ -1543,11 +1543,11 @@
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: var(--lw-accent);
+    background: var(--ak-accent);
     transition: width 260ms var(--ease-wave, ease);
   }
   .genre-fill.other {
-    background: color-mix(in srgb, var(--lw-text-tertiary) 55%, transparent);
+    background: color-mix(in srgb, var(--ak-text-tertiary) 55%, transparent);
   }
   .genre-hero {
     display: flex;
@@ -1556,21 +1556,21 @@
     gap: 22px;
     padding: 22px;
     border-radius: 16px;
-    border: 1px solid var(--lw-outline-soft);
+    border: 1px solid var(--ak-outline-soft);
     background:
-      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--lw-accent) 16%, transparent), transparent 60%),
-      var(--lw-surface);
+      radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--ak-accent) 16%, transparent), transparent 60%),
+      var(--ak-surface);
     box-shadow:
-      inset 0 1px 0 color-mix(in srgb, var(--lw-text-primary) 6%, transparent),
+      inset 0 1px 0 color-mix(in srgb, var(--ak-text-primary) 6%, transparent),
       0 10px 28px -16px rgba(0, 0, 0, 0.55);
   }
   .genre-hero :global(.genre-mosaic) {
     border-radius: 14px;
-    box-shadow: var(--lw-shadow-artwork, 0 12px 28px -12px rgba(0, 0, 0, 0.6));
+    box-shadow: var(--ak-shadow-artwork, 0 12px 28px -12px rgba(0, 0, 0, 0.6));
   }
   .genre-hero-name {
     margin-top: 2px;
-    font-size: round(nearest, clamp(26px, 3.4cqw, 36px), var(--lw-px-step, 1px));
+    font-size: round(nearest, clamp(26px, 3.4cqw, 36px), var(--ak-px-step, 1px));
     font-weight: 800;
     letter-spacing: -0.8px;
     line-height: 1.08;
@@ -1580,7 +1580,7 @@
     min-width: 180px;
     gap: 12px;
     padding-left: 22px;
-    border-left: 1px solid var(--lw-divider);
+    border-left: 1px solid var(--ak-divider);
   }
   .genre-hero-facts > div {
     display: flex;
@@ -1595,7 +1595,7 @@
   }
   .genre-fact-label {
     font-size: 11px;
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
   }
 
   @media (prefers-reduced-motion: reduce) {

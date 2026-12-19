@@ -16,9 +16,9 @@
 </script>
 
 <div
-  class="{settingsStore.reduceMotion ? '' : 'lw-enter'} {className}"
-  style:--lw-delay="{delay}ms"
-  style:--lw-rise="{rise}px"
+  class="{settingsStore.reduceMotion ? '' : 'ak-enter'} {className}"
+  style:--ak-delay="{delay}ms"
+  style:--ak-rise="{rise}px"
 >
   {@render children()}
 </div>

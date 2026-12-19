@@ -108,7 +108,7 @@
     immersiveState.ping();
     const next = !settingsStore.nowPlayingLyricsVisible;
     settingsStore.nowPlayingLyricsVisible = next;
-    settingsStore.saveBoolPref('lw_now_playing_lyrics_visible', next);
+    settingsStore.saveBoolPref('ak_now_playing_lyrics_visible', next);
     if (!next) focusMode = false;
   }
 
@@ -145,9 +145,9 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  data-lw="now-playing"
+  data-ak="now-playing"
   class="now-playing"
-  class:lw-dark-stage={track && !settingsStore.performanceMode && ['apple', 'aurora', 'mesh'].includes(settingsStore.ambientStyle)}
+  class:ak-dark-stage={track && !settingsStore.performanceMode && ['apple', 'aurora', 'mesh'].includes(settingsStore.ambientStyle)}
   use:waveModeTransition={settingsStore.nowPlayingStyle}
   style:cursor={immersiveState.controlsIdle ? 'none' : 'default'}
   onpointermove={(e) => immersiveState.pingPointerMove(e)}
@@ -187,7 +187,7 @@
     {/if}
 
     <header
-      class="now-header lw-player-controls"
+      class="now-header ak-player-controls"
       data-idle={immersiveState.controlsIdle}
     >
       <div class="now-label"><WaveIcon name="headphones" size={17} /> Now playing</div>
@@ -209,10 +209,10 @@
         {#if !effectiveFocusMode}
           {#key track.id}
             <div
-              class="now-track lw-enter"
+              class="now-track ak-enter"
               class:with-video={musicVideoStore.isLandscape}
               class:with-video-solo={musicVideoStore.isLandscape && !effectiveLyricsVisible}
-              style:--lw-rise="9px"
+              style:--ak-rise="9px"
             >
               <div class="now-cover">
                 <AnimatedArtworkVideo
@@ -245,7 +245,7 @@
         {/if}
 
         {#if effectiveLyricsVisible}
-          <div class="now-lyrics lw-route-enter">
+          <div class="now-lyrics ak-route-enter">
             <KaraokeLyricsView fontSize={36} showHeaderControls={false} {active} />
           </div>
         {/if}
@@ -265,11 +265,11 @@
     height: 100%;
     flex-direction: column;
     overflow: hidden;
-    background: var(--lw-bg);
+    background: var(--ak-bg);
   }
 
   .now-header { position: relative; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 17px clamp(18px, 3vw, 39px) 0; }
-  .now-label { display: flex; align-items: center; gap: 8px; color: var(--lw-text-secondary); font-size: 12px; font-weight: 700; }
+  .now-label { display: flex; align-items: center; gap: 8px; color: var(--ak-text-secondary); font-size: 12px; font-weight: 700; }
   .now-actions { display: flex; align-items: center; gap: 6px; }
   .now-body { position: relative; z-index: 10; display: grid; min-height: 0; flex: 1; }
   .now-stage {
@@ -286,7 +286,7 @@
   .now-track { width: min(100%, clamp(152px, 45vh, 490px)); min-width: 0; transition: width 420ms cubic-bezier(0.4, 0, 0.2, 1); }
   .now-track.with-video { width: min(100%, clamp(260px, 56vh, 620px)); }
   .now-track.with-video-solo { width: min(100%, clamp(320px, 72vh, 780px)); }
-  .now-cover { overflow: hidden; border-radius: 18px; box-shadow: var(--lw-shadow-artwork); }
+  .now-cover { overflow: hidden; border-radius: 18px; box-shadow: var(--ak-shadow-artwork); }
   .now-meta { margin-top: 13px; }
   .now-meta h1 {
     display: -webkit-box;
@@ -301,16 +301,16 @@
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
-  .now-meta p { overflow: hidden; margin-top: 4px; color: var(--lw-text-secondary); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+  .now-meta p { overflow: hidden; margin-top: 4px; color: var(--ak-text-secondary); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
   .now-meta .now-next { display: flex; align-items: baseline; gap: 7px; margin-top: 10px; font-size: 11.5px; }
-  .now-next strong { flex: none; color: var(--lw-text-primary); }
+  .now-next strong { flex: none; color: var(--ak-text-primary); }
   .now-next span { overflow: hidden; text-overflow: ellipsis; }
   .now-lyrics { width: min(100%, 860px); height: 100%; min-height: 0; }
   .now-empty { position: relative; align-self: center; justify-self: center; max-width: 90%; padding: 22px 28px 50px; text-align: center; margin: auto; }
-  .now-empty-icon { display: grid; width: 62px; height: 62px; place-items: center; margin: 0 auto 13px; border: 1px solid var(--lw-outline); border-radius: 16px; background: var(--lw-surface-raised); color: var(--lw-accent-ink); }
+  .now-empty-icon { display: grid; width: 62px; height: 62px; place-items: center; margin: 0 auto 13px; border: 1px solid var(--ak-outline); border-radius: 16px; background: var(--ak-surface-raised); color: var(--ak-accent-ink); }
   .now-empty h1 { font-size: clamp(29px, 4vw, 46px); font-weight: 700; }
-  .now-empty p { color: var(--lw-text-secondary); font-size: 14px; }
-  .now-empty button { display: inline-flex; min-height: 38px; align-items: center; gap: 7px; margin-top: 17px; padding-inline: 13px; border-radius: 9px; background: var(--lw-accent); color: var(--lw-on-accent); cursor: pointer; font-weight: 700; }
+  .now-empty p { color: var(--ak-text-secondary); font-size: 14px; }
+  .now-empty button { display: inline-flex; min-height: 38px; align-items: center; gap: 7px; margin-top: 17px; padding-inline: 13px; border-radius: 9px; background: var(--ak-accent); color: var(--ak-on-accent); cursor: pointer; font-weight: 700; }
 
   @media (max-height: 650px) {
     .now-track { width: min(100%, 38vh); }

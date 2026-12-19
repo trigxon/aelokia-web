@@ -73,7 +73,7 @@ for (const type of ['theme', 'snippet', 'widget', 'palette']) {
       await gate.promise;
       if (file === 'manifest.json') return JSON.stringify(entry(type));
       if (file === 'README.md') return '# Plugin README';
-      return '{"--lw-bg":"#123456"}';
+      return '{"--ak-bg":"#123456"}';
     };
     let calls = 0;
     const hydrate = manager.hydratePluginDetails.bind(manager);
@@ -98,7 +98,7 @@ for (const type of ['theme', 'snippet', 'widget', 'palette']) {
       assert.equal(details.loading, false);
       assert.equal(calls, 1);
       assert.equal(harness.activeSlide, 1, 'cache completion must not reset the carousel');
-      if (type === 'palette') assert.equal(details.paletteTokens['--lw-bg'], '#123456');
+      if (type === 'palette') assert.equal(details.paletteTokens['--ak-bg'], '#123456');
       flushSync(() => harness.select(null));
       flushSync(() => harness.select({ kind: 'market', entry: entry(type) }));
       assert.equal(calls, 2);

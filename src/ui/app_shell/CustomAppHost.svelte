@@ -51,4 +51,4 @@
   });
 </script>
 
-<div data-lw="custom-app-view" bind:this={hostEl} class="h-full w-full"></div>
+<div data-ak="custom-app-view" bind:this={hostEl} class="h-full w-full"></div>

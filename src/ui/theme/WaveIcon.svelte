@@ -312,7 +312,7 @@
   </svg>
 {:else}
   <span
-    class="lw-glyph {className}"
+    class="ak-glyph {className}"
     style:font-family={spec.font === 'segoe' ? '"SegoeIcons"' : '"FluentIcons"'}
     style:font-size="{size}px"
     style:width="{size}px"

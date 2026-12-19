@@ -267,29 +267,29 @@
   level="l2"
   enableBlur
   panel
-  dataLw="output-path-panel"
-  class="flex h-full w-[min(390px,100vw)] shrink-0 flex-col border-l border-[var(--lw-divider)] bg-[var(--lw-panel-translucent)] shadow-[var(--lw-shadow-panel)]"
+  dataAk="output-path-panel"
+  class="flex h-full w-[min(390px,100vw)] shrink-0 flex-col border-l border-[var(--ak-divider)] bg-[var(--ak-panel-translucent)] shadow-[var(--ak-shadow-panel)]"
 >
   <!-- Header matching EqualizerPanel -->
-  <div class="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-[var(--lw-divider)] px-4">
+  <div class="flex h-[52px] shrink-0 items-center gap-2.5 border-b border-[var(--ak-divider)] px-4">
     <WaveIcon
       name="streamPath"
       size={18}
-      class={bitPerfectActive ? 'text-[var(--lw-success)]' : 'text-[var(--lw-text-secondary)]'}
+      class={bitPerfectActive ? 'text-[var(--ak-success)]' : 'text-[var(--ak-text-secondary)]'}
     />
     <div class="min-w-0 flex-1">
-      <h2 class="truncate text-[13.5px] font-semibold text-[var(--lw-text-primary)]">Signal Path</h2>
-      <p class="truncate text-[11px] text-[var(--lw-text-secondary)]">
+      <h2 class="truncate text-[13.5px] font-semibold text-[var(--ak-text-primary)]">Signal Path</h2>
+      <p class="truncate text-[11px] text-[var(--ak-text-secondary)]">
         {pathView.badge}{track ? ` · ${formatPcm(path?.output?.sampleRate || track.sampleRateHz, path?.output?.bitDepth || track.bitDepth)}` : ''}
       </p>
     </div>
 
     <span
       class="shrink-0 rounded-full px-2 py-0.5 text-[10.5px] font-semibold {bitPerfectActive
-        ? 'bg-[var(--lw-success)]/15 text-[var(--lw-success)]'
+        ? 'bg-[var(--ak-success)]/15 text-[var(--ak-success)]'
         : path?.error
-          ? 'bg-[var(--lw-danger)]/15 text-[var(--lw-danger)]'
-          : 'bg-[var(--lw-warn)]/15 text-[var(--lw-warn)]'}"
+          ? 'bg-[var(--ak-danger)]/15 text-[var(--ak-danger)]'
+          : 'bg-[var(--ak-warn)]/15 text-[var(--ak-warn)]'}"
     >
       {pathView.badge}
     </span>
@@ -299,7 +299,7 @@
       use:waveTooltip={'Refresh output devices'}
       onclick={() => void featuresStore.refreshAudioOutput()}
       aria-label="Refresh output devices"
-      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
     >
       <WaveIcon name="refresh" size={14} />
     </button>
@@ -308,17 +308,17 @@
       use:waveTooltip={'Close panel'}
       onclick={() => windowState.closeRightPanel()}
       aria-label="Close signal path"
-      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
     >
       <WaveIcon name="close" size={12} />
     </button>
   </div>
 
-  <div use:waveSmoothScroll class="lw-scroll flex-1 space-y-4 px-4 py-4">
+  <div use:waveSmoothScroll class="ak-scroll flex-1 space-y-4 px-4 py-4">
     <!-- Full step-by-step Signal Path Chain -->
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-3.5">
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-3.5">
       {#if blockingReason}
-        <p class="mb-3 border-b border-[var(--lw-divider)] pb-2.5 text-[11.5px] leading-snug text-[var(--lw-text-secondary)]">
+        <p class="mb-3 border-b border-[var(--ak-divider)] pb-2.5 text-[11.5px] leading-snug text-[var(--ak-text-secondary)]">
           {blockingReason}
         </p>
       {/if}
@@ -328,46 +328,46 @@
           {@const last = idx === signalSteps.length - 1}
           {@const dotClass =
             step.tone === 'clean'
-              ? 'bg-[var(--lw-success)]'
+              ? 'bg-[var(--ak-success)]'
               : step.tone === 'warn'
-                ? 'bg-[var(--lw-danger)]'
-                : 'bg-[var(--lw-warn)]'}
+                ? 'bg-[var(--ak-danger)]'
+                : 'bg-[var(--ak-warn)]'}
           <div class="relative flex gap-3 {last ? '' : 'pb-3.5'}">
             <div class="relative flex w-3.5 flex-col items-center pt-1.5">
               <span class="h-2.5 w-2.5 shrink-0 rounded-full {dotClass}"></span>
               {#if !last}
-                <span class="mt-1.5 w-[1.5px] flex-1 bg-[var(--lw-divider)]"></span>
+                <span class="mt-1.5 w-[1.5px] flex-1 bg-[var(--ak-divider)]"></span>
               {/if}
             </div>
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[10.5px] font-bold tracking-[0.6px] text-[var(--lw-text-tertiary)] uppercase">
+                <span class="text-[10.5px] font-bold tracking-[0.6px] text-[var(--ak-text-tertiary)] uppercase">
                   {step.label}
                 </span>
                 {#if step.badge}
                   <span
                     class="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold {step.tone === 'clean'
-                      ? 'bg-[var(--lw-success)]/12 text-[var(--lw-success)]'
+                      ? 'bg-[var(--ak-success)]/12 text-[var(--ak-success)]'
                       : step.tone === 'warn'
-                        ? 'bg-[var(--lw-danger)]/15 text-[var(--lw-danger)]'
-                        : 'bg-[var(--lw-warn)]/12 text-[var(--lw-warn)]'}"
+                        ? 'bg-[var(--ak-danger)]/15 text-[var(--ak-danger)]'
+                        : 'bg-[var(--ak-warn)]/12 text-[var(--ak-warn)]'}"
                   >
                     {step.badge}
                   </span>
                 {/if}
               </div>
-              <div class="mt-0.5 break-words text-[12.5px] leading-snug font-medium text-[var(--lw-text-primary)] tabular-nums">
+              <div class="mt-0.5 break-words text-[12.5px] leading-snug font-medium text-[var(--ak-text-primary)] tabular-nums">
                 {step.value}
               </div>
               {#if step.detail}
-                <div class="mt-0.5 break-words text-[11px] leading-snug text-[var(--lw-text-secondary)] tabular-nums">
+                <div class="mt-0.5 break-words text-[11px] leading-snug text-[var(--ak-text-secondary)] tabular-nums">
                   {step.detail}
                 </div>
               {/if}
               {#if step.flags && step.flags.length > 0}
                 <div class="mt-1.5 flex flex-wrap gap-1">
                   {#each step.flags as flag (flag)}
-                    <span class="rounded px-1.5 py-0.5 font-mono text-[9.5px] font-semibold tracking-wide bg-[var(--lw-wash-hover)] text-[var(--lw-text-secondary)]">
+                    <span class="rounded px-1.5 py-0.5 font-mono text-[9.5px] font-semibold tracking-wide bg-[var(--ak-wash-hover)] text-[var(--ak-text-secondary)]">
                       {flag}
                     </span>
                   {/each}
@@ -381,63 +381,63 @@
 
     <!-- AELOKIA Fidelity & DSP Summary Card -->
     <div class="grid grid-cols-2 gap-2.5">
-      <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3.5 py-3">
+      <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3.5 py-3">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold tracking-[0.6px] text-[var(--lw-text-tertiary)] uppercase">Fidelity</span>
+          <span class="text-[11px] font-bold tracking-[0.6px] text-[var(--ak-text-tertiary)] uppercase">Fidelity</span>
           <span
             use:waveTooltip={'Signal path fidelity out of 100 (100 requires untouched lossless pass-through in exclusive mode)'}
-            class="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--lw-wash-hover)] text-[10px] font-bold text-[var(--lw-text-secondary)]"
+            class="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--ak-wash-hover)] text-[10px] font-bold text-[var(--ak-text-secondary)]"
           >i</span>
         </div>
         <div
           class="mt-1 text-[26px] leading-none font-extrabold tabular-nums {bitPerfectActive
-            ? 'text-[var(--lw-success)]'
+            ? 'text-[var(--ak-success)]'
             : metrics.fidelityScore >= 80
-              ? 'text-[var(--lw-accent-ink)]'
-              : 'text-[var(--lw-text-primary)]'}"
+              ? 'text-[var(--ak-accent-ink)]'
+              : 'text-[var(--ak-text-primary)]'}"
         >
           {metrics.fidelityScore}
         </div>
-        <div class="mt-1 truncate text-[10.5px] text-[var(--lw-text-secondary)]">{metrics.fidelityNote}</div>
+        <div class="mt-1 truncate text-[10.5px] text-[var(--ak-text-secondary)]">{metrics.fidelityNote}</div>
       </div>
 
-      <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3.5 py-3">
+      <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3.5 py-3">
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold tracking-[0.6px] text-[var(--lw-text-tertiary)] uppercase">DSP</span>
+          <span class="text-[11px] font-bold tracking-[0.6px] text-[var(--ak-text-tertiary)] uppercase">DSP</span>
           <span
             use:waveTooltip={'Float DSP precision and active stages (PEQ, Clarity, Loudness, Crossfade, AutoMix, Speed)'}
-            class="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--lw-wash-hover)] text-[10px] font-bold text-[var(--lw-text-secondary)]"
+            class="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--ak-wash-hover)] text-[10px] font-bold text-[var(--ak-text-secondary)]"
           >i</span>
         </div>
-        <div class="mt-1 text-[26px] leading-none font-extrabold tabular-nums {dspModifiers.length > 0 ? 'text-[var(--lw-warn)]' : 'text-[var(--lw-text-primary)]'}">
+        <div class="mt-1 text-[26px] leading-none font-extrabold tabular-nums {dspModifiers.length > 0 ? 'text-[var(--ak-warn)]' : 'text-[var(--ak-text-primary)]'}">
           {metrics.dspScore}
         </div>
-        <div class="mt-1 truncate text-[10.5px] text-[var(--lw-text-secondary)]">{metrics.dspDetail}</div>
+        <div class="mt-1 truncate text-[10.5px] text-[var(--ak-text-secondary)]">{metrics.dspDetail}</div>
       </div>
     </div>
 
     <!-- Verified Signal Path Checks -->
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3.5 py-3">
-      <div class="mb-2 text-[10.5px] font-bold tracking-[0.6px] text-[var(--lw-text-tertiary)] uppercase">
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3.5 py-3">
+      <div class="mb-2 text-[10.5px] font-bold tracking-[0.6px] text-[var(--ak-text-tertiary)] uppercase">
         Path Verification
       </div>
       <div class="space-y-1.5">
         {#each metrics.checks as chk (chk.id)}
           <div class="flex items-center justify-between gap-2 text-[11.5px]">
             <div class="flex min-w-0 items-center gap-2">
-              <span class="h-1.5 w-1.5 shrink-0 rounded-full {chk.passed ? 'bg-[var(--lw-success)]' : 'bg-[var(--lw-warn)]'}"></span>
-              <span class="font-medium text-[var(--lw-text-primary)]">{chk.label}</span>
+              <span class="h-1.5 w-1.5 shrink-0 rounded-full {chk.passed ? 'bg-[var(--ak-success)]' : 'bg-[var(--ak-warn)]'}"></span>
+              <span class="font-medium text-[var(--ak-text-primary)]">{chk.label}</span>
             </div>
-            <span class="truncate text-right text-[11px] text-[var(--lw-text-secondary)]">{chk.detail}</span>
+            <span class="truncate text-right text-[11px] text-[var(--ak-text-secondary)]">{chk.detail}</span>
           </div>
         {/each}
       </div>
     </div>
 
-    <label class="flex cursor-pointer items-center justify-between gap-3 rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3.5 py-3 transition-colors hover:bg-[var(--lw-wash-hover)]">
+    <label class="flex cursor-pointer items-center justify-between gap-3 rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3.5 py-3 transition-colors hover:bg-[var(--ak-wash-hover)]">
       <div class="min-w-0 flex-1">
-        <div class="text-[12.5px] font-semibold text-[var(--lw-text-primary)]">{audioCopy.exclusiveTitle}</div>
-        <div class="mt-0.5 text-[11px] leading-snug text-[var(--lw-text-tertiary)]">{audioCopy.exclusiveDescription}</div>
+        <div class="text-[12.5px] font-semibold text-[var(--ak-text-primary)]">{audioCopy.exclusiveTitle}</div>
+        <div class="mt-0.5 text-[11px] leading-snug text-[var(--ak-text-tertiary)]">{audioCopy.exclusiveDescription}</div>
       </div>
       <Switch
         checked={settingsStore.bitPerfectEnabled && settingsStore.exclusiveMode}
@@ -447,9 +447,9 @@
     </label>
 
     <div class="space-y-2">
-      <div class="px-0.5 text-[11px] font-bold tracking-[0.8px] text-[var(--lw-text-tertiary)] uppercase">Output Device</div>
+      <div class="px-0.5 text-[11px] font-bold tracking-[0.8px] text-[var(--ak-text-tertiary)] uppercase">Output Device</div>
       {#if featuresStore.devices.length === 0}
-        <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3.5 py-3 text-[12px] text-[var(--lw-text-secondary)]">
+        <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3.5 py-3 text-[12px] text-[var(--ak-text-secondary)]">
           No audio devices available yet.
         </div>
       {:else}
@@ -460,17 +460,17 @@
               type="button"
               onclick={() => featuresStore.selectDevice(dev.id)}
               class="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-[12px] border px-3.5 py-2.5 text-left transition-colors {selected
-                ? 'border-[var(--lw-accent)] bg-[var(--lw-wash-pressed)]'
-                : 'border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] hover:bg-[var(--lw-wash-hover)]'}"
+                ? 'border-[var(--ak-accent)] bg-[var(--ak-wash-pressed)]'
+                : 'border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] hover:bg-[var(--ak-wash-hover)]'}"
             >
               <div class="min-w-0 flex-1">
-                <div class="truncate text-[12.5px] font-semibold text-[var(--lw-text-primary)]">{dev.name}</div>
-                <div class="mt-0.5 text-[11px] text-[var(--lw-text-tertiary)] tabular-nums">
+                <div class="truncate text-[12.5px] font-semibold text-[var(--ak-text-primary)]">{dev.name}</div>
+                <div class="mt-0.5 text-[11px] text-[var(--ak-text-tertiary)] tabular-nums">
                   {dev.driver} · up to {dev.maxBitDepth}-bit / {(dev.maxSampleRateHz / 1000).toFixed(0)} kHz{dev.isDefault ? ' · Default' : ''}
                 </div>
               </div>
               {#if selected}
-                <WaveIcon name="check" size={15} class="shrink-0 text-[var(--lw-accent-ink)]" />
+                <WaveIcon name="check" size={15} class="shrink-0 text-[var(--ak-accent-ink)]" />
               {/if}
             </button>
           {/each}

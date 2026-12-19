@@ -17,6 +17,7 @@
   import { uiSlots } from '$src/lib/plugins/uiSlots.svelte';
   import WidgetSandboxHost from '$src/lib/plugins/WidgetSandboxHost.svelte';
   import { playerStore } from '$src/state/player.svelte';
+  import { remoteConfig } from '$src/state/remoteConfig.svelte';
   import { settingsStore } from '$src/state/settings.svelte';
   import AlbumDetailPage from '$src/ui/collections/AlbumDetailPage.svelte';
   import AlbumsPage from '$src/ui/collections/AlbumsPage.svelte';
@@ -142,7 +143,7 @@
   });
 
   // Mini player keeps the app's own look unless the user lets the theme style it: the
-  // theme's sizes/colours otherwise squeeze and recolour it. `data-lw-mini-themed` tells
+  // theme's sizes/colours otherwise squeeze and recolour it. `data-ak-mini-themed` tells
   // theme code whether it may draw its own mini player.
   $effect(() => {
     const themed = settingsStore.miniPlayerThemed;
@@ -173,15 +174,15 @@
 {:else}
   <WaveResizeArea>
     <div
-      data-lw="app-shell"
-      class="flex h-full w-full flex-col bg-[var(--lw-bg)] text-[var(--lw-text-primary)]"
-      class:lw-route-enter={hasOpenedMiniPlayer}
-      class:lw-dark-stage={darkStage}
-      style:--lw-shell-rail-width="{windowState.railExpanded ? WaveDensity.railExpanded : WaveDensity.railCollapsed}px"
+      data-ak="app-shell"
+      class="flex h-full w-full flex-col bg-[var(--ak-bg)] text-[var(--ak-text-primary)]"
+      class:ak-route-enter={hasOpenedMiniPlayer}
+      class:ak-dark-stage={darkStage}
+      style:--ak-shell-rail-width="{windowState.railExpanded ? WaveDensity.railExpanded : WaveDensity.railCollapsed}px"
     >
       {#if !isImmersive}
         {#if uiSlots.titleBarOverride}
-          <div data-lw="title-bar" class="h-[var(--lw-titlebar-h,44px)] w-full flex-none">
+          <div data-ak="title-bar" class="h-[var(--ak-titlebar-h,44px)] w-full flex-none">
             <CustomAppHost app={uiSlots.titleBarOverride} />
           </div>
         {:else}
@@ -191,12 +192,12 @@
 
       <div
         class="relative flex min-h-0 flex-1 overflow-hidden"
-        style:--lw-rail-dock-gap={floatDock ? 'var(--lw-dock-h, 68px)' : '0px'}
+        style:--ak-rail-dock-gap={floatDock ? 'var(--ak-dock-h, 68px)' : '0px'}
       >
         <!-- SideRail stays visible on Now Playing unless full-screen immersive (matches app_shell.dart) -->
         {#if !isImmersive}
           {#if uiSlots.sideRailOverride}
-            <div data-lw="sidebar" class="h-full flex-none">
+            <div data-ak="sidebar" class="h-full flex-none">
               <CustomAppHost app={uiSlots.sideRailOverride} />
             </div>
           {:else}
@@ -204,15 +205,15 @@
           {/if}
         {/if}
 
-        <main data-lw="main-stage" class="relative min-w-0 flex-1 overflow-hidden">
+        <main data-ak="main-stage" class="relative min-w-0 flex-1 overflow-hidden">
           {#if keepHome}
             <div
               use:waveSmoothScroll={{ axis: 'y' }}
-              class="lw-scroll h-full w-full"
+              class="ak-scroll h-full w-full"
               class:hidden={!showWarmHome}
               hidden={!showWarmHome}
               inert={!showWarmHome}
-              style:padding-bottom={floatDock ? 'var(--lw-dock-h, 68px)' : undefined}
+              style:padding-bottom={floatDock ? 'var(--ak-dock-h, 68px)' : undefined}
             >
               <HomePage />
             </div>
@@ -224,7 +225,7 @@
               class:hidden={!showWarmLibrary}
               hidden={!showWarmLibrary}
               inert={!showWarmLibrary}
-              style:padding-bottom={floatDock ? 'var(--lw-dock-h, 68px)' : undefined}
+              style:padding-bottom={floatDock ? 'var(--ak-dock-h, 68px)' : undefined}
             >
               <LibraryPage />
             </div>
@@ -308,20 +309,26 @@
           {#if showPersistentNowPlaying}
             <div
               class="absolute inset-0 z-10 overflow-hidden"
-              style:padding-bottom={floatDock ? 'var(--lw-dock-h, 68px)' : undefined}
+              style:padding-bottom={floatDock ? 'var(--ak-dock-h, 68px)' : undefined}
             >
               <NowPlayingPage active={showPersistentNowPlaying} />
             </div>
           {/if}
 
           <!-- Overlay drawers slide over content without squeezing main-stage width -->
-          <div class="shell-panels" style:bottom={floatDock ? 'var(--lw-dock-h, 68px)' : '0'}>
+          <div class="shell-panels" style:bottom={floatDock ? 'var(--ak-dock-h, 68px)' : '0'}>
             {#each openPanels as panel (panel)}
               <div class="shell-panel" transition:waveSlide={{ x: 360, opacity: 1, duration: WaveMotion.slowMs }}>
                 {#if panel === 'queue'}
                   <QueuePanel />
                 {:else if panel === 'eq'}
-                  <EqualizerPanel />
+                  {#if remoteConfig.flag('eq')}
+                    <EqualizerPanel />
+                  {:else}
+                    <div class="panel-disabled-note">
+                      <p>The equalizer is currently disabled by the administrator.</p>
+                    </div>
+                  {/if}
                 {:else if panel === 'output'}
                   <OutputPathSheet />
                 {/if}
@@ -336,7 +343,7 @@
         {#if floatDock}
           <div class="pointer-events-auto absolute inset-x-0 bottom-0 z-20">
             {#if uiSlots.playerBarOverride}
-              <div data-lw="player-bar" class="relative z-20 h-[var(--lw-dock-h,68px)] w-full flex-none">
+              <div data-ak="player-bar" class="relative z-20 h-[var(--ak-dock-h,68px)] w-full flex-none">
                 <CustomAppHost app={uiSlots.playerBarOverride} />
               </div>
             {:else}
@@ -348,7 +355,7 @@
 
       {#if !floatDock && !isImmersive}
         {#if uiSlots.playerBarOverride}
-          <div data-lw="player-bar" class="relative z-20 h-[var(--lw-dock-h,68px)] w-full flex-none">
+          <div data-ak="player-bar" class="relative z-20 h-[var(--ak-dock-h,68px)] w-full flex-none">
             <CustomAppHost app={uiSlots.playerBarOverride} />
           </div>
         {:else}
@@ -378,6 +385,16 @@
     pointer-events: none;
   }
 
+  .panel-disabled-note {
+    display: grid;
+    place-items: center;
+    gap: 10px;
+    height: 100%;
+    padding: 24px;
+    text-align: center;
+    color: #9b95b4;
+    font-size: 13.5px;
+  }
   .shell-panel {
     grid-area: 1 / 1;
     min-height: 0;
@@ -385,7 +402,7 @@
     pointer-events: auto;
   }
 
-  .shell-panel :global(.lw-scroll) {
+  .shell-panel :global(.ak-scroll) {
     overscroll-behavior: contain;
   }
 </style>

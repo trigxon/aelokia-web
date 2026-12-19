@@ -15,11 +15,11 @@
           type="button"
           onclick={() => goAlbum(album.id)}
           oncontextmenu={(e) => contextMenu.showForAlbum(e, album)}
-          class="group cursor-pointer rounded-[14px] p-2 text-left transition-colors hover:bg-[var(--lw-wash-hover)]"
+          class="group cursor-pointer rounded-[14px] p-2 text-left transition-colors hover:bg-[var(--ak-wash-hover)]"
         >
           <Artwork src={album.artworkUrl} alt={album.title} radius={12} shadow="lift" class="aspect-square w-full" />
           <div class="mt-2.5 truncate text-[13px] font-semibold">{album.title}</div>
-          <div class="truncate text-[12px] text-[var(--lw-text-secondary)]">{album.artist} · {album.year}</div>
+          <div class="truncate text-[12px] text-[var(--ak-text-secondary)]">{album.artist} · {album.year}</div>
         </button>
       {/each}
     </div>
@@ -31,7 +31,7 @@
         <button
           type="button"
           onclick={() => goGenre(genre.id)}
-          class="lw-press relative h-24 cursor-pointer overflow-hidden rounded-[12px] border border-[var(--lw-outline)] p-3.5 text-left transition-[border-color,transform] duration-[120ms] ease-[var(--ease-wave)] hover:border-[var(--lw-text-tertiary)]"
+          class="ak-press relative h-24 cursor-pointer overflow-hidden rounded-[12px] border border-[var(--ak-outline)] p-3.5 text-left transition-[border-color,transform] duration-[120ms] ease-[var(--ease-wave)] hover:border-[var(--ak-text-tertiary)]"
           style:background="linear-gradient(135deg, {genre.color}, #121212)"
         >
           <div class="text-[14px] font-bold text-white">{genre.name}</div>
@@ -47,12 +47,12 @@
         <button
           type="button"
           onclick={() => playTrackRadio(track)}
-          class="flex cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-2.5 text-left transition-colors hover:bg-[var(--lw-wash-hover)]"
+          class="flex cursor-pointer items-center gap-3 rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-2.5 text-left transition-colors hover:bg-[var(--ak-wash-hover)]"
         >
           <Artwork src={track.artworkUrl} size={52} radius={10} />
           <div class="min-w-0 flex-1">
             <div class="truncate text-[13px] font-semibold">{track.title} Radio</div>
-            <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">With {track.artist}</div>
+            <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">With {track.artist}</div>
           </div>
         </button>
       {/each}

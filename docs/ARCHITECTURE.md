@@ -2,7 +2,7 @@
 
 ## The big idea
 
-LastWave Desktop = Svelte 5 frontend + Rust/Tauri backend, joined by an IPC
+The app = Svelte 5 frontend + browser-native backend, joined by an IPC-style
 command surface (~250 commands) and an event bus (`player:snapshot`, …).
 The frontend was explicitly written to degrade gracefully when IPC returns
 `null` — which makes a 1:1 browser port possible without touching the UI.

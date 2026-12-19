@@ -54,7 +54,7 @@
   });
 </script>
 
-<div data-lw="mini-player-lyrics" class="min-w-0 overflow-hidden rounded-[6px] bg-white/10 px-2 py-1 text-[11.5px] font-medium leading-4 text-white/95">
+<div data-ak="mini-player-lyrics" class="min-w-0 overflow-hidden rounded-[6px] bg-white/10 px-2 py-1 text-[11.5px] font-medium leading-4 text-white/95">
   {#key lyric.text}
     <span
       dir="auto"

@@ -11,7 +11,7 @@ function bucketPx(target: number): number {
 /** Device pixels per CSS pixel (screen scale x UI zoom); 2 outside a browser. */
 function deviceScale(): number {
   if (typeof window === 'undefined' || !window.devicePixelRatio) return 2;
-  const zoom = parseFloat(document.documentElement.style.getPropertyValue('--lw-ui-scale')) || 1;
+  const zoom = parseFloat(document.documentElement.style.getPropertyValue('--ak-ui-scale')) || 1;
   // Decoded size grows with the square of the edge: fetch what the screen shows, not a fixed 2x.
   return Math.max(1, window.devicePixelRatio * zoom);
 }
@@ -147,11 +147,11 @@ export function ytimgSdUrl(raw: string): string {
 
 /**
  * Covers extracted from local files are stored as `<app data>/local_art/<hash>.jpg` paths, which
- * the webview can't load; serve them through the app's `lwart` protocol instead.
+ * the webview can't load; serve them through the app's `akart` protocol instead.
  */
 export function localArtworkUrl(url: string): string {
   const m = /[\\/]local_art[\\/]([0-9a-f]+\.(?:jpg|png))$/i.exec(url);
   if (!m) return url;
   const windows = typeof navigator !== 'undefined' && /Windows/.test(navigator.userAgent);
-  return windows ? `http://lwart.localhost/${m[1]}` : `lwart://localhost/${m[1]}`;
+  return windows ? `http://akart.localhost/${m[1]}` : `akart://localhost/${m[1]}`;
 }

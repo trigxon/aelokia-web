@@ -61,15 +61,15 @@
 
 {#if failed || (sections && sections.length === 0)}
   <WaveEntrance index={2}>
-    <section class="rounded-[14px] bg-[var(--lw-surface)] p-5">
+    <section class="rounded-[14px] bg-[var(--ak-surface)] p-5">
       <h2 class="text-[16px] font-bold">Spotify Home didn't load</h2>
-      <p class="mt-1 text-[13px] text-[var(--lw-text-secondary)]">
+      <p class="mt-1 text-[13px] text-[var(--ak-text-secondary)]">
         Spotify sent nothing back. Retry, or sign in to Spotify again in Settings.
       </p>
       <button
         type="button"
         onclick={() => void load(true)}
-        class="mt-3 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] bg-[var(--lw-accent)] px-3 text-[12px] font-bold text-[var(--lw-on-accent)]"
+        class="mt-3 inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] bg-[var(--ak-accent)] px-3 text-[12px] font-bold text-[var(--ak-on-accent)]"
       >
         <WaveIcon name="refresh" size={13} /> Retry
       </button>
@@ -101,7 +101,7 @@
               />
             </div>
             <div class="mt-2 truncate text-[13px] font-semibold {item.kind === 'artist' ? 'text-center' : ''}">{item.name}</div>
-            <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)] {item.kind === 'artist' ? 'text-center' : ''}">
+            <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)] {item.kind === 'artist' ? 'text-center' : ''}">
               {item.subtitle}
             </div>
           </button>

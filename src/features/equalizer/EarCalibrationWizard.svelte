@@ -237,37 +237,37 @@
   });
 </script>
 
-<div use:waveSmoothScroll class="lw-scroll flex-1 space-y-4 px-4 py-4">
+<div use:waveSmoothScroll class="ak-scroll flex-1 space-y-4 px-4 py-4">
   {#if calState.lastError || statusMsg}
     <div
       class="rounded-[10px] border px-3 py-2 text-[11.5px] {calState.lastError
-        ? 'border-[var(--lw-danger)]/40 bg-[var(--lw-danger)]/10 text-[var(--lw-danger)]'
-        : 'border-[var(--lw-accent-ink)]/30 bg-[var(--lw-accent-soft)] text-[var(--lw-accent-ink)]'}"
+        ? 'border-[var(--ak-danger)]/40 bg-[var(--ak-danger)]/10 text-[var(--ak-danger)]'
+        : 'border-[var(--ak-accent-ink)]/30 bg-[var(--ak-accent-soft)] text-[var(--ak-accent-ink)]'}"
     >
       {calState.lastError ?? statusMsg}
     </div>
   {/if}
 
   {#if stage === 'setup'}
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-3.5 space-y-3">
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-3.5 space-y-3">
       <div>
-        <h3 class="text-[13px] font-semibold text-[var(--lw-text-primary)]">
+        <h3 class="text-[13px] font-semibold text-[var(--ak-text-primary)]">
           Personal Ear Calibration
         </h3>
-        <p class="mt-0.5 text-[11px] leading-relaxed text-[var(--lw-text-secondary)]">
+        <p class="mt-0.5 text-[11px] leading-relaxed text-[var(--ak-text-secondary)]">
           Measures your hearing sensitivity across frequencies using pure Rust warble tones played through libmpv, then builds a custom 15-band EQ curve.
         </p>
       </div>
 
       <div class="space-y-1.5">
-        <span class="text-[10.5px] font-medium text-[var(--lw-text-secondary)]">Test Depth</span>
+        <span class="text-[10.5px] font-medium text-[var(--ak-text-secondary)]">Test Depth</span>
         <div class="grid grid-cols-2 gap-2">
           <button
             type="button"
             onclick={() => (mode = 'quick')}
             class="cursor-pointer rounded-[10px] border px-3 py-2 text-left transition-colors {mode === 'quick'
-              ? 'border-[var(--lw-accent-ink)] bg-[var(--lw-accent-soft)] text-[var(--lw-text-primary)]'
-              : 'border-[var(--lw-outline-soft)] bg-[var(--lw-surface-muted)] text-[var(--lw-text-secondary)]'}"
+              ? 'border-[var(--ak-accent-ink)] bg-[var(--ak-accent-soft)] text-[var(--ak-text-primary)]'
+              : 'border-[var(--ak-outline-soft)] bg-[var(--ak-surface-muted)] text-[var(--ak-text-secondary)]'}"
           >
             <div class="text-[12px] font-semibold">Quick (6 bands)</div>
             <div class="text-[10px] opacity-80">~1–2 min · 125 Hz – 10 kHz</div>
@@ -276,8 +276,8 @@
             type="button"
             onclick={() => (mode = 'detailed')}
             class="cursor-pointer rounded-[10px] border px-3 py-2 text-left transition-colors {mode === 'detailed'
-              ? 'border-[var(--lw-accent-ink)] bg-[var(--lw-accent-soft)] text-[var(--lw-text-primary)]'
-              : 'border-[var(--lw-outline-soft)] bg-[var(--lw-surface-muted)] text-[var(--lw-text-secondary)]'}"
+              ? 'border-[var(--ak-accent-ink)] bg-[var(--ak-accent-soft)] text-[var(--ak-text-primary)]'
+              : 'border-[var(--ak-outline-soft)] bg-[var(--ak-surface-muted)] text-[var(--ak-text-secondary)]'}"
           >
             <div class="text-[12px] font-semibold">Detailed (12 bands)</div>
             <div class="text-[10px] opacity-80">~3 min · 63 Hz – 12.5 kHz</div>
@@ -286,15 +286,15 @@
       </div>
 
       <div class="space-y-1.5">
-        <span class="text-[10.5px] font-medium text-[var(--lw-text-secondary)]">Correction Strength</span>
+        <span class="text-[10.5px] font-medium text-[var(--ak-text-secondary)]">Correction Strength</span>
         <div class="grid grid-cols-3 gap-1.5">
           {#each ['gentle', 'balanced', 'full'] as s}
             <button
               type="button"
               onclick={() => (strength = s as CalibrationStrength)}
               class="cursor-pointer rounded-[8px] border px-2 py-1.5 text-[11px] font-medium capitalize {strength === s
-                ? 'border-[var(--lw-accent-ink)] bg-[var(--lw-accent-soft)] text-[var(--lw-accent-ink)]'
-                : 'border-[var(--lw-outline-soft)] text-[var(--lw-text-secondary)]'}"
+                ? 'border-[var(--ak-accent-ink)] bg-[var(--ak-accent-soft)] text-[var(--ak-accent-ink)]'
+                : 'border-[var(--ak-outline-soft)] text-[var(--ak-text-secondary)]'}"
             >
               {s}
             </button>
@@ -302,19 +302,19 @@
         </div>
       </div>
 
-      <label class="flex cursor-pointer items-center justify-between rounded-[10px] border border-[var(--lw-outline-soft)] px-3 py-2">
+      <label class="flex cursor-pointer items-center justify-between rounded-[10px] border border-[var(--ak-outline-soft)] px-3 py-2">
         <div>
-          <div class="text-[12px] font-medium text-[var(--lw-text-primary)]">Per-Ear Scan (L / R)</div>
-          <div class="text-[10px] text-[var(--lw-text-tertiary)]">Tests left &amp; right channels separately</div>
+          <div class="text-[12px] font-medium text-[var(--ak-text-primary)]">Per-Ear Scan (L / R)</div>
+          <div class="text-[10px] text-[var(--ak-text-tertiary)]">Tests left &amp; right channels separately</div>
         </div>
-        <input type="checkbox" bind:checked={perEar} class="accent-[var(--lw-accent-ink)]" />
+        <input type="checkbox" bind:checked={perEar} class="accent-[var(--ak-accent-ink)]" />
       </label>
 
       <button
         type="button"
         disabled={busy}
         onclick={goToComfort}
-        class="w-full cursor-pointer rounded-[10px] bg-[var(--lw-accent)] px-3.5 py-2.5 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
+        class="w-full cursor-pointer rounded-[10px] bg-[var(--ak-accent)] px-3.5 py-2.5 text-[12.5px] font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-50"
       >
         {busy ? 'Preparing audio...' : 'Check Comfort Volume'}
       </button>
@@ -322,14 +322,14 @@
 
     {#if savedProfiles.length > 0}
       <div class="space-y-2">
-        <div class="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--lw-text-tertiary)]">
+        <div class="text-[11px] font-semibold uppercase tracking-[0.06em] text-[var(--ak-text-tertiary)]">
           Saved Ear Profiles
         </div>
         {#each savedProfiles as prof (prof.id)}
-          <div class="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-3 py-2">
+          <div class="flex items-center justify-between gap-2 rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-3 py-2">
             <div class="min-w-0">
-              <div class="truncate text-[12px] font-medium text-[var(--lw-text-primary)]">{prof.name}</div>
-              <div class="text-[10px] text-[var(--lw-text-tertiary)] capitalize">
+              <div class="truncate text-[12px] font-medium text-[var(--ak-text-primary)]">{prof.name}</div>
+              <div class="text-[10px] text-[var(--ak-text-tertiary)] capitalize">
                 {prof.mode} · {prof.strength} · {Math.round(prof.overallConfidence * 100)}% conf.
               </div>
             </div>
@@ -337,7 +337,7 @@
               <button
                 type="button"
                 onclick={() => applySaved(prof.id)}
-                class="cursor-pointer rounded-[7px] bg-[var(--lw-accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--lw-accent-ink)]"
+                class="cursor-pointer rounded-[7px] bg-[var(--ak-accent-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ak-accent-ink)]"
               >
                 Apply
               </button>
@@ -345,7 +345,7 @@
                 type="button"
                 aria-label={`Delete ${prof.name}`}
                 onclick={() => deleteSaved(prof.id)}
-                class="cursor-pointer rounded-[7px] px-2 py-1 text-[11px] text-[var(--lw-text-tertiary)] hover:text-[var(--lw-danger)]"
+                class="cursor-pointer rounded-[7px] px-2 py-1 text-[11px] text-[var(--ak-text-tertiary)] hover:text-[var(--ak-danger)]"
               >
                 <WaveIcon name="close" size={10} />
               </button>
@@ -356,18 +356,18 @@
     {/if}
 
   {:else if stage === 'comfort'}
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-4 space-y-3">
-      <div class="text-[13px] font-semibold text-[var(--lw-text-primary)]">
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-4 space-y-3">
+      <div class="text-[13px] font-semibold text-[var(--ak-text-primary)]">
         Set a Comfortable Reference Volume
       </div>
-      <p class="text-[11.5px] leading-relaxed text-[var(--lw-text-secondary)]">
+      <p class="text-[11.5px] leading-relaxed text-[var(--ak-text-secondary)]">
         A gentle 1 kHz reference tone is playing. Adjust your system or headphone volume until it sounds clearly audible yet comfortable, then begin.
       </p>
       <div class="flex items-center gap-2">
         <button
           type="button"
           onclick={toggleCue}
-          class="cursor-pointer rounded-[9px] border border-[var(--lw-outline-soft)] px-3 py-2 text-[12px] font-medium text-[var(--lw-text-primary)]"
+          class="cursor-pointer rounded-[9px] border border-[var(--ak-outline-soft)] px-3 py-2 text-[12px] font-medium text-[var(--ak-text-primary)]"
         >
           {calState.cuePlaying ? 'Pause Tone' : 'Replay Tone'}
         </button>
@@ -375,7 +375,7 @@
           type="button"
           disabled={busy}
           onclick={startTest}
-          class="flex-1 cursor-pointer rounded-[9px] bg-[var(--lw-accent)] px-3 py-2 text-[12px] font-semibold text-white disabled:opacity-50"
+          class="flex-1 cursor-pointer rounded-[9px] bg-[var(--ak-accent)] px-3 py-2 text-[12px] font-semibold text-white disabled:opacity-50"
         >
           Start Calibration
         </button>
@@ -383,7 +383,7 @@
       <button
         type="button"
         onclick={cancelTest}
-        class="w-full cursor-pointer text-center text-[11px] text-[var(--lw-text-tertiary)] hover:text-[var(--lw-text-primary)]"
+        class="w-full cursor-pointer text-center text-[11px] text-[var(--ak-text-tertiary)] hover:text-[var(--ak-text-primary)]"
       >
         Cancel
       </button>
@@ -391,24 +391,24 @@
 
   {:else if stage === 'testing' && calState.currentStep}
     {@const step = calState.currentStep}
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-4 space-y-4">
-      <div class="flex items-center justify-between text-[11px] text-[var(--lw-text-secondary)]">
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-4 space-y-4">
+      <div class="flex items-center justify-between text-[11px] text-[var(--ak-text-secondary)]">
         <span>Band {step.index + 1} of {step.total}</span>
         <span class="capitalize">{step.channel === 'both' ? 'Stereo' : `${step.channel} ear`}</span>
       </div>
 
-      <div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--lw-surface-muted)]">
+      <div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--ak-surface-muted)]">
         <div
-          class="h-full rounded-full bg-[var(--lw-accent)] transition-all"
+          class="h-full rounded-full bg-[var(--ak-accent)] transition-all"
           style={`width: ${progressPct}%`}
         ></div>
       </div>
 
       <div class="py-2 text-center">
-        <div class="text-[26px] font-bold tracking-tight text-[var(--lw-text-primary)] tabular-nums">
+        <div class="text-[26px] font-bold tracking-tight text-[var(--ak-text-primary)] tabular-nums">
           {fmtFreq(step.freqHz)}
         </div>
-        <div class="mt-0.5 text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
+        <div class="mt-0.5 text-[12px] text-[var(--ak-text-secondary)] tabular-nums">
           Cue level: {step.levelDb.toFixed(1)} dB · Trial {step.trial + 1}
         </div>
       </div>
@@ -418,7 +418,7 @@
           type="button"
           disabled={busy}
           onclick={() => sendResponse('hearIt')}
-          class="cursor-pointer rounded-[10px] border border-[var(--lw-accent-ink)]/40 bg-[var(--lw-accent-soft)] py-2.5 text-[12.5px] font-semibold text-[var(--lw-accent-ink)] disabled:opacity-50"
+          class="cursor-pointer rounded-[10px] border border-[var(--ak-accent-ink)]/40 bg-[var(--ak-accent-soft)] py-2.5 text-[12.5px] font-semibold text-[var(--ak-accent-ink)] disabled:opacity-50"
         >
           I Hear It Clearly
         </button>
@@ -426,7 +426,7 @@
           type="button"
           disabled={busy}
           onclick={() => sendResponse('barely')}
-          class="cursor-pointer rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface-muted)] py-2.5 text-[12.5px] font-semibold text-[var(--lw-text-primary)] disabled:opacity-50"
+          class="cursor-pointer rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface-muted)] py-2.5 text-[12.5px] font-semibold text-[var(--ak-text-primary)] disabled:opacity-50"
         >
           Barely Audible
         </button>
@@ -434,7 +434,7 @@
           type="button"
           disabled={busy}
           onclick={() => sendResponse('cantHear')}
-          class="cursor-pointer rounded-[10px] border border-[var(--lw-outline-soft)] py-2.5 text-[12.5px] font-medium text-[var(--lw-text-secondary)] disabled:opacity-50"
+          class="cursor-pointer rounded-[10px] border border-[var(--ak-outline-soft)] py-2.5 text-[12.5px] font-medium text-[var(--ak-text-secondary)] disabled:opacity-50"
         >
           Can&apos;t Hear It
         </button>
@@ -444,14 +444,14 @@
         <button
           type="button"
           onclick={toggleCue}
-          class="cursor-pointer text-[11.5px] font-medium text-[var(--lw-accent-ink)]"
+          class="cursor-pointer text-[11.5px] font-medium text-[var(--ak-accent-ink)]"
         >
           {calState.cuePlaying ? 'Pause Tone' : 'Play Tone'}
         </button>
         <button
           type="button"
           onclick={cancelTest}
-          class="cursor-pointer text-[11.5px] text-[var(--lw-text-tertiary)] hover:text-[var(--lw-danger)]"
+          class="cursor-pointer text-[11.5px] text-[var(--ak-text-tertiary)] hover:text-[var(--ak-danger)]"
         >
           Stop Test
         </button>
@@ -460,31 +460,31 @@
 
   {:else if stage === 'result' && calState.result}
     {@const res = calState.result}
-    <div class="rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-4 space-y-3.5">
+    <div class="rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-4 space-y-3.5">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-[13px] font-semibold text-[var(--lw-text-primary)]">Calibration Complete</h3>
-          <p class="text-[11px] text-[var(--lw-text-secondary)]">
+          <h3 class="text-[13px] font-semibold text-[var(--ak-text-primary)]">Calibration Complete</h3>
+          <p class="text-[11px] text-[var(--ak-text-secondary)]">
             Confidence: {Math.round(res.overallConfidence * 100)}%
           </p>
         </div>
         <button
           type="button"
           onclick={() => (stage = 'setup')}
-          class="cursor-pointer text-[11px] text-[var(--lw-text-tertiary)] hover:text-[var(--lw-text-primary)]"
+          class="cursor-pointer text-[11px] text-[var(--ak-text-tertiary)] hover:text-[var(--ak-text-primary)]"
         >
           Retest
         </button>
       </div>
 
-      <div class="grid grid-cols-5 gap-1.5 rounded-[10px] bg-[var(--lw-surface-muted)] p-2.5">
+      <div class="grid grid-cols-5 gap-1.5 rounded-[10px] bg-[var(--ak-surface-muted)] p-2.5">
         {#each EQ_FREQUENCIES as hz, idx (hz)}
           {@const g = res.eqGains15[idx] ?? 0}
           <div class="text-center">
-            <div class="text-[9.5px] text-[var(--lw-text-tertiary)]">
+            <div class="text-[9.5px] text-[var(--ak-text-tertiary)]">
               {hz >= 1000 ? `${hz / 1000}k` : hz}
             </div>
-            <div class="text-[10.5px] font-semibold tabular-nums {g >= 0 ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-primary)]'}">
+            <div class="text-[10.5px] font-semibold tabular-nums {g >= 0 ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-primary)]'}">
               {g > 0 ? `+${g.toFixed(1)}` : g.toFixed(1)}
             </div>
           </div>
@@ -492,15 +492,15 @@
       </div>
 
       <div class="space-y-1">
-        <span class="text-[10.5px] font-medium text-[var(--lw-text-secondary)]">Strength</span>
+        <span class="text-[10.5px] font-medium text-[var(--ak-text-secondary)]">Strength</span>
         <div class="grid grid-cols-3 gap-1.5">
           {#each ['gentle', 'balanced', 'full'] as s}
             <button
               type="button"
               onclick={() => updateStrength(s as CalibrationStrength)}
               class="cursor-pointer rounded-[8px] border py-1 text-[11px] font-medium capitalize {strength === s
-                ? 'border-[var(--lw-accent-ink)] bg-[var(--lw-accent-soft)] text-[var(--lw-accent-ink)]'
-                : 'border-[var(--lw-outline-soft)] text-[var(--lw-text-secondary)]'}"
+                ? 'border-[var(--ak-accent-ink)] bg-[var(--ak-accent-soft)] text-[var(--ak-accent-ink)]'
+                : 'border-[var(--ak-outline-soft)] text-[var(--ak-text-secondary)]'}"
             >
               {s}
             </button>
@@ -512,14 +512,14 @@
         type="text"
         bind:value={profileName}
         placeholder="Profile name"
-        class="w-full rounded-[9px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface-muted)] px-3 py-1.5 text-[12px] text-[var(--lw-text-primary)] outline-none focus:border-[var(--lw-accent-ink)]"
+        class="w-full rounded-[9px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface-muted)] px-3 py-1.5 text-[12px] text-[var(--ak-text-primary)] outline-none focus:border-[var(--ak-accent-ink)]"
       />
 
       <button
         type="button"
         disabled={busy}
         onclick={applyCurrentResult}
-        class="w-full cursor-pointer rounded-[10px] bg-[var(--lw-accent)] px-3.5 py-2.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
+        class="w-full cursor-pointer rounded-[10px] bg-[var(--ak-accent)] px-3.5 py-2.5 text-[12.5px] font-semibold text-white disabled:opacity-50"
       >
         {busy ? 'Applying...' : 'Apply to Equalizer & Save'}
       </button>

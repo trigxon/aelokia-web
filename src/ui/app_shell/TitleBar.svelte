@@ -189,7 +189,7 @@
   function isInsideSearch(target: EventTarget | null): boolean {
     if (!(target instanceof Element)) return false;
     return Boolean(searchRoot?.contains(target) || (
-      contextMenu.open && target.closest('[data-lw="context-menu"]')
+      contextMenu.open && target.closest('[data-ak="context-menu"]')
     ));
   }
 
@@ -259,7 +259,7 @@
   function saveDisplayName(value: string) {
     const clean = value.trim();
     settingsStore.displayName = clean;
-    settingsStore.saveStringPref('lw_display_name', clean);
+    settingsStore.saveStringPref('ak_display_name', clean);
     nameModalOpen = false;
   }
 
@@ -267,7 +267,7 @@
     profileMenuOpen = false;
     settingsStore.profilePicturePath = '';
     settingsStore.profilePictureUrl = '';
-    settingsStore.saveStringPref('lw_profile_picture_path', '');
+    settingsStore.saveStringPref('ak_profile_picture_path', '');
   }
 
   async function onPickAvatarFile(e: Event) {
@@ -307,7 +307,7 @@
     if (dataUrl) {
       settingsStore.profilePicturePath = dataUrl;
       settingsStore.profilePictureUrl = dataUrl;
-      settingsStore.saveStringPref('lw_profile_picture_path', dataUrl);
+      settingsStore.saveStringPref('ak_profile_picture_path', dataUrl);
     }
   }
 </script>
@@ -317,11 +317,22 @@
 <WaveHaze
   level="l1"
   enableBlur={false}
-  dataLw="title-bar"
+  dataAk="title-bar"
   class="relative z-30 flex-none"
 >
   <div class="title-bar" data-tauri-drag-region>
     <div class="flex items-center gap-0.5 pl-1.5" style:padding-left={isMac ? '84px' : undefined}>
+      {#if !isMac}
+        <button
+          type="button"
+          onclick={() => router.navigate('/home')}
+          use:waveTooltip={'AELOKIA — Home'}
+          aria-label="AELOKIA home"
+          class="bar-btn brand-home"
+        >
+          <BrandIcon name="aelokia" size={26} />
+        </button>
+      {/if}
       <button
         type="button"
         onclick={() => windowState.toggleRail()}
@@ -357,7 +368,7 @@
     <div
       bind:this={searchRoot}
       class="relative ml-2"
-      style:width="round(nearest, clamp(140px, 28vw, 300px), var(--lw-px-step, 1px))"
+      style:width="round(nearest, clamp(140px, 28vw, 300px), var(--ak-px-step, 1px))"
       role="search"
       onfocusin={() => (searchFocused = true)}
       onfocusout={(event) => {
@@ -367,10 +378,10 @@
       }}
     >
       <form onsubmit={submitSearch} class="relative flex items-center">
-        <WaveIcon name="search" size={15} class="pointer-events-none absolute left-2 text-[var(--lw-text-tertiary)]" />
+        <WaveIcon name="search" size={15} class="pointer-events-none absolute left-2 text-[var(--ak-text-tertiary)]" />
         <input
           type="search"
-          data-lw="title-search"
+          data-ak="title-search"
           bind:value={searchQuery}
           oncompositionstart={() => (searchComposing = true)}
           oncompositionend={() => (searchComposing = false)}
@@ -381,21 +392,21 @@
           onkeydown={onSearchKeyDown}
           aria-label={t('searchBoxAria', 'Search songs, albums and artists')}
           placeholder={t('searchShort', 'Search')}
-          class="lw-text-field title-search-input"
+          class="ak-text-field title-search-input"
         />
         {#if searchQuery}
           <button
             type="button"
             onclick={() => (searchQuery = '')}
             aria-label={t('searchClear', 'Clear search')}
-            class="absolute right-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--lw-text-tertiary)] hover:text-[var(--lw-text-primary)]"
+            class="absolute right-1 flex h-5 w-5 cursor-pointer items-center justify-center rounded text-[var(--ak-text-tertiary)] hover:text-[var(--ak-text-primary)]"
           >
             <WaveIcon name="close" size={10} />
           </button>
         {:else if !searchFocused}
           <span
             aria-hidden="true"
-            class="pointer-events-none absolute right-2 text-[10px] font-medium tracking-[0.2px] text-[var(--lw-text-tertiary)]/70"
+            class="pointer-events-none absolute right-2 text-[10px] font-medium tracking-[0.2px] text-[var(--ak-text-tertiary)]/70"
           >
             {shortcutMod} F
           </span>
@@ -405,8 +416,8 @@
       <div
         data-open={showSearchSuggestions}
         inert={!showSearchSuggestions}
-        class="lw-popover lw-flyout-surface absolute inset-x-0 top-full z-50 mt-1"
-        style:--lw-popover-origin="top left"
+        class="ak-popover ak-flyout-surface absolute inset-x-0 top-full z-50 mt-1"
+        style:--ak-popover-origin="top left"
       >
         {#each searchHits as hit (hit.key)}
           {@const track = hit.track}
@@ -421,16 +432,16 @@
             >
               <span class="flex h-7 w-7 shrink-0 items-center justify-center">
                 {#if hit.kind === 'recent'}
-                  <WaveIcon name="history" size={15} class="text-[var(--lw-text-secondary)]" />
+                  <WaveIcon name="history" size={15} class="text-[var(--ak-text-secondary)]" />
                 {:else if hit.kind === 'seeAll'}
-                  <WaveIcon name="search" size={15} class="text-[var(--lw-text-secondary)]" />
+                  <WaveIcon name="search" size={15} class="text-[var(--ak-text-secondary)]" />
                 {:else}
                   <Artwork src={hit.art} label={hit.label} size={28} radius={8} circle={hit.kind === 'artist'} />
                 {/if}
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-[13px] leading-tight font-semibold text-[var(--lw-text-primary)]">{hit.label}</span>
-                <span class="mt-0.5 block truncate text-[11.5px] leading-tight text-[var(--lw-text-secondary)]">{hit.sub}</span>
+                <span class="block truncate text-[13px] leading-tight font-semibold text-[var(--ak-text-primary)]">{hit.label}</span>
+                <span class="mt-0.5 block truncate text-[11.5px] leading-tight text-[var(--ak-text-secondary)]">{hit.sub}</span>
               </span>
             </button>
             {#if track}
@@ -495,9 +506,9 @@
           use:waveTooltip={displayName || (settingsStore.ytConnected ? 'YouTube Music connected' : 'YouTube & profile')}
           aria-label={displayName ? `Profile, ${displayName}` : 'YouTube & profile'}
           aria-expanded={profileMenuOpen}
-          class="lw-press flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full p-[2px] hover:bg-[var(--lw-wash-hover)]"
+          class="ak-press flex h-[32px] w-[32px] cursor-pointer items-center justify-center rounded-full p-[2px] hover:bg-[var(--ak-wash-hover)]"
         >
-          <span class="flex h-[26px] w-[26px] items-center justify-center overflow-hidden rounded-full border border-[var(--lw-divider)] bg-[var(--lw-surface-raised)] text-[11px] font-semibold text-[var(--lw-text-primary)]">
+          <span class="flex h-[26px] w-[26px] items-center justify-center overflow-hidden rounded-full border border-[var(--ak-divider)] bg-[var(--ak-surface-raised)] text-[11px] font-semibold text-[var(--ak-text-primary)]">
             <ProfileAvatar src={avatarSrc} initial={initialLetter} />
           </span>
         </button>
@@ -505,44 +516,44 @@
         <div
           data-open={profileMenuOpen}
           inert={!profileMenuOpen}
-          class="lw-popover lw-flyout-surface absolute top-9 right-0 z-50 w-[248px]"
+          class="ak-popover ak-flyout-surface absolute top-9 right-0 z-50 w-[248px]"
         >
           <button
             type="button"
             onclick={openNameEditor}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
-            <WaveIcon name="edit" size={15} class="text-[var(--lw-text-secondary)]" />
+            <WaveIcon name="edit" size={15} class="text-[var(--ak-text-secondary)]" />
             <span class="min-w-0 flex-1 truncate">{settingsStore.displayName.trim() ? `Name: ${settingsStore.displayName.trim()}` : 'Set your name…'}</span>
           </button>
           <button
             type="button"
             onclick={() => avatarFileInput?.click()}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
-            <WaveIcon name="photo" size={15} class="text-[var(--lw-text-secondary)]" />
+            <WaveIcon name="photo" size={15} class="text-[var(--ak-text-secondary)]" />
             <span class="min-w-0 flex-1 truncate">{settingsStore.profilePictureUrl ? 'Change local picture…' : 'Choose local picture…'}</span>
           </button>
           {#if settingsStore.profilePictureUrl}
             <button
               type="button"
               onclick={removeProfilePicture}
-              class="lw-menu-row"
+              class="ak-menu-row"
             >
-              <WaveIcon name="trash" size={15} class="text-[var(--lw-text-secondary)]" />
+              <WaveIcon name="trash" size={15} class="text-[var(--ak-text-secondary)]" />
               <span class="min-w-0 flex-1 truncate">Remove local picture</span>
             </button>
           {/if}
-          <div class="lw-menu-sep"></div>
+          <div class="ak-menu-sep"></div>
           <button
             type="button"
             onclick={() => {
               profileMenuOpen = false;
               router.navigate('/settings/integrations');
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
-            <WaveIcon name="video" size={15} class="text-[var(--lw-text-secondary)]" />
+            <WaveIcon name="video" size={15} class="text-[var(--ak-text-secondary)]" />
             <span class="min-w-0 flex-1 truncate">
               {settingsStore.ytConnected
                 ? settingsStore.ytAccountName
@@ -561,16 +572,16 @@
           use:waveTooltip={'Menu'}
           aria-label="Menu"
           aria-expanded={menuOpen}
-          aria-controls="lw-app-menu"
+          aria-controls="ak-app-menu"
           class="bar-btn"
         >
           <WaveIcon name="more" size={15} />
         </button>
         <div
-          id="lw-app-menu"
+          id="ak-app-menu"
           data-open={menuOpen}
           inert={!menuOpen}
-          class="lw-popover lw-flyout-surface absolute top-9 right-0 z-50 w-[216px]"
+          class="ak-popover ak-flyout-surface absolute top-9 right-0 z-50 w-[216px]"
         >
           <button
             type="button"
@@ -578,20 +589,20 @@
               menuOpen = false;
               router.navigate('/search');
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="search" size={15} />
             <span class="min-w-0 flex-1 truncate">Search</span>
-            <span class="lw-menu-hint">{shortcutMod}+K</span>
+            <span class="ak-menu-hint">{shortcutMod}+K</span>
           </button>
-          <div class="lw-menu-sep"></div>
+          <div class="ak-menu-sep"></div>
           <button
             type="button"
             onclick={() => {
               menuOpen = false;
               router.navigate('/history');
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="history" size={15} />
             <span class="min-w-0 flex-1 truncate">History</span>
@@ -602,19 +613,19 @@
               menuOpen = false;
               router.navigate('/store');
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="plugin" size={15} />
             <span class="min-w-0 flex-1 truncate">Plugins &amp; Themes</span>
           </button>
-          <div class="lw-menu-sep"></div>
+          <div class="ak-menu-sep"></div>
           <button
             type="button"
             onclick={() => {
               menuOpen = false;
               router.navigate('/settings');
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="settings" size={15} />
             <span class="min-w-0 flex-1 truncate">Settings</span>
@@ -667,7 +678,7 @@
   use:dismissDialogOnBackdrop={() => (nameModalOpen = false)}
   onclose={() => (nameModalOpen = false)}
   closedby="any"
-  aria-labelledby="lw-name-dialog-title"
+  aria-labelledby="ak-name-dialog-title"
   class="w-full max-w-[380px]"
 >
   <form
@@ -677,7 +688,7 @@
     }}
     class="space-y-4 p-5"
   >
-    <h1 id="lw-name-dialog-title" class="text-[16px] font-bold">Your name</h1>
+    <h1 id="ak-name-dialog-title" class="text-[16px] font-bold">Your name</h1>
     <Input
       bind:value={nameDraft}
       autofocus
@@ -696,12 +707,18 @@
 <style>
   .title-bar {
     display: flex;
-    height: var(--lw-titlebar-h, 44px);
+    height: var(--ak-titlebar-h, 44px);
     align-items: center;
-    box-shadow: inset 0 -1px 0 0 var(--lw-divider);
-    background: var(--lw-rail-translucent);
+    box-shadow: inset 0 -1px 0 0 var(--ak-divider);
+    background: var(--ak-rail-translucent);
   }
 
+  .brand-home {
+    margin-right: 2px;
+  }
+  .brand-home :global(img), .brand-home :global(image) {
+    filter: drop-shadow(0 0 10px rgba(139, 92, 240, 0.35));
+  }
   .bar-btn {
     display: flex;
     width: 36px;
@@ -710,12 +727,12 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
     transition:
-      background-color var(--lw-motion-fast) ease,
-      color var(--lw-motion-fast) ease,
-      opacity var(--lw-motion-fast) ease;
+      background-color var(--ak-motion-fast) ease,
+      color var(--ak-motion-fast) ease,
+      opacity var(--ak-motion-fast) ease;
   }
 
   .bar-btn:disabled {
@@ -724,12 +741,12 @@
   }
 
   .bar-btn:not(:disabled):hover {
-    background: var(--lw-wash-hover);
-    color: var(--lw-text-primary);
+    background: var(--ak-wash-hover);
+    color: var(--ak-text-primary);
   }
 
   .bar-btn:not(:disabled):active {
-    background: var(--lw-wash-pressed);
+    background: var(--ak-wash-pressed);
     opacity: 0.85;
   }
 
@@ -738,15 +755,15 @@
     align-items: center;
     gap: 2px;
     border-radius: 8px;
-    transition: background-color var(--lw-motion-fast) var(--ease-wave);
+    transition: background-color var(--ak-motion-fast) var(--ease-wave);
   }
 
   .title-search-result-row:hover {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 
   .title-search-result-row.highlighted {
-    background: var(--lw-wash-pressed);
+    background: var(--ak-wash-pressed);
   }
 
   .bar-btn.title-search-result-options {
@@ -756,7 +773,7 @@
     border-radius: 6px;
   }
 
-  /* Look comes from the shared .lw-text-field (app.css); only size lives here. */
+  /* Look comes from the shared .ak-text-field (app.css); only size lives here. */
   .title-search-input {
     width: 100%;
     height: 30px;
@@ -768,21 +785,21 @@
   .win-btn {
     display: flex;
     width: 44px;
-    height: var(--lw-titlebar-h, 44px);
+    height: var(--ak-titlebar-h, 44px);
     align-items: center;
     justify-content: center;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
     transition: background-color 110ms ease, color 110ms ease;
   }
 
   .win-btn:hover {
-    background: var(--lw-wash-hover);
-    color: var(--lw-text-primary);
+    background: var(--ak-wash-hover);
+    color: var(--ak-text-primary);
   }
 
   .win-btn.danger:hover {
-    background: var(--lw-danger);
+    background: var(--ak-danger);
     color: #fff;
   }
 </style>

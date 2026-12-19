@@ -237,7 +237,7 @@
 <dialog
   bind:this={dialogEl}
   closedby="any"
-  data-lw="command-palette"
+  data-ak="command-palette"
   oncancel={(event) => {
     event.preventDefault();
     close();
@@ -251,8 +251,8 @@
   aria-label="Command palette"
   class="command-palette"
 >
-  <div class="palette-search flex shrink-0 items-center gap-2.5 border-b border-[var(--lw-divider)] px-4 py-3">
-    <WaveIcon name="search" size={15} class="text-[var(--lw-text-tertiary)]" />
+  <div class="palette-search flex shrink-0 items-center gap-2.5 border-b border-[var(--ak-divider)] px-4 py-3">
+    <WaveIcon name="search" size={15} class="text-[var(--ak-text-tertiary)]" />
     <!-- svelte-ignore a11y_autofocus -->
     <input
       type="text"
@@ -262,26 +262,26 @@
       onkeydown={onInputKeydown}
       aria-label="Search commands and tracks"
       placeholder="Jump to track, page, or command..."
-      class="palette-input min-w-0 flex-1 bg-transparent text-[13.5px] text-[var(--lw-text-primary)] placeholder:text-[var(--lw-text-tertiary)]"
+      class="palette-input min-w-0 flex-1 bg-transparent text-[13.5px] text-[var(--ak-text-primary)] placeholder:text-[var(--ak-text-tertiary)]"
     />
     <button
       type="button"
       onclick={close}
-      class="cursor-pointer rounded-[6px] px-1.5 py-0.5 text-[11px] font-medium text-[var(--lw-text-tertiary)] hover:bg-[var(--lw-wash-hover)]"
+      class="cursor-pointer rounded-[6px] px-1.5 py-0.5 text-[11px] font-medium text-[var(--ak-text-tertiary)] hover:bg-[var(--ak-wash-hover)]"
     >
       ESC
     </button>
   </div>
 
-  <div bind:this={listEl} use:waveSmoothScroll class="lw-scroll min-h-0 max-h-[340px] px-1.5 pt-1.5 pb-4">
+  <div bind:this={listEl} use:waveSmoothScroll class="ak-scroll min-h-0 max-h-[340px] px-1.5 pt-1.5 pb-4">
     {#if flatEntries.length === 0}
-      <div class="px-3 py-6 text-center text-[12.5px] text-[var(--lw-text-tertiary)]">
+      <div class="px-3 py-6 text-center text-[12.5px] text-[var(--ak-text-tertiary)]">
         No matching commands or tracks.
       </div>
     {:else}
       {#each flatEntries as entry, i (entry.id)}
         {#if i === 0 || flatEntries[i - 1].group !== entry.group}
-          <div class="px-2.5 pt-2 pb-1 text-[9.5px] font-bold tracking-[1px] text-[var(--lw-text-tertiary)] uppercase">
+          <div class="px-2.5 pt-2 pb-1 text-[9.5px] font-bold tracking-[1px] text-[var(--ak-text-tertiary)] uppercase">
             {entry.group}
           </div>
         {/if}
@@ -292,11 +292,11 @@
           onmouseenter={() => (selectedIndex = i)}
           onclick={() => run(entry.action)}
           class="relative flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-1.5 text-left transition-colors duration-[100ms] {active
-            ? 'bg-[var(--lw-wash-hover)] text-[var(--lw-text-primary)]'
-            : 'text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)]'}"
+            ? 'bg-[var(--ak-wash-hover)] text-[var(--ak-text-primary)]'
+            : 'text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)]'}"
         >
           {#if active}
-            <span class="h-3.5 w-[2.5px] shrink-0 rounded-full bg-[var(--lw-accent)]"></span>
+            <span class="h-3.5 w-[2.5px] shrink-0 rounded-full bg-[var(--ak-accent)]"></span>
           {:else}
             <span class="w-[2.5px] shrink-0"></span>
           {/if}
@@ -304,13 +304,13 @@
           {#if entry.group === 'Tracks'}
             <Artwork src={entry.art ?? ''} label={entry.label} artist={entry.artist} album={entry.album} kind="track" size={30} radius={6} />
             <div class="min-w-0 flex-1">
-              <div class="truncate text-[13px] font-medium text-[var(--lw-text-primary)]">{entry.label}</div>
+              <div class="truncate text-[13px] font-medium text-[var(--ak-text-primary)]">{entry.label}</div>
               {#if entry.subtitle}
-                <div class="truncate text-[11px] text-[var(--lw-text-tertiary)]">{entry.subtitle}</div>
+                <div class="truncate text-[11px] text-[var(--ak-text-tertiary)]">{entry.subtitle}</div>
               {/if}
             </div>
           {:else}
-            <WaveIcon name={entry.icon ?? 'terminal'} size={14} class={active ? 'text-[var(--lw-accent-ink)]' : 'text-[var(--lw-text-tertiary)]'} />
+            <WaveIcon name={entry.icon ?? 'terminal'} size={14} class={active ? 'text-[var(--ak-accent-ink)]' : 'text-[var(--ak-text-tertiary)]'} />
             <span class="flex-1 truncate text-[13px]">{entry.label}</span>
           {/if}
         </button>
@@ -321,19 +321,19 @@
 
 <style>
   .command-palette {
-    --lw-dialog-entry-transform: scale(calc(1 - 0.04 * var(--lw-motion-factor)));
+    --ak-dialog-entry-transform: scale(calc(1 - 0.04 * var(--ak-motion-factor)));
     position: fixed;
     inset: 0;
-    width: round(nearest, min(460px, calc(100% - 32px)), var(--lw-px-step, 1px));
+    width: round(nearest, min(460px, calc(100% - 32px)), var(--ak-px-step, 1px));
     height: fit-content;
     margin: auto;
     overflow: hidden;
     flex-direction: column;
-    border-radius: var(--lw-radius-menu);
-    border: 1px solid var(--lw-outline);
-    background: var(--lw-surface-raised);
-    color: var(--lw-text-primary);
-    box-shadow: var(--lw-shadow-modal);
+    border-radius: var(--ak-radius-menu);
+    border: 1px solid var(--ak-outline);
+    background: var(--ak-surface-raised);
+    color: var(--ak-text-primary);
+    box-shadow: var(--ak-shadow-modal);
   }
 
   .command-palette[open] { display: flex; }

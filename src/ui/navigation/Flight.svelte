@@ -9,6 +9,6 @@
   let { class: className = '', children }: Props = $props();
 </script>
 
-<div class="lw-enter {className}" style:--lw-rise="8px" style:--lw-delay="0ms">
+<div class="ak-enter {className}" style:--ak-rise="8px" style:--ak-delay="0ms">
   {@render children()}
 </div>

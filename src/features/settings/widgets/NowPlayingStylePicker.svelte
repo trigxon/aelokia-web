@@ -5,7 +5,7 @@
 
   function selectStyle(id: (typeof NOW_PLAYING_STYLES)[number]['id']) {
     settingsStore.nowPlayingStyle = id;
-    settingsStore.saveStringPref('lw_now_playing_style', id);
+    settingsStore.saveStringPref('ak_now_playing_style', id);
   }
 </script>
 
@@ -21,8 +21,8 @@
       <!-- 16:10 schematic miniature matching now_playing_style_picker.dart -->
       <div
         class="relative aspect-[16/10] w-full overflow-hidden rounded-[10px] border transition-colors duration-150 {selected
-          ? 'border-[1.5px] border-[var(--lw-accent)]'
-          : 'border-[var(--lw-divider)] group-hover:border-[var(--lw-accent)]/50'}"
+          ? 'border-[1.5px] border-[var(--ak-accent)]'
+          : 'border-[var(--ak-divider)] group-hover:border-[var(--ak-accent)]/50'}"
       >
         {#if style.id === 'fullBleed'}
           <!-- 1. Full Bleed schematic: continuous edge-to-edge ambient canvas melting into right lyrics -->
@@ -85,7 +85,7 @@
                 <span class="mt-1 h-[3.5px] w-[46px] rounded-full bg-white/85"></span>
                 <span class="mt-[3px] h-[2.5px] w-[30px] rounded-full bg-white/42"></span>
                 <div class="mt-1 flex items-center gap-[3px]">
-                  <span class="h-[4px] w-[4px] rounded-full bg-[var(--lw-accent)]"></span>
+                  <span class="h-[4px] w-[4px] rounded-full bg-[var(--ak-accent)]"></span>
                   <span class="h-[2px] w-[22px] rounded-full bg-white/30"></span>
                 </div>
                 <span class="mt-1 h-[2.5px] w-[50px] rounded-full bg-white/18"></span>
@@ -101,16 +101,16 @@
         {/if}
 
         {#if selected}
-          <span class="absolute right-1.5 bottom-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--lw-accent)] text-[var(--lw-on-accent)]">
+          <span class="absolute right-1.5 bottom-1.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[var(--ak-accent)] text-[var(--ak-on-accent)]">
             <WaveIcon name="check" size={10} />
           </span>
         {/if}
       </div>
 
-      <div class="mt-2 truncate text-[13px] font-semibold text-[var(--lw-text-primary)]">
+      <div class="mt-2 truncate text-[13px] font-semibold text-[var(--ak-text-primary)]">
         {style.label}
       </div>
-      <div class="mt-0.5 line-clamp-2 text-[11px] leading-[1.28] text-[var(--lw-text-tertiary)]">
+      <div class="mt-0.5 line-clamp-2 text-[11px] leading-[1.28] text-[var(--ak-text-tertiary)]">
         {style.description}
       </div>
     </button>
@@ -121,9 +121,9 @@
   .np-mini-fullbleed {
     background: linear-gradient(
       90deg,
-      color-mix(in srgb, #1a1d26 54%, var(--lw-accent)) 0%,
-      color-mix(in srgb, #181b24 68%, var(--lw-accent)) 34%,
-      color-mix(in srgb, #141720 85%, var(--lw-accent)) 58%,
+      color-mix(in srgb, #1a1d26 54%, var(--ak-accent)) 0%,
+      color-mix(in srgb, #181b24 68%, var(--ak-accent)) 34%,
+      color-mix(in srgb, #141720 85%, var(--ak-accent)) 58%,
       #12151e 82%,
       #10131b 100%
     );
@@ -132,8 +132,8 @@
   .np-mini-aura {
     background: radial-gradient(
       circle at 32% 50%,
-      color-mix(in srgb, var(--lw-accent) 32%, transparent) 0%,
-      color-mix(in srgb, var(--lw-accent) 10%, transparent) 55%,
+      color-mix(in srgb, var(--ak-accent) 32%, transparent) 0%,
+      color-mix(in srgb, var(--ak-accent) 10%, transparent) 55%,
       transparent 100%
     );
   }
@@ -141,7 +141,7 @@
   .np-mini-minimal {
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, #1a1e28 84%, var(--lw-accent)) 0%,
+      color-mix(in srgb, #1a1e28 84%, var(--ak-accent)) 0%,
       #12151e 100%
     );
   }
@@ -149,7 +149,7 @@
   .np-mini-old {
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, #1b1e2a 86%, var(--lw-accent)) 0%,
+      color-mix(in srgb, #1b1e2a 86%, var(--ak-accent)) 0%,
       #11141c 100%
     );
   }
@@ -157,13 +157,13 @@
   .np-mini-cover {
     background: linear-gradient(
       135deg,
-      color-mix(in srgb, #2a2f3d 58%, var(--lw-accent)) 0%,
-      color-mix(in srgb, #1e222e 84%, var(--lw-accent)) 100%
+      color-mix(in srgb, #2a2f3d 58%, var(--ak-accent)) 0%,
+      color-mix(in srgb, #1e222e 84%, var(--ak-accent)) 100%
     );
   }
 
   .np-mini-accent-dot {
-    background: color-mix(in srgb, var(--lw-accent) 30%, transparent);
-    border: 0.6px solid color-mix(in srgb, var(--lw-accent) 60%, transparent);
+    background: color-mix(in srgb, var(--ak-accent) 30%, transparent);
+    border: 0.6px solid color-mix(in srgb, var(--ak-accent) 60%, transparent);
   }
 </style>

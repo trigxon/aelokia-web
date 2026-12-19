@@ -38,7 +38,7 @@ export const miscCommands = {
   },
 
   async prefsRemove(args: { key: string }): Promise<void> {
-    prefs.remove(args.key.replace(/^lw_/, '').replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase()));
+    prefs.remove(args.key.replace(/^ak_/, '').replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase()));
   },
 
   /* ─── language ─────────────────────────────────────────────── */

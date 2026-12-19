@@ -116,8 +116,8 @@
 </script>
 
 <div>
-  <div class="text-[13.5px] font-semibold text-[var(--lw-text-primary)]">Backup</div>
-  <p class="mt-1 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+  <div class="text-[13.5px] font-semibold text-[var(--ak-text-primary)]">Backup</div>
+  <p class="mt-1 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
     Playlists, listening stats, music history, hidden recommendations, home layout and settings. Accounts, cookies and keys are never included.
   </p>
 
@@ -139,7 +139,7 @@
   </div>
 
   {#if status}
-    <p class="mt-2 text-[12px] text-[var(--lw-text-secondary)]">{status}</p>
+    <p class="mt-2 text-[12px] text-[var(--ak-text-secondary)]">{status}</p>
   {/if}
 </div>
 
@@ -148,10 +148,10 @@
   closedby="any"
   use:dismissDialogOnBackdrop={() => overwriteDialog?.close()}
   aria-label="Import backup"
-  class="w-[min(440px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(440px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <h2 class="text-[18px] font-semibold">Import backup</h2>
-  <p class="mt-2 text-[13px] leading-relaxed text-[var(--lw-text-secondary)]">
+  <p class="mt-2 text-[13px] leading-relaxed text-[var(--ak-text-secondary)]">
     These playlists are newer on this device and will be kept unless you overwrite them: {newerPlaylistNames}
   </p>
   <div class="mt-5 flex justify-end gap-2">

@@ -254,7 +254,7 @@
     ctx.restore();
 
     // 3. Title + Artist next to cover
-    const fontStack = getComputedStyle(document.documentElement).getPropertyValue('--lw-font-family') || 'Segoe UI, sans-serif';
+    const fontStack = getComputedStyle(document.documentElement).getPropertyValue('--ak-font-family') || 'Segoe UI, sans-serif';
     const metaX = 36 + 112 + 18;
     const metaW = 540 - 36 - metaX;
 
@@ -336,13 +336,13 @@
   use:dismissDialogOnBackdrop={onClose}
   onclose={onClose}
   aria-labelledby="share-lyric-title"
-  class="w-[min(520px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(520px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <h2 id="share-lyric-title" class="text-[18px] font-semibold">Lyrics card</h2>
 
   <!-- Live 1:1 Square Card Preview -->
   <div
-    class="mt-4 aspect-square w-full overflow-hidden rounded-[10px] p-7 shadow-[var(--lw-shadow-flyout)]"
+    class="mt-4 aspect-square w-full overflow-hidden rounded-[10px] p-7 shadow-[var(--ak-shadow-flyout)]"
     style:background={`linear-gradient(135deg, ${selectedStyle.top}, ${selectedStyle.bottom})`}
     style:color={selectedStyle.text}
   >
@@ -383,7 +383,7 @@
         class="h-7 w-7 cursor-pointer rounded-full transition"
         style:background={`linear-gradient(135deg, ${s.top}, ${s.bottom})`}
         style:border={isSelected
-          ? '2.5px solid var(--lw-accent)'
+          ? '2.5px solid var(--ak-accent)'
           : '1px solid rgba(128,128,128,0.28)'}
       ></button>
     {/each}

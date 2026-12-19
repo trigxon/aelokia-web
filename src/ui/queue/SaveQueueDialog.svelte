@@ -102,20 +102,20 @@
         <span class="save-dialog-icon" aria-hidden="true"><WaveIcon name="playlists" size={22} /></span>
         <div>
           <h2 id={id + '-title'}>Add queue to playlist</h2>
-          <p class="mt-1 text-[12.5px] text-[var(--lw-text-secondary)]">
+          <p class="mt-1 text-[12.5px] text-[var(--ak-text-secondary)]">
             Save {dedupedTracks.length} track{dedupedTracks.length === 1 ? '' : 's'} into a new playlist or add to an existing one.
           </p>
         </div>
       </header>
 
-      <div class="mb-2 text-[10px] font-bold tracking-[0.9px] text-[var(--lw-text-tertiary)] uppercase">
+      <div class="mb-2 text-[10px] font-bold tracking-[0.9px] text-[var(--ak-text-tertiary)] uppercase">
         New playlist
       </div>
       <div class="flex items-center gap-2">
         <!-- svelte-ignore a11y_autofocus -->
         <input
           id={id + '-title-input'}
-          class="lw-text-field h-[34px] min-w-0 flex-1 rounded-[10px] px-3 text-[13.5px]"
+          class="ak-text-field h-[34px] min-w-0 flex-1 rounded-[10px] px-3 text-[13.5px]"
           bind:value={title}
           placeholder="Playlist name"
           disabled={saving}
@@ -127,12 +127,12 @@
       </div>
 
       {#if editableTargets.length > 0}
-        <div class="mt-4 mb-2 text-[10px] font-bold tracking-[0.9px] text-[var(--lw-text-tertiary)] uppercase">
+        <div class="mt-4 mb-2 text-[10px] font-bold tracking-[0.9px] text-[var(--ak-text-tertiary)] uppercase">
           Add to existing ({editableTargets.length})
         </div>
         <div
           use:waveSmoothScroll
-          class="lw-scroll max-h-[210px] overflow-y-auto rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)]/55 p-1"
+          class="ak-scroll max-h-[210px] overflow-y-auto rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)]/55 p-1"
         >
           {#each editableTargets as playlist (playlist.id)}
             {@const newCount = countNewTracksForPlaylist(playlist, dedupedTracks, (tid) => libraryStore.trackById(tid))}
@@ -141,12 +141,12 @@
               type="button"
               disabled={saving}
               onclick={() => pickExisting(playlist)}
-              class="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors hover:bg-[var(--lw-wash-hover)] disabled:cursor-default disabled:opacity-50"
+              class="flex w-full cursor-pointer items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left transition-colors hover:bg-[var(--ak-wash-hover)] disabled:cursor-default disabled:opacity-50"
             >
-              <span class="shrink-0 text-[var(--lw-text-secondary)]"><WaveIcon name="playlists" size={15} /></span>
+              <span class="shrink-0 text-[var(--ak-text-secondary)]"><WaveIcon name="playlists" size={15} /></span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-[13px] font-semibold text-[var(--lw-text-primary)]">{playlist.name}</span>
-                <span class="block truncate text-[11.5px] text-[var(--lw-text-secondary)]">
+                <span class="block truncate text-[13px] font-semibold text-[var(--ak-text-primary)]">{playlist.name}</span>
+                <span class="block truncate text-[11.5px] text-[var(--ak-text-secondary)]">
                   {playlist.trackIds.length} {trackWord} · {newCount === 0 ? 'already added' : `+${newCount} new`}
                 </span>
               </span>
@@ -155,7 +155,7 @@
         </div>
       {/if}
 
-      {#if error}<p class="mt-3 text-[12px] text-[var(--lw-danger)]" role="alert">{error}</p>{/if}
+      {#if error}<p class="mt-3 text-[12px] text-[var(--ak-danger)]" role="alert">{error}</p>{/if}
     </div>
 
     <div class="save-dialog-actions">
@@ -166,10 +166,10 @@
 
 <style>
   .save-queue-dialog {
-    width: round(nearest, min(440px, calc(100vw - 32px)), var(--lw-px-step, 1px));
+    width: round(nearest, min(440px, calc(100vw - 32px)), var(--ak-px-step, 1px));
   }
   .save-dialog-body {
-    padding: 22px round(nearest, clamp(18px, 5vw, 24px), var(--lw-px-step, 1px)) 18px;
+    padding: 22px round(nearest, clamp(18px, 5vw, 24px), var(--ak-px-step, 1px)) 18px;
   }
   .save-dialog-heading {
     display: flex;
@@ -183,10 +183,10 @@
     width: 42px;
     height: 42px;
     place-items: center;
-    border: 1px solid var(--lw-outline-soft);
+    border: 1px solid var(--ak-outline-soft);
     border-radius: 10px;
-    background: color-mix(in srgb, var(--lw-accent) 16%, var(--lw-surface-raised));
-    color: var(--lw-text-primary);
+    background: color-mix(in srgb, var(--ak-accent) 16%, var(--ak-surface-raised));
+    color: var(--ak-text-primary);
   }
   .save-dialog-heading h2 {
     font-size: 20px;
@@ -198,8 +198,8 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    padding: 12px round(nearest, clamp(18px, 5vw, 24px), var(--lw-px-step, 1px));
-    border-top: 1px solid var(--lw-divider);
-    background: color-mix(in srgb, var(--lw-surface) 40%, var(--lw-surface-raised));
+    padding: 12px round(nearest, clamp(18px, 5vw, 24px), var(--ak-px-step, 1px));
+    border-top: 1px solid var(--ak-divider);
+    background: color-mix(in srgb, var(--ak-surface) 40%, var(--ak-surface-raised));
   }
 </style>

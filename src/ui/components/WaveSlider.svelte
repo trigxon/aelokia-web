@@ -115,9 +115,9 @@
   .wave-hslider {
     --slider-track-size: 3px;
     --slider-thumb-size: 10px;
-    --slider-track-color: var(--lw-outline);
-    --slider-fill-color: var(--lw-text-primary);
-    --slider-thumb-color: var(--lw-text-primary);
+    --slider-track-color: var(--ak-outline);
+    --slider-fill-color: var(--ak-text-primary);
+    --slider-thumb-color: var(--ak-text-primary);
     --slider-frac: 0;
     position: relative;
     display: flex;
@@ -199,7 +199,7 @@
   }
 
   .wave-hslider:has(.wave-slider:focus-visible) {
-    outline: 2px solid var(--lw-focus-ring);
+    outline: 2px solid var(--ak-focus-ring);
     outline-offset: 4px;
     border-radius: 4px;
   }
@@ -223,7 +223,7 @@
     width: 4px;
     height: 100%;
     border-radius: 999px;
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 
   .vslider-zero {
@@ -232,7 +232,7 @@
     width: 12px;
     height: 1px;
     transform: translate(-50%, 0.5px);
-    background: var(--lw-text-tertiary);
+    background: var(--ak-text-tertiary);
     pointer-events: none;
   }
 
@@ -241,7 +241,7 @@
     left: 0;
     right: 0;
     border-radius: 999px;
-    background: var(--lw-accent-ink);
+    background: var(--ak-accent-ink);
   }
 
   .vslider-thumb {
@@ -251,9 +251,9 @@
     height: 8px;
     transform: translateX(-50%);
     border-radius: 4px;
-    background: var(--lw-text-primary);
+    background: var(--ak-text-primary);
     box-shadow:
-      0 0 0 1.5px var(--lw-surface),
+      0 0 0 1.5px var(--ak-surface),
       0 1px 4px rgba(0, 0, 0, 0.4);
     pointer-events: none;
     transition: transform 110ms var(--ease-wave);
@@ -278,7 +278,7 @@
   }
 
   .wave-vslider:has(.vslider-input:focus-visible) {
-    outline: 2px solid var(--lw-focus-ring);
+    outline: 2px solid var(--ak-focus-ring);
     outline-offset: 2px;
     border-radius: 6px;
   }

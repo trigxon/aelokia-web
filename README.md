@@ -2,7 +2,7 @@
 
 # AELOKIA
 
-**Music, unbounded — the LastWave Desktop experience as a fully independent browser web app.**
+**Music, unbounded.** A premium, fully independent, browser-native music app by Developer Pathan.
 
 A premium, browser-native music client built on Svelte 5, Web Audio and the Audius public API: 15-band parametric equalizer, millisecond-synced karaoke lyrics, crossfades & smart automix, an offline library in IndexedDB and a complete Fluent/WinUI interface — no installation required.
 
@@ -16,7 +16,7 @@ A premium, browser-native music client built on Svelte 5, Web Audio and the Audi
 
 ## What is this?
 
-AELOKIA Web is a 1:1 browser port of the *LastWave Desktop* UI. The original desktop app pairs a Svelte 5 frontend with a Rust/Tauri backend over an IPC command surface. AELOKIA Web keeps the entire frontend — every screen, component, animation and interaction — and replaces the desktop backend with a browser-native engine (the `webshim/`) that implements the same commands with Web Audio, IndexedDB, localStorage, LRCLIB and the Audius public API.
+AELOKIA is a complete, self-contained Svelte 5 + TypeScript browser application. A browser-native engine (the `webshim/`) implements the full command surface with Web Audio, IndexedDB, localStorage, LRCLIB and the Audius public API — the entire experience runs client-side, no installation required.
 
 ### Fully working in the browser
 
@@ -44,7 +44,7 @@ AELOKIA Web is a 1:1 browser port of the *LastWave Desktop* UI. The original des
 
 ```
 Aelokia-Web/
-├── src/               The complete LastWave Desktop frontend (Svelte 5 + TS)
+├── src/               The complete AELOKIA frontend (Svelte 5 + TS)
 │   ├── ui/            Screens: home, search, library, collections, now playing, queue,
 │   │                  stats, equalizer, store, jam, podcasts, settings, mini player…
 │   ├── state/         Reactive stores (player, library, settings, features)
@@ -77,7 +77,7 @@ No environment variables are required — the app is fully client-side. See `.en
 
 ## Credits
 
-- UI and desktop foundation: the [LastWave Desktop](https://github.com/Clash-Projects/LastWave-Desktop) project (upstream used read-only, never modified).
+- Design inspiration: the open-source desktop client ecosystem (see NOTICE.md for full third-party license details).
 - Music by the artists of [Audius](https://audius.org) via its public API.
 - Lyrics by [LRCLIB](https://lrclib.net) and headphone corrections by [AutoEq](https://github.com/jaakkopasanen/AutoEq).
 

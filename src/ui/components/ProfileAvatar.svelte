@@ -59,5 +59,5 @@
 {:else if initial}
   {initial}
 {:else}
-  <WaveIcon name="contact" size={13} class="text-[var(--lw-text-secondary)]" />
+  <WaveIcon name="contact" size={13} class="text-[var(--ak-text-secondary)]" />
 {/if}

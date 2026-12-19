@@ -2,7 +2,7 @@ import { untrack } from 'svelte';
 import { ipcInvoke, isTauriRuntime } from '$src/lib/ipc';
 import { featuresStore } from '$src/state/features.svelte';
 import { APP_VERSION, isVersionAtLeast } from './version';
-import { installLastWaveApi } from './api';
+import { installAelokiaApi } from './api';
 import { BUILTIN_PLUGINS } from './builtins';
 import {
   normalizeAuthorObject,
@@ -32,7 +32,7 @@ import { uiSlots } from './uiSlots.svelte';
 
 const VALID_TYPES = new Set<PluginType>(['palette', 'theme', 'snippet', 'widget']);
 const SUPPORTED_API_VERSION = 1;
-const AUTO_UPDATE_KEY = 'lw_plugins_auto_update';
+const AUTO_UPDATE_KEY = 'ak_plugins_auto_update';
 const REGISTRY_PRIMARY_URL =
   'https://raw.githubusercontent.com/trigxon/aelokia-web/main/plugins/registry.json';
 const REGISTRY_FALLBACK_URL =
@@ -295,7 +295,7 @@ class PluginManager {
   async init() {
     if (this.initialized) return;
     this.initialized = true;
-    installLastWaveApi();
+    installAelokiaApi();
 
     const byId = new Map<string, PluginRecord>();
     for (const b of BUILTIN_PLUGINS) byId.set(b.manifest.id, { ...b });
@@ -452,10 +452,10 @@ class PluginManager {
       const id = p.manifest.id;
       if (!activeIds.has(id) || this.scriptCleanups.has(id) || !p.scriptCode) continue;
       try {
-        const fn = new Function('LastWave', 'pluginId', p.scriptCode);
+        const fn = new Function('Aelokia', 'pluginId', p.scriptCode);
         // Untracked: script start-up reads app state and must not become a dependency of whatever
         // effect triggered this sync.
-        const maybeCleanup = untrack(() => fn(window.LastWave, id));
+        const maybeCleanup = untrack(() => fn(window.Aelokia, id));
         this.scriptCleanups.set(id, typeof maybeCleanup === 'function' ? maybeCleanup : () => {});
       } catch (err) {
         console.error('[AELOKIA] Plugin script execution error:', id, err);

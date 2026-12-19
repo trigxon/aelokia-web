@@ -50,7 +50,7 @@
 </script>
 
 {#if track}
-  <div class="relative h-full w-full overflow-hidden" class:lw-dark-stage={fullscreenVideo}>
+  <div class="relative h-full w-full overflow-hidden" class:ak-dark-stage={fullscreenVideo}>
     <!-- 0. Full-Stage Color-Adaptive Ambient Backdrop -->
     {#if active}
       <AmbientStage artworkUrl={ambientArtworkUrl} />
@@ -66,7 +66,7 @@
         top: 0;
         bottom: 0;
         left: 0;
-        width: round(nearest, clamp(240px, max(44%, 96vh), 52%), var(--lw-px-step, 1px));
+        width: round(nearest, clamp(240px, max(44%, 96vh), 52%), var(--ak-px-step, 1px));
         -webkit-mask-image: linear-gradient(
           to right,
           #fff 0%,
@@ -150,7 +150,7 @@
     {#if !hideLyricsPane}
       <div
         class="absolute top-0 right-0 bottom-0 z-10 flex flex-col pt-[56px] pr-[36px] pb-[24px] pl-[20px]"
-        style="left: round(nearest, min(44%, clamp(240px, max(44%, 96vh), 52%) * 0.90), var(--lw-px-step, 1px));"
+        style="left: round(nearest, min(44%, clamp(240px, max(44%, 96vh), 52%) * 0.90), var(--ak-px-step, 1px));"
       >
         <div class="h-full min-h-0 flex-1 overflow-hidden">
           <KaraokeLyricsView fontSize={34} showHeaderControls={false} overVideo={fullscreenVideo} {active} />
@@ -158,10 +158,10 @@
       </div>
     {:else if !fullscreenVideo && lyricsVisible && lyricsMissing}
       <div
-        class="lw-player-controls pointer-events-none absolute inset-x-0 bottom-24 z-10 flex justify-center"
+        class="ak-player-controls pointer-events-none absolute inset-x-0 bottom-24 z-10 flex justify-center"
         data-idle={immersiveState.controlsIdle}
       >
-        <span class="text-[14px] font-medium tracking-[-0.1px] text-[var(--lw-text-secondary)]">
+        <span class="text-[14px] font-medium tracking-[-0.1px] text-[var(--ak-text-secondary)]">
           {isInstrumental ? 'Instrumental' : 'Lyrics not found'}
         </span>
       </div>
@@ -170,7 +170,7 @@
     <!-- 3. Top-Left Exit Fullscreen button (only in immersive fullscreen, fades on idle) -->
     {#if immersiveState.isImmersive}
       <div
-        class="lw-player-controls absolute top-[18px] left-[20px] z-30"
+        class="ak-player-controls absolute top-[18px] left-[20px] z-30"
         data-idle={immersiveState.controlsIdle}
       >
         <button
@@ -181,7 +181,7 @@
             immersiveState.ping();
             void immersiveState.setImmersive(false);
           }}
-          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] text-[var(--lw-text-primary)] transition hover:bg-[var(--lw-wash-hover)]"
+          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] text-[var(--ak-text-primary)] transition hover:bg-[var(--ak-wash-hover)]"
         >
           <WaveIcon name="chevronLeft" size={15} />
         </button>
@@ -190,7 +190,7 @@
 
     <!-- 4. Unified Top-Right Control Bar (fades on idle) -->
     <div
-      class="lw-player-controls absolute top-[18px] right-[20px] z-30"
+      class="ak-player-controls absolute top-[18px] right-[20px] z-30"
       data-idle={immersiveState.controlsIdle}
     >
       <NowPlayingOverflowMenu showAmbientToggle={false} {lyricsVisible} {onToggleLyrics} />

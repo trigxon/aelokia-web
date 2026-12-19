@@ -1,3 +1,4 @@
+import { track as trackEvent } from '$src/lib/beacon';
 import { featuresStore } from '$src/state/features.svelte';
 import { libraryStore } from '$src/state/library.svelte';
 import { playerStore } from '$src/state/player.svelte';
@@ -32,6 +33,7 @@ export function toggleTrackLike(track: Track) {
 }
 
 export function downloadTrack(track: Track) {
+  trackEvent('download', { track: track.title, artist: track.artist });
   libraryStore.enqueueDownload(track);
   featuresStore.showToast({
     title: 'Saved for offline playback',

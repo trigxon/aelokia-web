@@ -37,14 +37,14 @@ export function startPixelGrid(root: HTMLElement = document.documentElement) {
   let ownsOverride = false;
 
   const apply = () => {
-    const zoom = parseFloat(root.style.getPropertyValue('--lw-ui-scale')) || 1;
+    const zoom = parseFloat(root.style.getPropertyValue('--ak-ui-scale')) || 1;
     if (!ownsOverride || baseSpacing === null) {
       baseSpacing = parseFloat(getComputedStyle(root).getPropertyValue('--spacing')) || 4;
     }
     const scale = Math.round(window.devicePixelRatio * zoom * 1000) / 1000;
     const step = snapSpacingStep(baseSpacing, scale);
     const pxStep = `${wholePixelStep(scale)}px`;
-    if (root.style.getPropertyValue('--lw-px-step') !== pxStep) root.style.setProperty('--lw-px-step', pxStep);
+    if (root.style.getPropertyValue('--ak-px-step') !== pxStep) root.style.setProperty('--ak-px-step', pxStep);
     const next = step === null ? '' : `${step}px`;
     // Only write on change: the style attribute is also what we observe.
     if (root.style.getPropertyValue('--spacing') !== next) {
@@ -60,7 +60,7 @@ export function startPixelGrid(root: HTMLElement = document.documentElement) {
     mq.addEventListener('change', () => { apply(); watchDpr(); }, { once: true });
   };
 
-  // UI scale is written as --lw-ui-scale on <html>'s style attribute.
+  // UI scale is written as --ak-ui-scale on <html>'s style attribute.
   new MutationObserver(apply).observe(root, { attributes: true, attributeFilter: ['style'] });
   watchDpr();
   apply();

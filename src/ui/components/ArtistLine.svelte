@@ -14,13 +14,13 @@
   }
 </script>
 
-<span class="truncate text-[12px] text-[var(--lw-text-secondary)] {className}">
+<span class="truncate text-[12px] text-[var(--ak-text-secondary)] {className}">
   {#each artists as name, i (`${name}-${i}`)}
     {#if i > 0}<span>, </span>{/if}
     <button
       type="button"
       onclick={(e) => openArtist(name, e)}
-      class="cursor-pointer transition-colors duration-[120ms] hover:text-[var(--lw-text-primary)] hover:underline"
+      class="cursor-pointer transition-colors duration-[120ms] hover:text-[var(--ak-text-primary)] hover:underline"
     >
       {name}
     </button>

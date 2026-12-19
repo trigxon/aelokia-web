@@ -11,7 +11,7 @@ const src = stripTypeScriptTypes(readFileSync(new URL('./lyricAdapter.ts', impor
   /^import[\s\S]*?from ['"][^'"]+['"];?\r?\n/gm,
   '',
 );
-const file = join(mkdtempSync(join(tmpdir(), 'lw-lyrics-')), 'lyricAdapter.mjs');
+const file = join(mkdtempSync(join(tmpdir(), 'ak-lyrics-')), 'lyricAdapter.mjs');
 writeFileSync(file, src);
 const { withStanzaBreaks, romanizedWordsForKaraoke } = await import(pathToFileURL(file).href);
 

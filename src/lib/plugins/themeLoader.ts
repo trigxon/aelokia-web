@@ -1,6 +1,6 @@
-const PALETTE_STYLE_ID = 'lw-active-palette';
-const THEME_STYLE_ID = 'lw-active-theme';
-const SNIPPETS_STYLE_ID = 'lw-active-snippets';
+const PALETTE_STYLE_ID = 'ak-active-palette';
+const THEME_STYLE_ID = 'ak-active-theme';
+const SNIPPETS_STYLE_ID = 'ak-active-snippets';
 
 function setStyleTag(id: string, css: string | null) {
   let el = document.getElementById(id) as HTMLStyleElement | null;
@@ -34,7 +34,7 @@ export function parsePaletteTokens(raw: string | null | undefined): Record<strin
     try {
       const parsed = JSON.parse(trimmed) as Record<string, unknown>;
       for (const [key, val] of Object.entries(parsed)) {
-        if (typeof val === 'string' && /^--lw-[a-z0-9-]+$/i.test(key) && !/[;{}<>]/.test(val)) {
+        if (typeof val === 'string' && /^--ak-[a-z0-9-]+$/i.test(key) && !/[;{}<>]/.test(val)) {
           out[key] = val.trim();
         }
       }
@@ -43,7 +43,7 @@ export function parsePaletteTokens(raw: string | null | undefined): Record<strin
     }
     return out;
   }
-  const regex = /(--lw-[a-z0-9-]+)\s*:\s*([^;{}<>]+);/gi;
+  const regex = /(--ak-[a-z0-9-]+)\s*:\s*([^;{}<>]+);/gi;
   let match: RegExpExecArray | null;
   while ((match = regex.exec(trimmed)) !== null) {
     out[match[1]] = match[2].trim();
@@ -60,20 +60,20 @@ export function compilePaletteContent(raw: string | null | undefined): string | 
   const parsed = parsePaletteTokens(trimmed);
   const lines = Object.entries(parsed).map(([key, val]) => `  ${key}: ${val};`);
   if (lines.length === 0) return null;
-  if (parsed['--lw-surface-raised'] && !parsed['--lw-bg-elevated']) {
-    lines.push(`  --lw-bg-elevated: var(--lw-surface-raised);`);
+  if (parsed['--ak-surface-raised'] && !parsed['--ak-bg-elevated']) {
+    lines.push(`  --ak-bg-elevated: var(--ak-surface-raised);`);
   }
-  if (parsed['--lw-bg'] && !parsed['--lw-bg-base']) {
-    lines.push(`  --lw-bg-base: var(--lw-bg);`);
+  if (parsed['--ak-bg'] && !parsed['--ak-bg-base']) {
+    lines.push(`  --ak-bg-base: var(--ak-bg);`);
   }
   return `:root {\n${lines.join('\n')}\n}`;
 }
 
 export function extractPaletteSwatch(raw: string | null | undefined): [string, string, string] | undefined {
   const parsed = parsePaletteTokens(raw);
-  const bg = parsed['--lw-bg'] ?? parsed['--lw-bg-base'];
-  const surface = parsed['--lw-surface-raised'] ?? parsed['--lw-bg-elevated'] ?? parsed['--lw-surface'];
-  const accent = parsed['--lw-accent'];
+  const bg = parsed['--ak-bg'] ?? parsed['--ak-bg-base'];
+  const surface = parsed['--ak-surface-raised'] ?? parsed['--ak-bg-elevated'] ?? parsed['--ak-surface'];
+  const accent = parsed['--ak-accent'];
   if (bg && surface && accent) {
     return [bg, surface, accent];
   }

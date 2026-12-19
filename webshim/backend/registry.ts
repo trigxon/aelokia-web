@@ -1,7 +1,7 @@
 /**
  * Command router — the browser equivalent of Tauri's `invoke_handler`.
  * Backend modules register handlers for the exact command names the
- * LastWave Desktop Rust backend exposed; the frontend stays untouched.
+ * backend command surface exposed; the frontend stays untouched.
  *
  * Unknown commands resolve to `null` (the same value the desktop IPC layer
  * returns when a backend capability is absent), so the UI degrades gracefully

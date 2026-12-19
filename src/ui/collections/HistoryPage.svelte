@@ -133,7 +133,7 @@
     {/snippet}
   </CommandBar>
   {#if loadError}
-    <div role="alert" class="text-[13px] text-[var(--lw-warn)]">{loadError}</div>
+    <div role="alert" class="text-[13px] text-[var(--ak-warn)]">{loadError}</div>
   {/if}
   {#if tracks.length === 0 && loadError}
     <States icon="history" title="Could not load listening history" description="Refresh to retry, or reconnect in Settings if your session expired." />

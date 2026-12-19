@@ -283,7 +283,7 @@
   .playlists-page {
     box-sizing: border-box;
     width: 100%;
-    padding: round(nearest, clamp(24px, 3.5vw, 54px), var(--lw-px-step, 1px)) round(nearest, clamp(20px, 3.6vw, 56px), var(--lw-px-step, 1px)) 56px;
+    padding: round(nearest, clamp(24px, 3.5vw, 54px), var(--ak-px-step, 1px)) round(nearest, clamp(20px, 3.6vw, 56px), var(--ak-px-step, 1px)) 56px;
     container: playlists / inline-size;
   }
 
@@ -303,7 +303,7 @@
   }
 
   .playlists-heading h1 {
-    font-size: round(nearest, clamp(34px, 5cqw, 62px), var(--lw-px-step, 1px));
+    font-size: round(nearest, clamp(34px, 5cqw, 62px), var(--ak-px-step, 1px));
     font-weight: 750;
     letter-spacing: -0.055em;
     line-height: 1.03;
@@ -311,7 +311,7 @@
 
   .playlists-heading p {
     margin-top: 8px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
   }
@@ -322,15 +322,15 @@
     grid-template-columns: minmax(0, 1fr) minmax(220px, 0.8fr);
     align-items: center;
     gap: 22px 32px;
-    padding: round(nearest, clamp(26px, 4.4cqw, 62px), var(--lw-px-step, 1px));
-    border: 1px solid var(--lw-outline-soft);
+    padding: round(nearest, clamp(26px, 4.4cqw, 62px), var(--ak-px-step, 1px));
+    border: 1px solid var(--ak-outline-soft);
     border-radius: 18px;
     background: radial-gradient(ellipse at 82% 58%, color-mix(in srgb, var(--sleeve-tint) 13%, transparent), transparent 53%),
-      color-mix(in srgb, var(--lw-surface-raised) 84%, var(--lw-bg));
+      color-mix(in srgb, var(--ak-surface-raised) 84%, var(--ak-bg));
   }
 
   .starter-copy h2 {
-    font-size: round(nearest, clamp(24px, 3.2cqw, 40px), var(--lw-px-step, 1px));
+    font-size: round(nearest, clamp(24px, 3.2cqw, 40px), var(--ak-px-step, 1px));
     font-weight: 700;
     line-height: 1.12;
     letter-spacing: -0.045em;
@@ -341,7 +341,7 @@
   .playlist-no-results p {
     margin: 8px 0 20px;
     max-width: 34ch;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 14px;
     line-height: 1.55;
   }
@@ -397,7 +397,7 @@
     align-items: center;
     gap: 10px 18px;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--lw-divider);
+    border-bottom: 1px solid var(--ak-divider);
   }
 
   .playlist-search {
@@ -447,11 +447,11 @@
     border-radius: 12px;
     text-align: start;
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast) var(--ease-wave);
+    transition: background-color var(--ak-motion-fast) var(--ease-wave);
   }
 
   .playlist-card:is(:hover, :focus-visible) {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 
   .pinned-card {
@@ -461,7 +461,7 @@
     gap: 12px;
     min-height: 64px;
     padding: 6px 10px 6px 6px;
-    background: var(--lw-surface);
+    background: var(--ak-surface);
   }
 
   .playlist-cover {
@@ -470,12 +470,12 @@
     aspect-ratio: 1;
     overflow: hidden;
     border-radius: 8px;
-    background: radial-gradient(at left top, color-mix(in srgb, var(--lw-text-primary) 10%, transparent), transparent 80%),
-      var(--lw-surface-raised);
-    color: var(--lw-text-secondary);
+    background: radial-gradient(at left top, color-mix(in srgb, var(--ak-text-primary) 10%, transparent), transparent 80%),
+      var(--ak-surface-raised);
+    color: var(--ak-text-secondary);
   }
 
-  .playlist-cover :global([data-lw="artwork"]) {
+  .playlist-cover :global([data-ak="artwork"]) {
     grid-area: 1 / 1;
     min-width: 0;
     min-height: 0;
@@ -500,14 +500,14 @@
 
   .playlist-name {
     margin-top: 8px;
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-size: 14px;
     font-weight: 650;
   }
 
   .playlist-meta {
     margin-top: 2px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 12px;
   }
 

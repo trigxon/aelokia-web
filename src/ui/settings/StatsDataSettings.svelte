@@ -98,7 +98,7 @@
 </script>
 
 <div>
-  <div class="text-[13px] text-[var(--lw-text-primary)] tabular-nums">
+  <div class="text-[13px] text-[var(--ak-text-primary)] tabular-nums">
     {#if playCount === null}
       Checking local listening stats…
     {:else if playCount === 0}
@@ -108,7 +108,7 @@
     {/if}
   </div>
 
-  <p class="mt-1 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+  <p class="mt-1 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
     Includes your local play log, listening time, streaks, charts, and cached stats genres. Export a backup above first if you might want them later.
   </p>
 
@@ -124,7 +124,7 @@
   </div>
 
   {#if status}
-    <p class="mt-2 text-[12px] text-[var(--lw-text-secondary)]">{status}</p>
+    <p class="mt-2 text-[12px] text-[var(--ak-text-secondary)]">{status}</p>
   {/if}
 </div>
 
@@ -134,18 +134,18 @@
   use:dismissDialogOnBackdrop={closeConfirmDialog}
   onclose={stopTimer}
   aria-label="Delete listening stats"
-  class="w-[min(460px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(460px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   <div class="flex items-start gap-3">
-    <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--lw-danger)]/16 text-[var(--lw-danger)]">
+    <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ak-danger)]/16 text-[var(--ak-danger)]">
       <WaveIcon name="error" size={18} />
     </span>
     <div class="min-w-0 flex-1">
       <h2 class="text-[18px] font-semibold leading-snug">Delete all listening stats?</h2>
-      <p class="mt-2 text-[13px] leading-relaxed text-[var(--lw-text-secondary)]">
+      <p class="mt-2 text-[13px] leading-relaxed text-[var(--ak-text-secondary)]">
         This permanently erases all {nf.format(playCount ?? 0)} locally recorded plays, listening minutes, streaks, top charts, stats genres, and local listening history from this device.
       </p>
-      <div class="mt-3 rounded-[10px] border border-[var(--lw-danger)]/28 bg-[var(--lw-danger)]/10 px-3 py-2 text-[12px] leading-relaxed text-[var(--lw-danger)]">
+      <div class="mt-3 rounded-[10px] border border-[var(--ak-danger)]/28 bg-[var(--ak-danger)]/10 px-3 py-2 text-[12px] leading-relaxed text-[var(--ak-danger)]">
         Warning: This cannot be undone unless you have a backup. Your playlists, downloads, and connected Last.fm, ListenBrainz, or YouTube Music accounts will not be deleted.
       </div>
     </div>

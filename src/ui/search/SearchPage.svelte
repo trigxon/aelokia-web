@@ -2,6 +2,7 @@
   import { router } from '$src/app/router.svelte';
   import { resolveUiLanguage, t, tFmt } from '$src/core/l10n/appLocalizations.svelte';
   import { isTauriRuntime } from '$src/lib/ipc';
+  import { track } from '$src/lib/beacon';
   import { libraryStore } from '$src/state/library.svelte';
   import type { Track } from '$src/state/types';
   import Artwork from '$src/ui/components/Artwork.svelte';
@@ -57,7 +58,10 @@
 
   function searchFor(text: string) {
     const t = text.trim();
-    if (t) void libraryStore.recordSearchQuery(t);
+    if (t) {
+      void libraryStore.recordSearchQuery(t);
+      track('search', { query: t });
+    }
     router.navigate(t ? `/search/${encodeURIComponent(t)}` : '/search');
   }
   let filter = $state<Filter>('all');
@@ -198,7 +202,7 @@
 
 {#snippet seeAll(target: Filter, count: number)}
   {#if count > 0}
-    <button type="button" class="cursor-pointer text-[12px] font-semibold text-[var(--lw-text-secondary)] hover:text-[var(--lw-text-primary)]" onclick={() => (filter = target)}>
+    <button type="button" class="cursor-pointer text-[12px] font-semibold text-[var(--ak-text-secondary)] hover:text-[var(--ak-text-primary)]" onclick={() => (filter = target)}>
       {t('searchShowAll', 'Show all')}
     </button>
   {/if}
@@ -207,10 +211,10 @@
 {#snippet albumGrid(limit: number)}
   <div class="result-grid">
     {#each albums.slice(0, limit) as album (album.id)}
-      <button type="button" onclick={() => openSearchResult({ kind: 'album', item: album }, q)} oncontextmenu={(e) => contextMenu.showForAlbum(e, album)} class="cursor-pointer rounded-[12px] p-1.5 text-left transition-colors hover:bg-[var(--lw-wash-hover)]">
+      <button type="button" onclick={() => openSearchResult({ kind: 'album', item: album }, q)} oncontextmenu={(e) => contextMenu.showForAlbum(e, album)} class="cursor-pointer rounded-[12px] p-1.5 text-left transition-colors hover:bg-[var(--ak-wash-hover)]">
         <Artwork src={album.artworkUrl} label={album.title} artist={album.artist} kind="album" radius={10} class="aspect-square w-full" />
         <div class="mt-2 truncate text-[13px] font-semibold">{album.title}</div>
-        <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{album.artist || t('searchBadgeAlbum', 'Album')}</div>
+        <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{album.artist || t('searchBadgeAlbum', 'Album')}</div>
       </button>
     {/each}
   </div>
@@ -219,10 +223,10 @@
 {#snippet artistGrid(limit: number)}
   <div class="result-grid">
     {#each artists.slice(0, limit) as artist (artist.id)}
-      <button type="button" onclick={() => openSearchResult({ kind: 'artist', item: artist }, q)} class="cursor-pointer rounded-[12px] p-2 text-center transition-colors hover:bg-[var(--lw-wash-hover)]">
+      <button type="button" onclick={() => openSearchResult({ kind: 'artist', item: artist }, q)} class="cursor-pointer rounded-[12px] p-2 text-center transition-colors hover:bg-[var(--ak-wash-hover)]">
         <Artwork src={artist.artworkUrl} label={artist.name} kind="artist" circle class="mx-auto aspect-square w-full max-w-[150px]" />
         <div class="mt-2 truncate text-[13px] font-semibold">{artist.name}</div>
-        <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{artist.monthlyListeners || t('searchBadgeArtist', 'Artist')}</div>
+        <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{artist.monthlyListeners || t('searchBadgeArtist', 'Artist')}</div>
       </button>
     {/each}
   </div>
@@ -231,10 +235,10 @@
 {#snippet playlistGrid(limit: number)}
   <div class="result-grid">
     {#each playlists.slice(0, limit) as pl (pl.id)}
-      <button type="button" onclick={() => goPlaylist(pl.id, 'youtube')} class="cursor-pointer rounded-[12px] p-1.5 text-left transition-colors hover:bg-[var(--lw-wash-hover)]">
+      <button type="button" onclick={() => goPlaylist(pl.id, 'youtube')} class="cursor-pointer rounded-[12px] p-1.5 text-left transition-colors hover:bg-[var(--ak-wash-hover)]">
         <Artwork src={pl.artworkUrl} label={pl.title} kind="album" radius={10} class="aspect-square w-full" />
         <div class="mt-2 truncate text-[13px] font-semibold">{pl.title}</div>
-        <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{[pl.author, pl.trackCountText].filter(Boolean).join(' • ') || t('searchBadgePlaylist', 'Playlist')}</div>
+        <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{[pl.author, pl.trackCountText].filter(Boolean).join(' • ') || t('searchBadgePlaylist', 'Playlist')}</div>
       </button>
     {/each}
   </div>
@@ -268,7 +272,7 @@
         <Buttons variant="chip" size="sm" active={filter === f.id} onclick={() => (filter = f.id)}>{f.label}</Buttons>
       {/each}
       {#if searching}
-        <span class="ml-2 flex items-center gap-1.5 text-[12px] text-[var(--lw-text-tertiary)]" role="status">
+        <span class="ml-2 flex items-center gap-1.5 text-[12px] text-[var(--ak-text-tertiary)]" role="status">
           <WaveIcon name="refresh" size={13} class="animate-spin" /> {t('searchSearching', 'Searching')}
         </span>
       {/if}
@@ -294,8 +298,8 @@
                   <Artwork src={detail.art} label={detail.label} kind={entry.kind} size={36} radius={6} circle={entry.kind === 'artist'} upgrade={false} />
                 {/if}
                 <span class="min-w-0">
-                  <span class="block truncate text-[13px] font-semibold text-[var(--lw-text-primary)]">{detail.label}</span>
-                  <span class="block truncate text-[11.5px] text-[var(--lw-text-secondary)]">{detail.sub}</span>
+                  <span class="block truncate text-[13px] font-semibold text-[var(--ak-text-primary)]">{detail.label}</span>
+                  <span class="block truncate text-[11.5px] text-[var(--ak-text-secondary)]">{detail.sub}</span>
                 </span>
               </button>
               <button
@@ -316,7 +320,7 @@
       <Shelf title={t('searchMoodsMoments', 'Moods & moments')}>
         <div class="mood-grid">
           {#if moods === null}
-            {#each Array(MOOD_TILE_COUNT) as _, i (i)}<div class="lw-skeleton mood-skeleton"></div>{/each}
+            {#each Array(MOOD_TILE_COUNT) as _, i (i)}<div class="ak-skeleton mood-skeleton"></div>{/each}
           {:else}
             {#each moods as chip, i (chip.params)}
               <MoodTile {chip} index={i} onclick={() => router.navigate(moodPath(chip, i))} />
@@ -327,9 +331,9 @@
     {/if}
   {:else if searching && empty}
     <div class="grid gap-5 lg:grid-cols-[minmax(0,420px)_1fr]" role="status" aria-label={tFmt('searchSearchingFor', { query: q }, `Searching for ${q}`)}>
-      <div class="lw-skeleton h-[200px] rounded-[16px]"></div>
+      <div class="ak-skeleton h-[200px] rounded-[16px]"></div>
       <div class="space-y-2">
-        {#each Array(4) as _, i (i)}<div class="lw-skeleton h-[52px] rounded-[10px]"></div>{/each}
+        {#each Array(4) as _, i (i)}<div class="ak-skeleton h-[52px] rounded-[10px]"></div>{/each}
       </div>
     </div>
   {:else if empty}
@@ -365,7 +369,7 @@
                   />
                   <div class="min-w-0 flex-1">
                     <div class="line-clamp-2 text-[22px] leading-[1.15] font-bold tracking-[-0.3px]">{top.name}</div>
-                    <div class="mt-1 truncate text-[12.5px] text-[var(--lw-text-secondary)]">
+                    <div class="mt-1 truncate text-[12.5px] text-[var(--ak-text-secondary)]">
                       {[top.typeLabel, top.subtitle].filter(Boolean).join(' • ')}
                     </div>
                     <div class="mt-3.5 flex flex-wrap gap-2">
@@ -405,11 +409,11 @@
                       </span>
                       <span class="min-w-0 flex-1">
                         <span class="block truncate text-[13.5px] font-semibold">{track.title}</span>
-                        <span class="block truncate text-[12px] text-[var(--lw-text-secondary)]">
+                        <span class="block truncate text-[12px] text-[var(--ak-text-secondary)]">
                           {[track.artist, track.album].filter(Boolean).join(' • ')}
                         </span>
                       </span>
-                      <span class="shrink-0 text-[12px] text-[var(--lw-text-tertiary)] tabular-nums">{formatDuration(track.durationSec)}</span>
+                      <span class="shrink-0 text-[12px] text-[var(--ak-text-tertiary)] tabular-nums">{formatDuration(track.durationSec)}</span>
                     </button>
                   {/each}
                 </div>
@@ -465,21 +469,21 @@
     align-items: center;
     gap: 10px;
     padding: 0 8px 0 16px;
-    border: 1px solid var(--lw-outline);
+    border: 1px solid var(--ak-outline);
     border-radius: 12px;
-    background: var(--lw-surface);
-    color: var(--lw-text-secondary);
-    transition: border-color var(--lw-motion-fast) ease, background-color var(--lw-motion-fast) ease;
+    background: var(--ak-surface);
+    color: var(--ak-text-secondary);
+    transition: border-color var(--ak-motion-fast) ease, background-color var(--ak-motion-fast) ease;
   }
   .page-search:focus-within {
-    border-color: var(--lw-focus-ring, var(--lw-accent));
-    background: var(--lw-surface-raised);
+    border-color: var(--ak-focus-ring, var(--ak-accent));
+    background: var(--ak-surface-raised);
   }
   .page-search input {
     min-width: 0;
     flex: 1;
     background: transparent;
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-size: 15px;
     outline: none;
   }
@@ -493,7 +497,7 @@
     border-radius: 8px;
     cursor: pointer;
   }
-  .page-search-clear:hover { background: var(--lw-wash-hover); color: var(--lw-text-primary); }
+  .page-search-clear:hover { background: var(--ak-wash-hover); color: var(--ak-text-primary); }
 
   .result-grid {
     display: grid;
@@ -509,18 +513,18 @@
     align-items: center;
     gap: 18px;
     padding: 18px;
-    border: 1px solid var(--lw-outline-soft);
+    border: 1px solid var(--ak-outline-soft);
     border-radius: 16px;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--lw-accent) 9%, var(--lw-surface)), var(--lw-surface));
+    background: linear-gradient(135deg, color-mix(in srgb, var(--ak-accent) 9%, var(--ak-surface)), var(--ak-surface));
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast) ease, border-color var(--lw-motion-fast) ease;
+    transition: background-color var(--ak-motion-fast) ease, border-color var(--ak-motion-fast) ease;
   }
   .top-card:hover {
-    border-color: var(--lw-outline);
-    background: color-mix(in srgb, var(--lw-accent) 12%, var(--lw-surface));
+    border-color: var(--ak-outline);
+    background: color-mix(in srgb, var(--ak-accent) 12%, var(--ak-surface));
   }
   .top-card:focus-visible {
-    outline: 2px solid var(--lw-focus-ring, var(--lw-accent));
+    outline: 2px solid var(--ak-focus-ring, var(--ak-accent));
     outline-offset: 2px;
   }
 
@@ -538,7 +542,7 @@
     contain-intrinsic-size: auto 56px;
   }
   .song-row:hover {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
   .song-play {
     position: absolute;
@@ -549,7 +553,7 @@
     background: rgb(0 0 0 / 45%);
     color: #fff;
     opacity: 0;
-    transition: opacity var(--lw-motion-fast) ease;
+    transition: opacity var(--ak-motion-fast) ease;
   }
   .song-row:hover .song-play,
   .song-row:focus-visible .song-play {
@@ -566,11 +570,11 @@
     min-width: 0;
     align-items: center;
     padding-inline-end: 5px;
-    border: 1px solid var(--lw-outline);
+    border: 1px solid var(--ak-outline);
     border-radius: 9px;
-    background: var(--lw-surface);
+    background: var(--ak-surface);
   }
-  .recent-search-row:hover, .recent-search-row:focus-within { background: var(--lw-surface-raised); }
+  .recent-search-row:hover, .recent-search-row:focus-within { background: var(--ak-surface-raised); }
   .recent-search-open {
     display: flex;
     min-width: 0;
@@ -588,7 +592,7 @@
     height: 36px;
     flex: none;
     place-items: center;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
   .recent-search-remove {
     display: grid;
@@ -597,10 +601,10 @@
     flex: none;
     place-items: center;
     border-radius: 5px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
   }
-  .recent-search-remove:hover { background: var(--lw-wash-hover); color: var(--lw-text-primary); }
+  .recent-search-remove:hover { background: var(--ak-wash-hover); color: var(--ak-text-primary); }
 
   /* 5 x 2 like YT Music's ten mood chips; fewer columns when the page is narrow. */
   .mood-grid {

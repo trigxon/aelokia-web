@@ -61,7 +61,7 @@
               : 'min(100%, 440px)'}
         >
           <div
-            class="w-full overflow-hidden rounded-[2px] shadow-[var(--lw-shadow-artwork)] transition-[max-width] duration-[420ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+            class="w-full overflow-hidden rounded-[2px] shadow-[var(--ak-shadow-artwork)] transition-[max-width] duration-[420ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
             style:max-width={landscapeVideo
               ? showLyrics
                 ? '540px'
@@ -89,10 +89,10 @@
             {/key}
           </div>
 
-          <h1 class="mt-[18px] line-clamp-2 text-center text-[18px] font-bold tracking-[-0.2px] text-[var(--lw-text-primary)]">
+          <h1 class="mt-[18px] line-clamp-2 text-center text-[18px] font-bold tracking-[-0.2px] text-[var(--ak-text-primary)]">
             {track.title}
           </h1>
-          <p class="mt-1 truncate text-center text-[13.5px] text-[var(--lw-text-secondary)]">
+          <p class="mt-1 truncate text-center text-[13.5px] text-[var(--ak-text-secondary)]">
             {track.artist}
           </p>
         </div>
@@ -100,7 +100,7 @@
         <!-- Right Column: Synced Lyrics (collapses smoothly when hidden or not found) -->
         <div
           class="h-full min-h-0 overflow-hidden transition-[width] duration-[420ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
-          style:width={showLyrics ? 'round(nearest, 54%, var(--lw-px-step, 1px))' : '0px'}
+          style:width={showLyrics ? 'round(nearest, 54%, var(--ak-px-step, 1px))' : '0px'}
           style:opacity={showLyrics ? 1 : 0}
           class:pointer-events-none={!showLyrics}
         >
@@ -114,7 +114,7 @@
     <!-- 3. Top-Left Exit Fullscreen button (only in immersive fullscreen, fades on idle) -->
     {#if immersiveState.isImmersive}
       <div
-        class="lw-player-controls absolute top-[18px] left-[20px] z-30"
+        class="ak-player-controls absolute top-[18px] left-[20px] z-30"
         data-idle={immersiveState.controlsIdle}
       >
         <button
@@ -125,7 +125,7 @@
             immersiveState.ping();
             onClose?.();
           }}
-          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] text-[var(--lw-text-primary)] transition hover:bg-[var(--lw-wash-hover)]"
+          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[6px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] text-[var(--ak-text-primary)] transition hover:bg-[var(--ak-wash-hover)]"
         >
           <WaveIcon name="chevronLeft" size={15} />
         </button>
@@ -134,7 +134,7 @@
 
     <!-- 4. Unified Top-Right Control Bar (Fullscreen, Overflow — fades on idle) -->
     <div
-      class="lw-player-controls absolute top-[18px] right-[20px] z-30"
+      class="ak-player-controls absolute top-[18px] right-[20px] z-30"
       data-idle={immersiveState.controlsIdle}
     >
       <NowPlayingOverflowMenu

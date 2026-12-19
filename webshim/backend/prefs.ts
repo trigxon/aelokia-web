@@ -4,7 +4,7 @@
  * Values are persisted in localStorage under canonical camelCase keys and
  * served through `prefs_get_all_settings` with the exact shape the desktop
  * backend emits, so the untouched frontend settings store hydrates 1:1.
- * `prefs_set_*` commands accept the same `lw_*` keys the desktop uses and
+ * `prefs_set_*` commands accept the same `ak_*` keys the desktop uses and
  * are normalized to the canonical keys.
  */
 import { lsGet, lsSet, lsDelete } from './idb';
@@ -15,32 +15,32 @@ export interface PrefsData {
   [key: string]: unknown;
 }
 
-/** `lw_video_lyrics_scrim` → `videoLyricsScrim` (generic snake → camel). */
+/** `ak_video_lyrics_scrim` → `videoLyricsScrim` (generic snake → camel). */
 function camel(snake: string): string {
   return snake.replace(/_([a-z0-9])/g, (_, c: string) => c.toUpperCase());
 }
 
 /** Known non-obvious renames between the desktop pref keys and canonical keys. */
 const PREF_KEY_RENAMES: Record<string, string> = {
-  lw_accent: 'accentColor',
-  lw_accent_mode: 'accentMode',
-  lw_accent_source: 'accentSource',
-  lw_submit_now_playing: 'scrobbleNowPlaying',
-  lw_lb_token: 'lbToken',
-  lw_lb_user: 'listenBrainzUser',
-  lw_lb_server: 'listenBrainzServer',
-  lw_download_lyrics: 'downloadLyrics',
-  lw_sync_yt_history: 'syncYtHistory',
-  lw_sync_yt_library: 'syncYtLibrary',
-  lw_verbose_logs: 'verboseLogs',
-  lw_home_shelves: 'homeShelves',
-  lw_reduce_motion: 'reduceMotion',
-  lw_performance_mode: 'performanceMode',
+  ak_accent: 'accentColor',
+  ak_accent_mode: 'accentMode',
+  ak_accent_source: 'accentSource',
+  ak_submit_now_playing: 'scrobbleNowPlaying',
+  ak_lb_token: 'lbToken',
+  ak_lb_user: 'listenBrainzUser',
+  ak_lb_server: 'listenBrainzServer',
+  ak_download_lyrics: 'downloadLyrics',
+  ak_sync_yt_history: 'syncYtHistory',
+  ak_sync_yt_library: 'syncYtLibrary',
+  ak_verbose_logs: 'verboseLogs',
+  ak_home_shelves: 'homeShelves',
+  ak_reduce_motion: 'reduceMotion',
+  ak_performance_mode: 'performanceMode',
 };
 
 function normalizeKey(rawKey: string): string {
   if (PREF_KEY_RENAMES[rawKey]) return PREF_KEY_RENAMES[rawKey];
-  const stripped = rawKey.startsWith('lw_') ? rawKey.slice(3) : rawKey;
+  const stripped = rawKey.startsWith('ak_') ? rawKey.slice(3) : rawKey;
   return camel(stripped);
 }
 
@@ -55,7 +55,7 @@ const DEFAULTS: PrefsData = {
   amoled: false,
   customThemeBase: 0xff1a2a44,
   accentMode: 'app',
-  accentSource: 'lastwave',
+  accentSource: 'aelokia',
   // AELOKIA violet — the brand accent.
   accentColor: 0xff8b5cf6,
   glassmorphism: false,
@@ -187,7 +187,7 @@ export const prefs = {
     }
     return out;
   },
-  /** Raw `prefs_get` by desktop key name (returns `lw_`-space values). */
+  /** Raw `prefs_get` by desktop key name (returns `ak_`-space values). */
   getByRawKey(rawKey: string): unknown {
     const key = normalizeKey(rawKey);
     if (key === 'homeShelves' && data()['homeShelvesRaw'] !== undefined) {

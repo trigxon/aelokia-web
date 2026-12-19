@@ -358,37 +358,37 @@
     aria-label={album ? 'Album actions' : 'Track actions'}
     bind:this={menu}
     tabindex="-1"
-    data-lw="context-menu"
-    class="lw-popover lw-has-cascade lw-flyout-surface fixed z-50 w-[264px]"
+    data-ak="context-menu"
+    class="ak-popover ak-has-cascade ak-flyout-surface fixed z-50 w-[264px]"
     data-open={contextMenu.open}
     inert={!contextMenu.open}
     style:left="{contextMenu.x}px"
     style:top="{contextMenu.y}px"
-    style:--lw-popover-origin="top left"
+    style:--ak-popover-origin="top left"
     onclick={(e) => e.stopPropagation()}
     onkeydown={onMenuKeydown}
   >
     {#if album}
-      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('play')} class="lw-menu-row">
+      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('play')} class="ak-menu-row">
         <WaveIcon name="play" size={16} /><span class="min-w-0 flex-1 truncate">Play album</span>
       </button>
-      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('shuffle')} class="lw-menu-row">
+      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('shuffle')} class="ak-menu-row">
         <WaveIcon name="shuffle" size={16} /><span class="min-w-0 flex-1 truncate">Shuffle</span>
       </button>
-      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('next')} class="lw-menu-row">
+      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('next')} class="ak-menu-row">
         <WaveIcon name="plus" size={16} /><span class="min-w-0 flex-1 truncate">Play next</span>
       </button>
-      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('queue')} class="lw-menu-row">
+      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('queue')} class="ak-menu-row">
         <WaveIcon name="queue" size={16} /><span class="min-w-0 flex-1 truncate">Add to queue</span>
       </button>
-      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('download')} class="lw-menu-row">
+      <button type="button" role="menuitem" tabindex="-1" onclick={() => albumAction('download')} class="ak-menu-row">
         <WaveIcon name="download" size={16} /><span class="min-w-0 flex-1 truncate">Save offline</span>
       </button>
-      <div class="lw-menu-sep"></div>
-      <button type="button" role="menuitem" tabindex="-1" onclick={() => album && run(() => goAlbum(album.id))} class="lw-menu-row">
+      <div class="ak-menu-sep"></div>
+      <button type="button" role="menuitem" tabindex="-1" onclick={() => album && run(() => goAlbum(album.id))} class="ak-menu-row">
         <WaveIcon name="album" size={16} /><span class="min-w-0 flex-1 truncate">Go to album</span>
       </button>
-      <button type="button" role="menuitem" tabindex="-1" disabled={!album.artist.trim()} onclick={() => album && run(() => goArtistByName(album.artist))} class="lw-menu-row">
+      <button type="button" role="menuitem" tabindex="-1" disabled={!album.artist.trim()} onclick={() => album && run(() => goArtistByName(album.artist))} class="ak-menu-row">
         <WaveIcon name="artist" size={16} /><span class="min-w-0 flex-1 truncate">Go to artist</span>
       </button>
     {:else if track}
@@ -398,11 +398,11 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => playTrackNow(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="play" size={16} />
       <span class="min-w-0 flex-1 truncate">Play</span>
-      <span class="lw-menu-hint">Enter</span>
+      <span class="ak-menu-hint">Enter</span>
     </button>
 
     <button
@@ -411,7 +411,7 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => playTrackNext(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="plus" size={16} />
       <span class="min-w-0 flex-1 truncate">Play next</span>
@@ -423,13 +423,13 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => enqueueTrack(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="list" size={16} />
       <span class="min-w-0 flex-1 truncate">Add to queue</span>
     </button>
 
-    <div class="lw-menu-sep"></div>
+    <div class="ak-menu-sep"></div>
 
     <button
       type="button"
@@ -437,7 +437,7 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => toggleTrackLike(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="heart" size={16} filled={liked} />
       <span class="min-w-0 flex-1 truncate">{liked ? 'Unlike' : 'Like'}</span>
@@ -449,11 +449,11 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => downloadTrack(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="download" size={16} />
       <span class="min-w-0 flex-1 truncate">Download</span>
-      <span class="lw-menu-hint">{shortcutMod}+D</span>
+      <span class="ak-menu-hint">{shortcutMod}+D</span>
     </button>
 
     <!-- Submenu cascade: Add to playlist (matches waveAddToPlaylistEntry in menus.dart) -->
@@ -475,11 +475,11 @@
           e.stopPropagation();
           openSubmenuNow();
         }}
-        class="lw-menu-row"
+        class="ak-menu-row"
       >
         <WaveIcon name="playlists" size={16} />
         <span class="min-w-0 flex-1 truncate">Add to playlist</span>
-        <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+        <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
       </button>
 
       {#if submenuOpen}
@@ -493,14 +493,14 @@
           onpointerleave={scheduleCloseSubmenu}
           class="absolute z-20 w-[236px] {submenuOpenUp ? 'bottom-[-4px]' : 'top-[-4px]'} {submenuFlipLeft ? 'right-full pr-2.5' : 'left-full pl-2.5'}"
         >
-          <div class="lw-flyout-surface max-h-[300px] overflow-y-auto">
+          <div class="ak-flyout-surface max-h-[300px] overflow-y-auto">
             {#each customPlaylists as pl (pl.id)}
               <button
                 type="button"
                 role="menuitem"
                 tabindex="-1"
                 onclick={() => run(() => void addToPlaylist(pl, track))}
-                class="lw-menu-row"
+                class="ak-menu-row"
               >
                 <WaveIcon name="playlists" size={16} />
                 <span class="min-w-0 flex-1 truncate">{pl.name}</span>
@@ -508,24 +508,24 @@
             {/each}
 
             {#if customPlaylists.length > 0}
-              <div class="lw-menu-sep"></div>
+              <div class="ak-menu-sep"></div>
             {/if}
 
             {#if ytPlaylists.length > 0}
-              <div class="px-3 pt-1 pb-0.5 text-[10.5px] font-bold tracking-[0.06em] text-[var(--lw-text-tertiary)] uppercase">YouTube Music</div>
+              <div class="px-3 pt-1 pb-0.5 text-[10.5px] font-bold tracking-[0.06em] text-[var(--ak-text-tertiary)] uppercase">YouTube Music</div>
               {#each ytPlaylists as pl (pl.id)}
                 <button
                   type="button"
                   role="menuitem"
                   tabindex="-1"
                   onclick={() => run(() => void addToYtPlaylist(pl, track))}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="playlists" size={16} />
                   <span class="min-w-0 flex-1 truncate">{pl.title}</span>
                 </button>
               {/each}
-              <div class="lw-menu-sep"></div>
+              <div class="ak-menu-sep"></div>
             {/if}
 
             <button
@@ -533,7 +533,7 @@
               role="menuitem"
               tabindex="-1"
               onclick={() => startNewPlaylistForTrack(track)}
-              class="lw-menu-row"
+              class="ak-menu-row"
             >
               <WaveIcon name="plus" size={16} />
               <span class="min-w-0 flex-1 truncate">New playlist…</span>
@@ -543,7 +543,7 @@
       {/if}
     </div>
 
-    <div class="lw-menu-sep"></div>
+    <div class="ak-menu-sep"></div>
 
     <button
       type="button"
@@ -552,7 +552,7 @@
       disabled={!albumTarget}
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => albumTarget && run(() => goAlbum(albumTarget))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="album" size={16} />
       <span class="min-w-0 flex-1 truncate">Go to album</span>
@@ -565,14 +565,14 @@
         tabindex="-1"
         onpointerenter={scheduleCloseSubmenu}
         onclick={() => run(() => openArtistTrack(artistName))}
-        class="lw-menu-row"
+        class="ak-menu-row"
       >
         <WaveIcon name="artist" size={16} />
         <span class="min-w-0 flex-1 truncate">Go to {artistName}</span>
       </button>
     {/each}
 
-    <div class="lw-menu-sep"></div>
+    <div class="ak-menu-sep"></div>
 
     <button
       type="button"
@@ -581,7 +581,7 @@
       disabled={!shareLink}
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => void copyLink(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="link" size={16} />
       <span class="min-w-0 flex-1 truncate">Copy link</span>
@@ -593,7 +593,7 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => void copyTitleArtist(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="copy" size={16} />
       <span class="min-w-0 flex-1 truncate">Copy title and artist</span>
@@ -605,29 +605,29 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => contextMenu.openProperties(track)}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="info" size={16} />
       <span class="min-w-0 flex-1 truncate">Properties</span>
     </button>
 
     {#if contextMenu.removeLabel && contextMenu.onRemove}
-      <div class="lw-menu-sep"></div>
+      <div class="ak-menu-sep"></div>
       <button
         type="button"
         role="menuitem"
         tabindex="-1"
         onpointerenter={scheduleCloseSubmenu}
         onclick={() => run(() => contextMenu.onRemove?.())}
-        class="lw-menu-row"
+        class="ak-menu-row"
       >
         <WaveIcon name="trash" size={16} />
         <span class="min-w-0 flex-1 truncate">{contextMenu.removeLabel}</span>
-        <span class="lw-menu-hint">Del</span>
+        <span class="ak-menu-hint">Del</span>
       </button>
     {/if}
 
-    <div class="lw-menu-sep"></div>
+    <div class="ak-menu-sep"></div>
 
     <button
       type="button"
@@ -635,14 +635,14 @@
       tabindex="-1"
       onpointerenter={scheduleCloseSubmenu}
       onclick={() => run(() => void excludeTrack(track))}
-      class="lw-menu-row"
+      class="ak-menu-row"
     >
       <WaveIcon name="blocked" size={16} />
       <span class="min-w-0 flex-1 truncate">Don't recommend</span>
     </button>
 
     {#if uiSlots.trackContextMenuItems.length > 0}
-      <div class="lw-menu-sep"></div>
+      <div class="ak-menu-sep"></div>
       {#each uiSlots.trackContextMenuItems as item (item.id)}
         <button
           type="button"
@@ -650,7 +650,7 @@
           tabindex="-1"
           onpointerenter={scheduleCloseSubmenu}
           onclick={() => run(() => item.onClick(track))}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
           <WaveIcon name="plugin" size={16} />
           <span class="min-w-0 flex-1 truncate">{item.label}</span>
@@ -669,7 +669,7 @@
   use:dismissDialogOnBackdrop={() => contextMenu.closeProperties()}
   onclose={() => contextMenu.closeProperties()}
   aria-label="Properties"
-  class="w-[min(440px,calc(100vw-32px))] p-6 text-[var(--lw-text-primary)]"
+  class="w-[min(440px,calc(100vw-32px))] p-6 text-[var(--ak-text-primary)]"
 >
   {#if contextMenu.propertiesTrack}
     {@const pt = contextMenu.propertiesTrack}
@@ -677,53 +677,53 @@
 
     <div class="mt-4 space-y-3.5 select-text">
       <div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">Title</div>
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">Title</div>
         <div class="mt-0.5 text-[15px] font-semibold leading-snug">{pt.title}</div>
       </div>
 
       <div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">Artist</div>
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">Artist</div>
         <div class="mt-0.5 text-[15px] font-semibold leading-snug">{pt.artist}</div>
       </div>
 
       {#if pt.album}
         <div>
-          <div class="text-[12px] text-[var(--lw-text-secondary)]">Album</div>
+          <div class="text-[12px] text-[var(--ak-text-secondary)]">Album</div>
           <div class="mt-0.5 text-[15px] font-semibold leading-snug">{pt.album}</div>
         </div>
       {/if}
 
       <div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">Duration</div>
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">Duration</div>
         <div class="mt-0.5 text-[15px] font-semibold leading-snug tabular-nums">
           {pt.durationSec > 0 ? formatDuration(pt.durationSec) : 'Unknown'}
         </div>
       </div>
 
       <div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">Source</div>
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">Source</div>
         <div class="mt-0.5 text-[15px] font-semibold leading-snug">{propOrigin.kind}</div>
       </div>
 
       <div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">Genre</div>
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">Genre</div>
         <div class="mt-0.5 text-[15px] font-semibold leading-snug">
           {#if propGenre === undefined}
-            <span class="text-[var(--lw-text-tertiary)]">Looking up…</span>
+            <span class="text-[var(--ak-text-tertiary)]">Looking up…</span>
           {:else if propGenre}
             {propGenre}
           {:else if propGenre === ''}
-            Other <span class="text-[12.5px] font-normal text-[var(--lw-text-tertiary)]">· not listed on Apple Music</span>
+            Other <span class="text-[12.5px] font-normal text-[var(--ak-text-tertiary)]">· not listed on Apple Music</span>
           {:else}
-            <span class="text-[var(--lw-text-tertiary)]">Unavailable right now</span>
+            <span class="text-[var(--ak-text-tertiary)]">Unavailable right now</span>
           {/if}
         </div>
-        <div class="text-[11px] text-[var(--lw-text-tertiary)]">From Apple Music</div>
+        <div class="text-[11px] text-[var(--ak-text-tertiary)]">From Apple Music</div>
       </div>
 
       {#if pt.codec}
         <div>
-          <div class="text-[12px] text-[var(--lw-text-secondary)]">Quality</div>
+          <div class="text-[12px] text-[var(--ak-text-secondary)]">Quality</div>
           <div class="mt-0.5 text-[15px] font-semibold leading-snug tabular-nums">
             {pt.codec}{pt.sampleRateHz > 0 ? ` · ${(pt.sampleRateHz / 1000).toFixed(pt.sampleRateHz % 1000 === 0 ? 0 : 1)} kHz` : ''}{pt.bitDepth > 0 ? ` / ${pt.bitDepth}-bit` : ''}{pt.bitrateKbps > 0 ? ` · ${pt.bitrateKbps} kbps` : ''}
           </div>
@@ -732,7 +732,7 @@
 
       {#if propOrigin.path}
         <div>
-          <div class="text-[12px] text-[var(--lw-text-secondary)]">Path</div>
+          <div class="text-[12px] text-[var(--ak-text-secondary)]">Path</div>
           <div class="mt-0.5 break-all text-[14px] font-semibold leading-snug">{propOrigin.path}</div>
         </div>
       {/if}

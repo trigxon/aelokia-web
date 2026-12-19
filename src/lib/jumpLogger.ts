@@ -19,7 +19,7 @@ export function startJumpLogger() {
   const round = (v: number) => Math.round(v * 1000) / 1000;
   const describe = (node: Node | null | undefined): string => {
     if (!(node instanceof Element)) return node ? node.nodeName.toLowerCase() : '?';
-    const lw = node.closest('[data-lw]')?.getAttribute('data-lw');
+    const lw = node.closest('[data-ak]')?.getAttribute('data-ak');
     const cls = typeof node.className === 'string' ? node.className.split(/\s+/).slice(0, 2).join('.') : '';
     return `${node.tagName.toLowerCase()}${cls ? `.${cls}` : ''}${lw ? `@${lw}` : ''}`;
   };

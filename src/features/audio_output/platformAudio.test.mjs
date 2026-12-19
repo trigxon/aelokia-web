@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const src = stripTypeScriptTypes(readFileSync(new URL('./platformAudio.ts', import.meta.url), 'utf8'));
-const file = join(mkdtempSync(join(tmpdir(), 'lw-audio-')), 'platformAudio.mjs');
+const file = join(mkdtempSync(join(tmpdir(), 'ak-audio-')), 'platformAudio.mjs');
 writeFileSync(file, src);
 const {
   getPlatformAudioCopy,

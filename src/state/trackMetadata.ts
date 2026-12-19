@@ -20,7 +20,7 @@ interface AlbumRequest {
   prefetched: boolean;
 }
 
-const cacheKey = 'lw_track_album_metadata';
+const cacheKey = 'ak_track_album_metadata';
 const cacheLimit = 500;
 const retryAfterMs = 5 * 60 * 1000;
 const attemptedLimit = 1000;

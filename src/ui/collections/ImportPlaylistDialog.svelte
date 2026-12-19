@@ -202,7 +202,7 @@
             <!-- svelte-ignore a11y_autofocus -->
             <input
               id={id + '-link'}
-              class="lw-text-field import-input"
+              class="ak-text-field import-input"
               bind:value={rawLink}
               placeholder="https://open.spotify.com/playlist/… or YouTube / Apple Music link"
               disabled={busy}
@@ -236,7 +236,7 @@
           <label for={id + '-name'}>Playlist name</label>
           <input
             id={id + '-name'}
-            class="lw-text-field import-input"
+            class="ak-text-field import-input"
             bind:value={previewTitle}
             placeholder="Imported playlist"
             disabled={busy}
@@ -297,11 +297,11 @@
 
 <style>
   .import-playlist-dialog {
-    width: round(nearest, min(500px, calc(100vw - 32px)), var(--lw-px-step, 1px));
+    width: round(nearest, min(500px, calc(100vw - 32px)), var(--ak-px-step, 1px));
   }
 
   .import-dialog-body {
-    padding: 24px round(nearest, clamp(18px, 5vw, 26px), var(--lw-px-step, 1px)) 20px;
+    padding: 24px round(nearest, clamp(18px, 5vw, 26px), var(--ak-px-step, 1px)) 20px;
   }
 
   .import-dialog-heading {
@@ -317,10 +317,10 @@
     width: 44px;
     height: 44px;
     place-items: center;
-    border: 1px solid var(--lw-outline-soft);
+    border: 1px solid var(--ak-outline-soft);
     border-radius: 10px;
-    background: color-mix(in srgb, var(--lw-accent) 16%, var(--lw-surface-raised));
-    color: var(--lw-text-primary);
+    background: color-mix(in srgb, var(--ak-accent) 16%, var(--ak-surface-raised));
+    color: var(--ak-text-primary);
   }
 
   .import-dialog-heading h2 {
@@ -332,7 +332,7 @@
 
   .import-dialog-subtitle {
     margin-top: 4px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 12.5px;
     line-height: 1.45;
   }
@@ -363,8 +363,8 @@
   .source-pill {
     padding: 2px 8px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--lw-accent) 16%, transparent);
-    color: var(--lw-accent-ink);
+    background: color-mix(in srgb, var(--ak-accent) 16%, transparent);
+    color: var(--ak-accent-ink);
     font-size: 11px;
     font-weight: 650;
   }
@@ -389,7 +389,7 @@
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
     gap: 10px;
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
     font-size: 11px;
     text-transform: uppercase;
     letter-spacing: 0.08em;
@@ -397,7 +397,7 @@
 
   .import-or span {
     height: 1px;
-    background: var(--lw-divider);
+    background: var(--ak-divider);
   }
 
   .import-file-box {
@@ -407,9 +407,9 @@
     justify-content: space-between;
     gap: 12px;
     padding: 12px 14px;
-    border: 1px dashed var(--lw-outline);
+    border: 1px dashed var(--ak-outline);
     border-radius: 12px;
-    background: color-mix(in srgb, var(--lw-surface) 60%, transparent);
+    background: color-mix(in srgb, var(--ak-surface) 60%, transparent);
   }
 
   .import-file-box strong {
@@ -420,7 +420,7 @@
 
   .import-file-box p {
     margin-top: 2px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 11.5px;
   }
 
@@ -430,17 +430,17 @@
     justify-content: space-between;
     gap: 10px;
     font-size: 12.5px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
   .preview-summary strong {
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
   }
 
   .preview-reset-btn {
     border: 0;
     background: transparent;
-    color: var(--lw-accent-ink);
+    color: var(--ak-accent-ink);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
@@ -453,9 +453,9 @@
   .preview-list {
     max-height: 190px;
     overflow-y: auto;
-    border: 1px solid var(--lw-outline-soft);
+    border: 1px solid var(--ak-outline-soft);
     border-radius: 10px;
-    background: var(--lw-surface);
+    background: var(--ak-surface);
   }
 
   .preview-list::-webkit-scrollbar {
@@ -479,7 +479,7 @@
   }
 
   .preview-list:hover::-webkit-scrollbar-thumb {
-    background: var(--lw-scrollbar-thumb);
+    background: var(--ak-scrollbar-thumb);
   }
 
   .preview-row {
@@ -488,7 +488,7 @@
     align-items: center;
     gap: 10px;
     padding: 7px 11px;
-    border-bottom: 1px solid var(--lw-divider);
+    border-bottom: 1px solid var(--ak-divider);
   }
 
   .preview-row:last-child {
@@ -497,7 +497,7 @@
 
   .preview-index,
   .preview-dur {
-    color: var(--lw-text-tertiary);
+    color: var(--ak-text-tertiary);
     font-size: 11.5px;
     font-variant-numeric: tabular-nums;
   }
@@ -517,23 +517,23 @@
   .preview-track-info strong {
     font-size: 12.5px;
     font-weight: 600;
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
   }
 
   .preview-track-info span {
     font-size: 11px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
   .import-status {
     margin-top: 12px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 12px;
   }
 
   .import-error {
     margin-top: 12px;
-    color: var(--lw-danger);
+    color: var(--ak-danger);
     font-size: 12px;
     line-height: 1.45;
   }
@@ -543,8 +543,8 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: 8px;
-    padding: 14px round(nearest, clamp(18px, 5vw, 26px), var(--lw-px-step, 1px));
-    border-top: 1px solid var(--lw-divider);
-    background: color-mix(in srgb, var(--lw-surface) 40%, var(--lw-surface-raised));
+    padding: 14px round(nearest, clamp(18px, 5vw, 26px), var(--ak-px-step, 1px));
+    border-top: 1px solid var(--ak-divider);
+    background: color-mix(in srgb, var(--ak-surface) 40%, var(--ak-surface-raised));
   }
 </style>

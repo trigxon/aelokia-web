@@ -19,17 +19,17 @@ export interface WaveThemeOptions {
 }
 
 const CUSTOM_SURFACE_PROPS = [
-  '--lw-bg',
-  '--lw-surface',
-  '--lw-surface-raised',
-  '--lw-surface-overlay',
-  '--lw-panel-translucent',
-  '--lw-dock-translucent',
-  '--lw-rail-translucent',
-  '--lw-outline',
-  '--lw-outline-soft',
-  '--lw-divider',
-  '--lw-glass-veil',
+  '--ak-bg',
+  '--ak-surface',
+  '--ak-surface-raised',
+  '--ak-surface-overlay',
+  '--ak-panel-translucent',
+  '--ak-dock-translucent',
+  '--ak-rail-translucent',
+  '--ak-outline',
+  '--ak-outline-soft',
+  '--ak-divider',
+  '--ak-glass-veil',
 ] as const;
 
 const ARTWORK_FADE_MS = 1400;
@@ -62,21 +62,21 @@ function applySurfaces(
   if (glass) {
     // Glass films come from app.css (WaveSurfaces.glass); only the page colour under the
     // cover wash and the opaque floating layer follow the custom/artwork base.
-    root.style.setProperty('--lw-glass-veil', s.background);
-    root.style.setProperty('--lw-surface-raised', s.surfaceRaised);
+    root.style.setProperty('--ak-glass-veil', s.background);
+    root.style.setProperty('--ak-surface-raised', s.surfaceRaised);
     return;
   }
   const solid = forceSolid || hazeMaterial === 'solid';
-  root.style.setProperty('--lw-bg', s.background);
-  root.style.setProperty('--lw-surface', s.surface);
-  root.style.setProperty('--lw-surface-raised', s.surfaceRaised);
-  root.style.setProperty('--lw-surface-overlay', s.surfaceOverlay);
-  root.style.setProperty('--lw-panel-translucent', solid ? s.surface : s.panelTranslucent);
-  root.style.setProperty('--lw-dock-translucent', solid ? s.background : s.dockTranslucent);
-  root.style.setProperty('--lw-rail-translucent', solid ? s.background : s.railTranslucent);
-  root.style.setProperty('--lw-outline', s.outline);
-  root.style.setProperty('--lw-outline-soft', s.outlineSoft);
-  root.style.setProperty('--lw-divider', s.outlineSoft);
+  root.style.setProperty('--ak-bg', s.background);
+  root.style.setProperty('--ak-surface', s.surface);
+  root.style.setProperty('--ak-surface-raised', s.surfaceRaised);
+  root.style.setProperty('--ak-surface-overlay', s.surfaceOverlay);
+  root.style.setProperty('--ak-panel-translucent', solid ? s.surface : s.panelTranslucent);
+  root.style.setProperty('--ak-dock-translucent', solid ? s.background : s.dockTranslucent);
+  root.style.setProperty('--ak-rail-translucent', solid ? s.background : s.railTranslucent);
+  root.style.setProperty('--ak-outline', s.outline);
+  root.style.setProperty('--ak-outline-soft', s.outlineSoft);
+  root.style.setProperty('--ak-divider', s.outlineSoft);
 }
 
 export function applyWaveThemeToDocument(opts: WaveThemeOptions) {
@@ -143,11 +143,11 @@ export function applyWaveThemeToDocument(opts: WaveThemeOptions) {
     for (const prop of CUSTOM_SURFACE_PROPS) {
       root.style.removeProperty(prop);
     }
-    root.style.removeProperty('--lw-accent');
-    root.style.removeProperty('--lw-on-accent');
-    root.style.removeProperty('--lw-accent-subtle');
-    root.style.removeProperty('--lw-font-family');
-    root.style.removeProperty('--lw-font-display');
+    root.style.removeProperty('--ak-accent');
+    root.style.removeProperty('--ak-on-accent');
+    root.style.removeProperty('--ak-accent-subtle');
+    root.style.removeProperty('--ak-font-family');
+    root.style.removeProperty('--ak-font-display');
   } else {
     const artworkBase = opts.mode === 'artwork' && isCustomOrArtwork && HEX6.test(effectiveBase) ? effectiveBase : null;
     cancelAnimationFrame(fadeFrame);
@@ -176,25 +176,25 @@ export function applyWaveThemeToDocument(opts: WaveThemeOptions) {
     }
 
     const safeAccent = opts.accent || WaveColors.defaultAccent;
-    root.style.setProperty('--lw-accent', safeAccent);
-    root.style.setProperty('--lw-on-accent', onAccentFor(safeAccent));
+    root.style.setProperty('--ak-accent', safeAccent);
+    root.style.setProperty('--ak-on-accent', onAccentFor(safeAccent));
     if (/^#[0-9a-fA-F]{3,8}$/.test(safeAccent)) {
-      root.style.setProperty('--lw-accent-subtle', withAlpha(safeAccent, effectiveLight ? 0.1 : 0.14));
+      root.style.setProperty('--ak-accent-subtle', withAlpha(safeAccent, effectiveLight ? 0.1 : 0.14));
     } else {
-      root.style.setProperty('--lw-accent-subtle', 'color-mix(in srgb, var(--lw-accent) 14%, transparent)');
+      root.style.setProperty('--ak-accent-subtle', 'color-mix(in srgb, var(--ak-accent) 14%, transparent)');
     }
 
     if (opts.fontFamily) {
       root.style.setProperty(
-        '--lw-font-family',
+        '--ak-font-family',
         `"${opts.fontFamily}", "Segoe UI Variable", system-ui, sans-serif`
       );
-      root.style.setProperty('--lw-font-display', 'var(--lw-font-family)');
+      root.style.setProperty('--ak-font-display', 'var(--ak-font-family)');
     } else {
-      root.style.removeProperty('--lw-font-family');
-      root.style.removeProperty('--lw-font-display');
+      root.style.removeProperty('--ak-font-family');
+      root.style.removeProperty('--ak-font-display');
     }
   }
 
-  root.style.setProperty('--lw-ui-scale', String(opts.uiScale || 1));
+  root.style.setProperty('--ak-ui-scale', String(opts.uiScale || 1));
 }

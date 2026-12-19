@@ -252,7 +252,7 @@ export function computeSignalMetrics(input: SignalMetricsInput): SignalMetrics {
     input.sourceSampleRateHz === input.outputSampleRateHz &&
     !input.resampling;
 
-  // Fidelity score calibrated after LastWave-Native (only 100 on true lossless bit-perfect pass-through).
+  // Fidelity score calibration (only 100 on true lossless bit-perfect pass-through).
   let fidelity = input.sourceIsLossless ? 100 : 78;
   if (!input.exclusiveActive) fidelity -= 20;
   if (hasDsp) fidelity -= 10;

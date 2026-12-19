@@ -21,13 +21,13 @@
     <div class="relative aspect-square overflow-hidden rounded-[12px]">
       <Artwork src={track.artworkUrl} label={track.title} artist={track.artist} kind="track" alt={track.title} class="h-full w-full" radius={12} />
       <div class="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent to-black/55 opacity-0 transition-opacity duration-[110ms] group-hover:opacity-100">
-        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lw-accent)] text-[var(--lw-on-accent)] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
+        <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--ak-accent)] text-[var(--ak-on-accent)] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
           <WaveIcon name="play" size={18} filled />
         </div>
       </div>
     </div>
     <div class="mt-2 w-0 min-w-full truncate text-[13px] font-semibold">{track.title}</div>
-    <div class="w-0 min-w-full truncate text-[11.5px] text-[var(--lw-text-secondary)]">{track.artist}</div>
+    <div class="w-0 min-w-full truncate text-[11.5px] text-[var(--ak-text-secondary)]">{track.artist}</div>
   </button>
 {/each}
 
@@ -42,7 +42,7 @@
         <Artwork src={entity.artworkUrl} label={entity.name} kind="artist" alt={entity.name} class="h-full w-full" circle shadow="lift" />
       </div>
       <div class="mt-2.5 truncate text-[13px] font-semibold">{entity.name}</div>
-      <div class="truncate text-[11.5px] text-[var(--lw-text-tertiary)]">{entity.subtitle || 'Artist'}</div>
+      <div class="truncate text-[11.5px] text-[var(--ak-text-tertiary)]">{entity.subtitle || 'Artist'}</div>
     </button>
   {:else}
     <button
@@ -63,13 +63,13 @@
           radius={12}
         />
         <div class="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent to-black/55 opacity-0 transition-opacity duration-[110ms] group-hover:opacity-100">
-          <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lw-accent)] text-[var(--lw-on-accent)] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
+          <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--ak-accent)] text-[var(--ak-on-accent)] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
             <WaveIcon name="play" size={18} filled />
           </div>
         </div>
       </div>
       <div class="mt-2 truncate text-[13px] font-semibold">{entity.name}</div>
-      <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{entity.subtitle}</div>
+      <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{entity.subtitle}</div>
     </button>
   {/if}
 {/each}

@@ -13,7 +13,7 @@ export function resolveAccent(): AccentResolution {
   const source = settingsStore.accentSource;
   const custom = settingsStore.accentColor;
 
-  if (source === 'lastwave') {
+  if (source === 'aelokia') {
     const mode = settingsStore.themeMode;
     if (mode === 'amoled') return { source, color: WaveColors.amoledAccent, resolved: true };
     if (mode === 'volt') return { source, color: WaveColors.voltAccent, resolved: true };

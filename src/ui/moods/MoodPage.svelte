@@ -45,9 +45,9 @@
 
   {#if shelves === null}
     <div class="space-y-3" role="status" aria-label={`Loading ${title}`}>
-      <div class="lw-skeleton h-[18px] w-[180px] rounded-[6px]"></div>
+      <div class="ak-skeleton h-[18px] w-[180px] rounded-[6px]"></div>
       <div class="card-grid">
-        {#each Array(6) as _, i (i)}<div class="lw-skeleton aspect-square rounded-[12px]"></div>{/each}
+        {#each Array(6) as _, i (i)}<div class="ak-skeleton aspect-square rounded-[12px]"></div>{/each}
       </div>
     </div>
   {:else if shelves.length === 0}
@@ -64,14 +64,14 @@
               <button type="button" class="card" onclick={() => playTrackNow(track, shelf.trackCards)}>
                 <Artwork src={track.artworkUrl} label={track.title} artist={track.artist} kind="track" radius={10} class="aspect-square w-full" />
                 <div class="mt-2 truncate text-[13px] font-semibold">{track.title}</div>
-                <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{track.artist}</div>
+                <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{track.artist}</div>
               </button>
             {/each}
             {#each shelf.entities as entity (entity.id)}
               <button type="button" class="card" class:text-center={entity.kind === 'artist'} onclick={() => openHomeEntity(entity)}>
                 <Artwork src={entity.artworkUrl} label={entity.name} kind={entity.kind === 'artist' ? 'artist' : 'album'} circle={entity.kind === 'artist'} radius={10} class="aspect-square w-full" />
                 <div class="mt-2 truncate text-[13px] font-semibold">{entity.name}</div>
-                <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{entity.subtitle}</div>
+                <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{entity.subtitle}</div>
               </button>
             {/each}
           </div>
@@ -100,9 +100,9 @@
     border-radius: 12px;
     cursor: pointer;
     text-align: left;
-    transition: background-color var(--lw-motion-fast) ease;
+    transition: background-color var(--ak-motion-fast) ease;
   }
   .card:hover {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
 </style>

@@ -235,9 +235,9 @@
 
   let shadowStyle = $derived(
     shadow === 'artwork'
-      ? 'var(--lw-shadow-artwork)'
+      ? 'var(--ak-shadow-artwork)'
       : shadow === 'lift'
-        ? 'var(--lw-shadow-lift)'
+        ? 'var(--ak-shadow-lift)'
         : undefined
   );
 
@@ -259,8 +259,8 @@
 </script>
 
 <div
-  data-lw="artwork"
-  class="relative shrink-0 overflow-hidden bg-[var(--lw-surface-overlay)] {className}"
+  data-ak="artwork"
+  class="relative shrink-0 overflow-hidden bg-[var(--ak-surface-overlay)] {className}"
   style:width={preserveAspect ? (activeUrl && loaded ? 'auto' : size ? `${size}px` : undefined) : size ? `${size}px` : undefined}
   style:height={size ? `${size}px` : undefined}
   style:border-radius={circle ? '999px' : `${radius}px`}
@@ -294,7 +294,7 @@
       onerror={handleError}
       class={preserveAspect ? 'block h-full w-auto max-w-none' : `h-full w-full ${cover ? 'object-cover' : 'object-fill'}`}
       style:opacity={skipFade || loaded ? 1 : 0}
-      style:transition={skipFade ? 'none' : 'opacity var(--lw-motion-normal) var(--ease-wave)'}
+      style:transition={skipFade ? 'none' : 'opacity var(--ak-motion-normal) var(--ease-wave)'}
     />
   {:else}
     <div

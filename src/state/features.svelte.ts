@@ -17,7 +17,7 @@ import type {
 
 export const LYRICS_PROVIDERS: ReadonlyArray<{ id: string; label: string; subtitle: string }> = [
   { id: 'auto', label: 'Auto', subtitle: 'Fastest word-sync wins, LRCLIB fallback' },
-  { id: 'lastwave', label: 'AELOKIA', subtitle: 'AELOKIA community catalogue first' },
+  { id: 'aelokia', label: 'AELOKIA', subtitle: 'AELOKIA community catalogue first' },
   { id: 'lrc_red', label: 'lrc.red', subtitle: 'ISRC-indexed syllable TTML & LRC first' },
   { id: 'apple_music', label: 'Apple Music', subtitle: 'Syllable-synced Apple Music lyrics first' },
   { id: 'better_lyrics', label: 'BetterLyrics', subtitle: 'Word-synced lyrics first' },
@@ -77,7 +77,7 @@ export const LYRICS_AUTO_HIDE_OPTIONS: ReadonlyArray<{ seconds: number; label: s
 export function lyricsSourceToProviderId(source: string): string | null {
   const s = source.trim().toLowerCase();
   if (!s) return null;
-  if (s.startsWith('lastwave')) return 'lastwave';
+  if (s.startsWith('aelokia')) return 'aelokia';
   if (s.startsWith('lrc.red')) return 'lrc_red';
   if (s.startsWith('apple music') || s.includes('apple')) return 'apple_music';
   if (s.startsWith('qq karaoke') || s.startsWith('portato')) return 'better_lyrics_portato';
@@ -328,7 +328,7 @@ class FeaturesStore {
     if (!this.audioPathHooked) {
       this.audioPathHooked = true;
       if (typeof window !== 'undefined') {
-        window.addEventListener('lw:audio-path-refresh', () => {
+        window.addEventListener('ak:audio-path-refresh', () => {
           this.scheduleAudioPathSync(60);
         });
       }
@@ -628,7 +628,7 @@ class FeaturesStore {
 
   setDefaultLyricsProvider(providerId: string) {
     this.lyricsProviderId = providerId;
-    settingsStore.saveStringPref('lw_lyrics_provider', providerId);
+    settingsStore.saveStringPref('ak_lyrics_provider', providerId);
     const cur = playerStore.currentTrack;
     if (cur) {
       // Clear per-track override so changing default in Settings updates Now Playing immediately
@@ -964,7 +964,7 @@ class FeaturesStore {
 
   setWordByWord(enabled: boolean) {
     this.wordByWord = enabled;
-    settingsStore.saveBoolPref('lw_word_by_word', enabled);
+    settingsStore.saveBoolPref('ak_word_by_word', enabled);
     const cur = playerStore.currentTrack;
     if (cur) {
       void this.fetchLyricsForTrack(cur, { forceRefresh: true });
@@ -973,7 +973,7 @@ class FeaturesStore {
 
   setLyricsRomanized(enabled: boolean) {
     this.showRomanized = enabled;
-    settingsStore.saveBoolPref('lw_lyrics_transliteration', enabled);
+    settingsStore.saveBoolPref('ak_lyrics_transliteration', enabled);
     const cur = playerStore.currentTrack;
     if (enabled && cur) {
       void this.enrichLyricsForTrack(cur.id);
@@ -992,7 +992,7 @@ class FeaturesStore {
     const prevLang = this.lyricsTranslationLang;
     this.lyricsTranslationLang = lang;
     this.showTranslation = lang !== 'off';
-    settingsStore.saveStringPref('lw_lyrics_translation', lang);
+    settingsStore.saveStringPref('ak_lyrics_translation', lang);
     const cur = playerStore.currentTrack;
     if (cur) {
       const doc = this.lyricsByTrack[cur.id];
@@ -1010,17 +1010,17 @@ class FeaturesStore {
 
   setLyricsTextScale(scale: number) {
     this.lyricsFontScale = scale;
-    settingsStore.saveDoublePref('lw_lyrics_text_scale', scale);
+    settingsStore.saveDoublePref('ak_lyrics_text_scale', scale);
   }
 
   setLyricsAnimation(animation: string) {
     this.lyricsAnimation = animation;
-    settingsStore.saveStringPref('lw_lyrics_animation', animation);
+    settingsStore.saveStringPref('ak_lyrics_animation', animation);
   }
 
   setLyricsAutoHideSeconds(seconds: number) {
     this.lyricsAutoHideSeconds = seconds;
-    settingsStore.saveIntPref('lw_lyrics_autohide_seconds', seconds);
+    settingsStore.saveIntPref('ak_lyrics_autohide_seconds', seconds);
   }
 
   sendJamMessage(text: string) {

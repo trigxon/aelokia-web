@@ -1,7 +1,7 @@
 // The active theme's variant (Spicetify-style colour scheme), picked from the Store.
 // Kept apart from pluginManager so the plugin API can read it without an import cycle.
 
-const STORE_KEY = 'lw_theme_variants';
+const STORE_KEY = 'ak_theme_variants';
 const listeners = new Set<(variant: string | null) => void>();
 let current: string | null = null;
 
@@ -28,12 +28,12 @@ export function getThemeVariant(): string | null {
   return current;
 }
 
-/** Applies [variant] (null = none) to <html data-lw-theme-variant> and tells running theme scripts. */
+/** Applies [variant] (null = none) to <html data-ak-theme-variant> and tells running theme scripts. */
 export function setActiveThemeVariant(variant: string | null) {
   if (variant === current) return;
   current = variant;
-  if (variant) document.documentElement.dataset.lwThemeVariant = variant;
-  else delete document.documentElement.dataset.lwThemeVariant;
+  if (variant) document.documentElement.dataset.akThemeVariant = variant;
+  else delete document.documentElement.dataset.akThemeVariant;
   for (const fn of listeners) {
     try {
       fn(variant);

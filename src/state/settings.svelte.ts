@@ -12,7 +12,7 @@ export const THEME_MODES = [
 ] as const;
 
 export type ThemeMode = (typeof THEME_MODES)[number]['value'];
-export type AccentSource = 'custom' | 'lastwave' | 'system' | 'artwork';
+export type AccentSource = 'custom' | 'aelokia' | 'system' | 'artwork';
 export type HazeMaterial = 'automatic' | 'haze' | 'solid';
 export type HazeIntensity = 'low' | 'medium' | 'high';
 export type VideoLyricsScrim = 'off' | 'low' | 'medium' | 'high';
@@ -54,7 +54,7 @@ class SettingsStore {
   amoled = $state(false);
   customThemeBase = $state('#1A2A44');
   accentColor = $state('#8B5CF6');
-  accentSource = $state<AccentSource>('lastwave');
+  accentSource = $state<AccentSource>('aelokia');
   hazeMaterial = $state<HazeMaterial>('automatic');
   hazeIntensity = $state<HazeIntensity>('medium');
   glassmorphism = $state(false);
@@ -159,7 +159,7 @@ class SettingsStore {
 
   private persistHomeShelves() {
     this.saveStringPref(
-      'lw_home_shelves',
+      'ak_home_shelves',
       JSON.stringify(this.homeShelves.map(({ id, visible }) => ({ id, visible })))
     );
   }
@@ -198,10 +198,10 @@ class SettingsStore {
     this.themeSave = (this.themeSave ?? Promise.resolve()).then(async () => {
       if (customBase) {
         const value = hexToArgbInt(customBase);
-        await ipcInvoke('prefs_set_int', { key: 'lw_custom_theme_base', value });
+        await ipcInvoke('prefs_set_int', { key: 'ak_custom_theme_base', value });
       }
-      await ipcInvoke('prefs_set_string', { key: 'lw_theme_mode', value: persistedMode });
-      await ipcInvoke('prefs_set_bool', { key: 'lw_amoled', value: persistedAmoled });
+      await ipcInvoke('prefs_set_string', { key: 'ak_theme_mode', value: persistedMode });
+      await ipcInvoke('prefs_set_bool', { key: 'ak_amoled', value: persistedAmoled });
     });
   }
 
@@ -210,15 +210,15 @@ class SettingsStore {
     if (this.themeMode === 'dark' || this.themeMode === 'amoled') {
       this.themeMode = enabled ? 'amoled' : 'dark';
     }
-    this.saveBoolPref('lw_amoled', enabled);
+    this.saveBoolPref('ak_amoled', enabled);
   }
 
   setAccentColor(hex: string) {
     this.accentColor = hex.toUpperCase();
     this.accentSource = 'custom';
-    void ipcInvoke('prefs_set_int', { key: 'lw_accent', value: hexToArgbInt(hex) });
-    this.saveStringPref('lw_accent_source', 'custom');
-    this.saveStringPref('lw_accent_mode', 'custom');
+    void ipcInvoke('prefs_set_int', { key: 'ak_accent', value: hexToArgbInt(hex) });
+    this.saveStringPref('ak_accent_source', 'custom');
+    this.saveStringPref('ak_accent_mode', 'custom');
   }
 
   async loadFromBackend(): Promise<Record<string, unknown> | null> {
@@ -226,7 +226,7 @@ class SettingsStore {
     const [all, lastfm, perfPref] = await Promise.all([
       ipcInvoke<Record<string, unknown>>('prefs_get_all_settings'),
       ipcInvoke<{ status?: string; username?: string }>('lastfm_auth_state'),
-      ipcInvoke<boolean | null>('prefs_get', { key: 'lw_performance_mode' }),
+      ipcInvoke<boolean | null>('prefs_get', { key: 'ak_performance_mode' }),
     ]);
     if (all) {
       if (typeof all.displayName === 'string') this.displayName = all.displayName;
@@ -248,7 +248,7 @@ class SettingsStore {
       if (accentHex) this.accentColor = accentHex;
       if (typeof all.accentSource === 'string') {
         const s = all.accentSource as AccentSource;
-        if (s === 'custom' || s === 'lastwave' || s === 'system' || s === 'artwork') {
+        if (s === 'custom' || s === 'aelokia' || s === 'system' || s === 'artwork') {
           this.accentSource = s;
         }
       }
@@ -380,12 +380,12 @@ class SettingsStore {
       this.lastfmConnected = Boolean(lastfm.username) && lastfm.status === 'signedIn';
       this.lastfmUser = lastfm.username || '';
     }
-    const reduceMot = await ipcInvoke<boolean | null>('prefs_get', { key: 'lw_reduce_motion' }).catch(
+    const reduceMot = await ipcInvoke<boolean | null>('prefs_get', { key: 'ak_reduce_motion' }).catch(
       () => null
     );
     if (typeof reduceMot === 'boolean') this.reduceMotion = reduceMot;
     const savedShelvesRaw = await ipcInvoke<string | null>('prefs_get', {
-      key: 'lw_home_shelves',
+      key: 'ak_home_shelves',
     }).catch(() => null);
     if (typeof savedShelvesRaw === 'string' && savedShelvesRaw) {
       try {

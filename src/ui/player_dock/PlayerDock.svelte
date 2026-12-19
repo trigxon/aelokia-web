@@ -202,7 +202,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-  data-lw="player-bar"
+  data-ak="player-bar"
   class="player-dock {glass ? 'glass-sheen' : ''}"
   onmousedown={(e) => {
     if ((e.target as HTMLElement | null)?.closest('button')) e.preventDefault();
@@ -224,7 +224,7 @@
         onclick={() => router.navigate(router.path === '/now-playing' ? '/home' : '/now-playing')}
       >
         {#key track.id}
-          <div class="lw-route-enter">
+          <div class="ak-route-enter">
             <Artwork src={track.artworkUrl} label={track.title} alt={`Cover art for ${track.title}`} size={48} radius={12} />
           </div>
         {/key}
@@ -269,13 +269,13 @@
       </div>
       <div class="min-w-0 flex-1">
         <div class="dock-title">Nothing playing</div>
-        <div class="dock-artist text-[var(--lw-text-tertiary)]">Pick something to start</div>
+        <div class="dock-artist text-[var(--ak-text-tertiary)]">Pick something to start</div>
       </div>
     {/if}
   </div>
 
   <!-- CENTER: Transport + Neutral 3px Fluent Seekbar -->
-  <div data-lw="player-controls" class="dock-center">
+  <div data-ak="player-controls" class="dock-center">
     <div class="dock-transport-row">
       <button
         type="button"
@@ -339,8 +339,8 @@
       </button>
     </div>
 
-    <div data-lw="player-seekbar" class="dock-progress tabular-nums">
-      <span class="lw-live-text dock-time dock-time-pos">{formatDuration(position)}</span>
+    <div data-ak="player-seekbar" class="dock-progress tabular-nums">
+      <span class="ak-live-text dock-time dock-time-pos">{formatDuration(position)}</span>
 
       <div
         bind:this={seekBarEl}
@@ -389,7 +389,7 @@
         {/if}
       </div>
 
-      <span class="lw-live-text dock-time dock-time-dur">{duration > 0 ? formatDuration(duration) : '--:--'}</span>
+      <span class="ak-live-text dock-time dock-time-dur">{duration > 0 ? formatDuration(duration) : '--:--'}</span>
     </div>
   </div>
 
@@ -426,32 +426,32 @@
         <div
           data-open={qualityOpen}
           inert={!qualityOpen}
-          class="lw-popover lw-flyout-surface absolute right-0 bottom-10 z-40 w-[264px]"
-          style:--lw-popover-origin="bottom right"
+          class="ak-popover ak-flyout-surface absolute right-0 bottom-10 z-40 w-[264px]"
+          style:--ak-popover-origin="bottom right"
         >
-          <div class="lw-menu-row pointer-events-none">
+          <div class="ak-menu-row pointer-events-none">
             <WaveIcon name="gauge" size={15} />
             <span class="min-w-0 flex-1 truncate">
               {qualityBadge === track.codec.toUpperCase() ? `${track.codec} · Lossy` : `${qualityBadge} · ${track.codec}`}
             </span>
           </div>
-          <div class="lw-menu-sep"></div>
+          <div class="ak-menu-sep"></div>
           {#if track.sampleRateHz > 0}
-            <div class="lw-menu-row pointer-events-none">
+            <div class="ak-menu-row pointer-events-none">
               <WaveIcon name="music" size={15} />
               <span class="min-w-0 flex-1 truncate tabular-nums">
                 Sample rate · {(track.sampleRateHz / 1000).toFixed(track.sampleRateHz % 1000 === 0 ? 0 : 1)} kHz
               </span>
             </div>
           {/if}
-          <div class="lw-menu-row pointer-events-none">
+          <div class="ak-menu-row pointer-events-none">
             <WaveIcon name="speaker" size={15} />
             <span class="min-w-0 flex-1 truncate">
               Output · {featuresStore.selectedDevice?.name ?? 'System default'}
             </span>
           </div>
           {#if track.qualityTier === 'atmos' || track.bitDepth > 0}
-            <div class="lw-menu-row pointer-events-none">
+            <div class="ak-menu-row pointer-events-none">
               <WaveIcon name={track.qualityTier === 'atmos' ? 'mixes' : 'gauge'} size={15} />
               <span class="min-w-0 flex-1 truncate tabular-nums">
                 {track.qualityTier === 'atmos' ? 'Spatial Audio · Dolby Atmos' : `Bit depth · ${track.bitDepth}-bit`}
@@ -459,12 +459,12 @@
             </div>
           {/if}
           {#if track.bitrateKbps > 0}
-            <div class="lw-menu-row pointer-events-none">
+            <div class="ak-menu-row pointer-events-none">
               <WaveIcon name="clock" size={15} />
               <span class="min-w-0 flex-1 truncate tabular-nums">Bitrate · {track.bitrateKbps} kbps</span>
             </div>
           {/if}
-          <div class="lw-menu-sep"></div>
+          <div class="ak-menu-sep"></div>
           <button
             type="button"
             onclick={() => {
@@ -474,14 +474,14 @@
                 windowState.toggleRightPanel('output');
               }
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="streamPath" size={15} />
             <span class="min-w-0 flex-1 truncate">Path</span>
             <span
-              class="lw-menu-hint font-medium"
+              class="ak-menu-hint font-medium"
               style:color={featuresStore.outputPath?.reason === 'bitPerfect'
-                ? 'var(--lw-success)'
+                ? 'var(--ak-success)'
                 : undefined}
             >
               {featuresStore.outputPath?.reason === 'bitPerfect'
@@ -497,7 +497,7 @@
               qualityOpen = false;
               router.navigate('/settings/audio');
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="settings" size={15} />
             <span class="min-w-0 flex-1 truncate">Quality settings</span>
@@ -587,8 +587,8 @@
       <div
         data-open={volumeFlyoutOpen}
         inert={!volumeFlyoutOpen}
-        class="lw-popover lw-flyout-surface absolute right-0 bottom-10 z-40 w-[224px] p-3 text-[12.5px]"
-        style:--lw-popover-origin="bottom right"
+        class="ak-popover ak-flyout-surface absolute right-0 bottom-10 z-40 w-[224px] p-3 text-[12.5px]"
+        style:--ak-popover-origin="bottom right"
       >
         <div class="mb-2 flex items-center justify-between font-semibold">
           <span>Volume {volPct}%</span>
@@ -608,7 +608,7 @@
             playerStore.toggleMute();
             volumeFlyoutOpen = false;
           }}
-          class="mt-2 cursor-pointer text-[12px] font-semibold text-[var(--lw-accent-ink)] hover:underline"
+          class="mt-2 cursor-pointer text-[12px] font-semibold text-[var(--ak-accent-ink)] hover:underline"
         >
           {volRatio === 0 ? 'Unmute' : 'Mute'}
         </button>
@@ -670,8 +670,8 @@
       <div
         data-open={overflowOpen}
         inert={!overflowOpen}
-        style:--lw-popover-origin="bottom right"
-        class="lw-popover lw-has-cascade lw-flyout-surface absolute right-0 bottom-10 z-40 w-[256px]"
+        style:--ak-popover-origin="bottom right"
+        class="ak-popover ak-has-cascade ak-flyout-surface absolute right-0 bottom-10 z-40 w-[256px]"
       >
         <!-- Output cascading submenu -->
         <div
@@ -687,13 +687,13 @@
               if (dockSubmenu !== 'output') void featuresStore.refreshAudioOutput();
               dockSubmenu = dockSubmenu === 'output' ? null : 'output';
             }}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="speaker" size={15} />
             <span class="min-w-0 flex-1 truncate">
               Output · {featuresStore.selectedDevice?.name ?? 'System default'}
             </span>
-            <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+            <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
           </button>
 
           {#if dockSubmenu === 'output'}
@@ -705,7 +705,7 @@
               onpointerleave={scheduleCloseDockSubmenu}
               class="absolute right-full bottom-[-4px] z-50 w-[264px] pr-2.5"
             >
-              <div class="lw-flyout-surface max-h-[340px] overflow-y-auto">
+              <div class="ak-flyout-surface max-h-[340px] overflow-y-auto">
                 <button
                   type="button"
                   onclick={() => {
@@ -713,9 +713,9 @@
                     overflowOpen = false;
                     dockSubmenu = null;
                   }}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
-                  <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                  <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                     {#if !featuresStore.selectedDeviceId}
                       <WaveIcon name="check" size={13} />
                     {/if}
@@ -730,9 +730,9 @@
                       overflowOpen = false;
                       dockSubmenu = null;
                     }}
-                    class="lw-menu-row"
+                    class="ak-menu-row"
                   >
-                    <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                    <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                       {#if featuresStore.selectedDeviceId === dev.id}
                         <WaveIcon name="check" size={13} />
                       {/if}
@@ -740,7 +740,7 @@
                     <span class="min-w-0 flex-1 truncate">{dev.name}</span>
                   </button>
                 {/each}
-                <div class="lw-menu-sep"></div>
+                <div class="ak-menu-sep"></div>
                 <button
                   type="button"
                   onclick={() => {
@@ -749,7 +749,7 @@
                     void featuresStore.syncAudioOutputState();
                     windowState.toggleRightPanel('output');
                   }}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="streamPath" size={15} />
                   <span class="min-w-0 flex-1 truncate">
@@ -767,7 +767,7 @@
                     dockSubmenu = null;
                     router.navigate('/settings/audio');
                   }}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
                   <WaveIcon name="settings" size={15} />
                   <span class="min-w-0 flex-1 truncate">Output settings</span>
@@ -781,7 +781,7 @@
           type="button"
           onpointerenter={scheduleCloseDockSubmenu}
           onclick={() => playerStore.cycleSpeed()}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
           <WaveIcon name="gauge" size={15} />
           <span class="min-w-0 flex-1 truncate tabular-nums">Speed {speedLabel}</span>
@@ -798,13 +798,13 @@
             type="button"
             data-highlighted={dockSubmenu === 'sleep'}
             onclick={() => (dockSubmenu = dockSubmenu === 'sleep' ? null : 'sleep')}
-            class="lw-menu-row"
+            class="ak-menu-row"
           >
             <WaveIcon name="clock" size={15} />
             <span class="min-w-0 flex-1 truncate tabular-nums">
               {playerStore.sleepTimerMin ? `Sleep · ${playerStore.sleepTimerMin}m` : 'Sleep timer'}
             </span>
-            <WaveIcon name="chevronRight" size={12} class="text-[var(--lw-text-tertiary)]" />
+            <WaveIcon name="chevronRight" size={12} class="text-[var(--ak-text-tertiary)]" />
           </button>
 
           {#if dockSubmenu === 'sleep'}
@@ -816,7 +816,7 @@
               onpointerleave={scheduleCloseDockSubmenu}
               class="absolute right-full bottom-[-4px] z-50 w-[196px] pr-2.5"
             >
-              <div class="lw-flyout-surface">
+              <div class="ak-flyout-surface">
                 <button
                   type="button"
                   onclick={() => {
@@ -824,9 +824,9 @@
                     overflowOpen = false;
                     dockSubmenu = null;
                   }}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
-                  <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                  <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                     {#if playerStore.sleepTimerMin === null}
                       <WaveIcon name="check" size={13} />
                     {/if}
@@ -841,9 +841,9 @@
                       overflowOpen = false;
                       dockSubmenu = null;
                     }}
-                    class="lw-menu-row"
+                    class="ak-menu-row"
                   >
-                    <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                    <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                       {#if playerStore.sleepTimerMin === mins}
                         <WaveIcon name="check" size={13} />
                       {/if}
@@ -858,9 +858,9 @@
                     dockSubmenu = null;
                     sleepDialogOpen = true;
                   }}
-                  class="lw-menu-row"
+                  class="ak-menu-row"
                 >
-                  <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--lw-accent-ink)]">
+                  <span class="flex w-[14px] shrink-0 items-center justify-center text-[var(--ak-accent-ink)]">
                     {#if playerStore.sleepTimerMin !== null && ![15, 30, 60].includes(playerStore.sleepTimerMin)}
                       <WaveIcon name="check" size={13} />
                     {/if}
@@ -882,7 +882,7 @@
             dockSubmenu = null;
             void downloadTrack(track);
           }}
-          class="lw-menu-row"
+          class="ak-menu-row"
         >
           <WaveIcon name="download" size={15} />
           <span class="min-w-0 flex-1 truncate">Download this track</span>
@@ -909,7 +909,7 @@
   >
     <h1 id="sleep-dialog-title" class="text-[16px] font-bold">Sleep timer</h1>
     <div class="space-y-1.5">
-      <div class="text-[12.5px] font-semibold text-[var(--lw-text-secondary)]">Minutes (1–1440)</div>
+      <div class="text-[12.5px] font-semibold text-[var(--ak-text-secondary)]">Minutes (1–1440)</div>
       <Input bind:value={sleepMinutesDraft} autofocus placeholder="45" />
     </div>
     <div class="flex items-center justify-end gap-2">
@@ -920,42 +920,42 @@
 </dialog>
 
 <style>
-  :global([data-lw="player-bar"].player-dock) {
-    --lw-dock-edge: var(--lw-divider);
+  :global([data-ak="player-bar"].player-dock) {
+    --ak-dock-edge: var(--ak-divider);
     position: relative;
     z-index: 20;
     display: flex;
-    height: var(--lw-dock-h, 68px);
+    height: var(--ak-dock-h, 68px);
     flex: none;
     align-items: center;
     gap: 10px;
     padding-inline: 12px;
-    box-shadow: inset 0 1px 0 0 var(--lw-dock-edge);
+    box-shadow: inset 0 1px 0 0 var(--ak-dock-edge);
   }
 
   /* Glass dock: no drawn line — a soft top highlight (from the backdrop sheen) marks the edge. */
-  :global([data-lw="player-bar"].player-dock.glass-sheen) {
-    --lw-dock-edge: rgba(255, 255, 255, 0.07);
+  :global([data-ak="player-bar"].player-dock.glass-sheen) {
+    --ak-dock-edge: rgba(255, 255, 255, 0.07);
   }
 
-  :global(:root[data-theme="light"] [data-lw="player-bar"].player-dock.glass-sheen) {
-    --lw-dock-edge: rgba(0, 0, 0, 0.06);
+  :global(:root[data-theme="light"] [data-ak="player-bar"].player-dock.glass-sheen) {
+    --ak-dock-edge: rgba(0, 0, 0, 0.06);
   }
 
   /* Paint dock background & backdrop-filter on a sibling layer so the dock doesn't create a backdrop root that blocks its flyout menus. */
-  :global([data-lw="player-bar"].player-dock > .dock-backdrop) {
+  :global([data-ak="player-bar"].player-dock > .dock-backdrop) {
     position: absolute;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-    background: var(--lw-dock-translucent);
+    background: var(--ak-dock-translucent);
   }
 
-  :global([data-lw="player-bar"].player-dock.glass-sheen > .dock-backdrop) {
+  :global([data-ak="player-bar"].player-dock.glass-sheen > .dock-backdrop) {
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 70%);
   }
 
-  :global(:root[data-theme="light"] [data-lw="player-bar"].player-dock.glass-sheen > .dock-backdrop) {
+  :global(:root[data-theme="light"] [data-ak="player-bar"].player-dock.glass-sheen > .dock-backdrop) {
     background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
   }
 
@@ -985,8 +985,8 @@
     flex: none;
     place-items: center;
     border-radius: 12px;
-    background: var(--lw-surface-overlay);
-    color: var(--lw-text-tertiary);
+    background: var(--ak-surface-overlay);
+    color: var(--ak-text-tertiary);
   }
   .dock-title,
   .dock-artist {
@@ -999,11 +999,11 @@
     font-size: 13.5px;
     font-weight: 600;
     line-height: 1.3;
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
   }
   .dock-artist {
     font-size: 12px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
   /* CENTER: Transport + Neutral 3px Progress */
@@ -1031,24 +1031,24 @@
     align-items: center;
     justify-content: center;
     border-radius: 10px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     cursor: pointer;
     transition:
-      color var(--lw-motion-fast) ease,
-      transform var(--lw-motion-fast) var(--ease-wave),
-      background-color var(--lw-motion-fast) ease;
+      color var(--ak-motion-fast) ease,
+      transform var(--ak-motion-fast) var(--ease-wave),
+      background-color var(--ak-motion-fast) ease;
   }
-  .dock-glyph:hover > :global(.lw-glyph) {
+  .dock-glyph:hover > :global(.ak-glyph) {
     scale: 1.2;
   }
   .dock-glyph.dock-large {
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
   .dock-glyph[aria-pressed="true"] {
-    color: var(--lw-accent-ink);
+    color: var(--ak-accent-ink);
   }
   .dock-glyph:disabled {
-    color: color-mix(in srgb, var(--lw-text-tertiary) 50%, transparent);
+    color: color-mix(in srgb, var(--ak-text-tertiary) 50%, transparent);
     cursor: default;
   }
 
@@ -1060,31 +1060,31 @@
     align-items: center;
     justify-content: center;
     margin-inline: 2px;
-    border: 1px solid color-mix(in srgb, var(--lw-text-primary) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ak-text-primary) 14%, transparent);
     border-radius: 50%;
-    background: var(--lw-accent);
-    color: var(--lw-on-accent);
-    box-shadow: var(--lw-shadow-transport);
+    background: var(--ak-accent);
+    color: var(--ak-on-accent);
+    box-shadow: var(--ak-shadow-transport);
     cursor: pointer;
     transition:
-      transform var(--lw-motion-fast) var(--ease-wave),
-      background-color var(--lw-motion-fast) ease;
+      transform var(--ak-motion-fast) var(--ease-wave),
+      background-color var(--ak-motion-fast) ease;
   }
   .dock-play:focus-visible {
     outline: none;
     border-width: 2px;
-    border-color: var(--lw-accent);
+    border-color: var(--ak-accent);
   }
   .dock-play:disabled {
-    background: color-mix(in srgb, var(--lw-accent) 35%, transparent);
-    color: var(--lw-on-accent);
+    background: color-mix(in srgb, var(--ak-accent) 35%, transparent);
+    color: var(--ak-on-accent);
     cursor: default;
   }
   .dock-spinner {
     width: 15px;
     height: 15px;
-    border: 2px solid color-mix(in srgb, var(--lw-on-accent) 30%, transparent);
-    border-top-color: var(--lw-on-accent);
+    border: 2px solid color-mix(in srgb, var(--ak-on-accent) 30%, transparent);
+    border-top-color: var(--ak-on-accent);
     border-radius: 50%;
     animation: dock-spin 0.8s linear infinite;
   }
@@ -1110,7 +1110,7 @@
     width: 38px;
     flex: none;
     font-size: 11px;
-    color: color-mix(in srgb, var(--lw-text-primary) 72%, transparent);
+    color: color-mix(in srgb, var(--ak-text-primary) 72%, transparent);
   }
   .dock-time-pos {
     text-align: right;
@@ -1142,12 +1142,12 @@
     height: 3px;
     overflow: hidden;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--lw-text-primary) 13%, transparent);
+    background: color-mix(in srgb, var(--ak-text-primary) 13%, transparent);
   }
   .dock-slider-fill {
     height: 100%;
     border-radius: 999px;
-    background: var(--lw-text-primary);
+    background: var(--ak-text-primary);
   }
   .dock-slider-thumb {
     position: absolute;
@@ -1155,7 +1155,7 @@
     width: 9px;
     height: 9px;
     border-radius: 50%;
-    background: var(--lw-text-primary);
+    background: var(--ak-text-primary);
     transform: translate3d(calc(var(--thumb-x, 0px) - 50%), -50%, 0) scale(1);
     transition: transform 110ms var(--ease-wave);
     pointer-events: none;
@@ -1163,7 +1163,7 @@
   .dock-slider.active .dock-slider-thumb,
   .dock-slider:focus-visible .dock-slider-thumb {
     transform: translate3d(calc(var(--thumb-x, 0px) - 50%), -50%, 0) scale(1.2);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--lw-accent) 24%, transparent);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ak-accent) 24%, transparent);
   }
   .dock-vol-slider .dock-slider-thumb {
     width: 8px;
@@ -1179,16 +1179,16 @@
     position: absolute;
     bottom: 22px;
     padding: 2px 6px;
-    border: 1px solid var(--lw-outline);
+    border: 1px solid var(--ak-outline);
     border-radius: 6px;
-    background: var(--lw-surface-raised);
-    color: var(--lw-text-primary);
+    background: var(--ak-surface-raised);
+    color: var(--ak-text-primary);
     font-size: 10.5px;
     font-weight: 600;
     white-space: nowrap;
     transform: translateX(-50%);
     pointer-events: none;
-    box-shadow: var(--lw-shadow-flyout);
+    box-shadow: var(--ak-shadow-flyout);
   }
 
   /* RIGHT */
@@ -1212,19 +1212,19 @@
   .dock-quality-badge {
     padding: 4px 7px;
     margin-right: 4px;
-    border: 1px solid color-mix(in srgb, var(--lw-text-primary) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--ak-text-primary) 12%, transparent);
     border-radius: 666px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 9px;
     font-weight: 700;
     letter-spacing: 0.8px;
     line-height: 1;
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast) ease, color var(--lw-motion-fast) ease;
+    transition: background-color var(--ak-motion-fast) ease, color var(--ak-motion-fast) ease;
   }
   .dock-quality-badge:hover {
-    background: var(--lw-wash-hover);
-    color: var(--lw-text-primary);
+    background: var(--ak-wash-hover);
+    color: var(--ak-text-primary);
   }
 
   .dock-volume-inline {
@@ -1245,10 +1245,10 @@
 
   @media (hover: hover) and (pointer: fine) {
     .dock-glyph:not(:disabled):hover {
-      color: var(--lw-text-primary);
+      color: var(--ak-text-primary);
     }
     .dock-glyph[aria-pressed="true"]:hover {
-      color: var(--lw-accent-ink);
+      color: var(--ak-accent-ink);
     }
     .dock-play:not(:disabled):hover {
       transform: scale(1.06);

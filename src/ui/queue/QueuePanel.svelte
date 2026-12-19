@@ -181,18 +181,18 @@
 <WaveHaze
   level="l2"
   panel
-  dataLw="queue-panel"
-  class="flex h-full w-[min(360px,100vw)] shrink-0 flex-col border-l border-[var(--lw-divider)] bg-[var(--lw-panel-translucent)] shadow-[var(--lw-shadow-panel)]"
+  dataAk="queue-panel"
+  class="flex h-full w-[min(360px,100vw)] shrink-0 flex-col border-l border-[var(--ak-divider)] bg-[var(--ak-panel-translucent)] shadow-[var(--ak-shadow-panel)]"
 >
   <div class="flex items-center gap-2 px-4 pt-3.5 pb-1">
-    <h2 class="text-[18px] font-bold tracking-[-0.2px] text-[var(--lw-text-primary)]">Queue</h2>
+    <h2 class="text-[18px] font-bold tracking-[-0.2px] text-[var(--ak-text-primary)]">Queue</h2>
     <div class="flex flex-1 justify-end">
       <button
         type="button"
         use:waveTooltip={'Save queue to a new or existing playlist'}
         disabled={visibleTracks.length === 0}
         onclick={() => (saveOpen = true)}
-        class="flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-semibold text-[var(--lw-accent-ink)] hover:bg-[var(--lw-wash-hover)] disabled:cursor-default disabled:opacity-35"
+        class="flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-1 text-[11px] font-semibold text-[var(--ak-accent-ink)] hover:bg-[var(--ak-wash-hover)] disabled:cursor-default disabled:opacity-35"
       >
         <WaveIcon name="plus" size={11} />
         <span>Add to playlist</span>
@@ -203,22 +203,22 @@
       use:waveTooltip={'Close queue'}
       onclick={() => windowState.closeRightPanel()}
       aria-label="Close queue"
-      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+      class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
     >
       <WaveIcon name="close" size={12} />
     </button>
   </div>
 
   {#if savedBanner}
-    <div class="mx-4 mt-1.5 flex items-center gap-2 rounded-[10px] border border-[var(--lw-success)]/35 bg-[var(--lw-success)]/12 px-2.5 py-2 text-[11.5px]">
-      <span class="shrink-0 text-[var(--lw-success)]"><WaveIcon name="check" size={12} /></span>
-      <span class="min-w-0 flex-1 truncate font-medium text-[var(--lw-text-primary)]">{savedBannerMessage(savedBanner)}</span>
+    <div class="mx-4 mt-1.5 flex items-center gap-2 rounded-[10px] border border-[var(--ak-success)]/35 bg-[var(--ak-success)]/12 px-2.5 py-2 text-[11.5px]">
+      <span class="shrink-0 text-[var(--ak-success)]"><WaveIcon name="check" size={12} /></span>
+      <span class="min-w-0 flex-1 truncate font-medium text-[var(--ak-text-primary)]">{savedBannerMessage(savedBanner)}</span>
       <button
         type="button"
         onclick={() => {
           if (savedBanner) goPlaylist(savedBanner.playlist.id, savedBanner.playlist.source);
         }}
-        class="shrink-0 cursor-pointer font-semibold text-[var(--lw-accent-ink)] hover:underline"
+        class="shrink-0 cursor-pointer font-semibold text-[var(--ak-accent-ink)] hover:underline"
       >
         Open
       </button>
@@ -226,7 +226,7 @@
         type="button"
         aria-label="Dismiss"
         onclick={() => (savedBanner = null)}
-        class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--lw-text-tertiary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+        class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--ak-text-tertiary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
       >
         <WaveIcon name="close" size={10} />
       </button>
@@ -235,29 +235,29 @@
 
   {#if current}
     <div class="mt-2 px-4">
-      <div class="text-[9.5px] font-bold tracking-[1px] text-[var(--lw-text-tertiary)] uppercase">Now playing</div>
+      <div class="text-[9.5px] font-bold tracking-[1px] text-[var(--ak-text-tertiary)] uppercase">Now playing</div>
       <div
         role="button"
         tabindex="0"
         oncontextmenu={(e) => contextMenu.showForTrack(e, current)}
-        class="mt-1.5 flex h-[52px] items-center gap-2.5 rounded-[12px] bg-[var(--lw-accent-subtle)] px-2"
+        class="mt-1.5 flex h-[52px] items-center gap-2.5 rounded-[12px] bg-[var(--ak-accent-subtle)] px-2"
       >
         <Artwork src={current.artworkUrl} label={current.title} artist={current.artist} kind="track" size={38} radius={8} />
         <div class="min-w-0 flex-1">
-          <div class="truncate text-[13px] font-semibold text-[var(--lw-accent-ink)]">{current.title}</div>
-          <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{current.artist}</div>
+          <div class="truncate text-[13px] font-semibold text-[var(--ak-accent-ink)]">{current.title}</div>
+          <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{current.artist}</div>
         </div>
         <!-- Same indicator as track rows: bars, frozen while paused (Flutter WaveEqDots). -->
-        <span class="lw-eq-bars mr-1.5" class:paused={!playerStore.isPlaying} role="img" aria-label={playerStore.isPlaying ? 'Playing' : 'Paused'}>
+        <span class="ak-eq-bars mr-1.5" class:paused={!playerStore.isPlaying} role="img" aria-label={playerStore.isPlaying ? 'Playing' : 'Paused'}>
           <span></span><span></span><span></span>
         </span>
       </div>
     </div>
-    <div class="mx-4 my-2.5 h-px bg-[var(--lw-divider)]"></div>
+    <div class="mx-4 my-2.5 h-px bg-[var(--ak-divider)]"></div>
   {/if}
 
   <div class="flex items-center px-4 pb-1">
-    <span class="truncate text-[9.5px] font-bold tracking-[1px] text-[var(--lw-text-tertiary)] uppercase tabular-nums">
+    <span class="truncate text-[9.5px] font-bold tracking-[1px] text-[var(--ak-text-tertiary)] uppercase tabular-nums">
       {isFiltering ? `Up next · ${filtered.length} of ${upcoming.length}` : `Up next · ${upcoming.length}`}
     </span>
     <div class="flex-1"></div>
@@ -265,7 +265,7 @@
       type="button"
       use:waveTooltip={locked ? 'Allow reordering and removing' : 'Lock the order (no drag or remove)'}
       onclick={() => (locked = !locked)}
-      class="flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-semibold text-[var(--lw-text-secondary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+      class="flex cursor-pointer items-center gap-1 rounded-[6px] px-2 py-0.5 text-[11px] font-semibold text-[var(--ak-text-secondary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
     >
       <WaveIcon name={locked ? 'unlock' : 'lock'} size={11} />
       {locked ? 'Unlock' : 'Lock'}
@@ -275,22 +275,22 @@
       use:waveTooltip={locked ? 'Queue is locked' : upcoming.length === 0 ? 'Nothing to clear' : 'Clear upcoming tracks'}
       disabled={locked || upcoming.length === 0}
       onclick={handleClearUpcoming}
-      class="ml-1.5 cursor-pointer rounded-[6px] px-2 py-0.5 text-[11px] font-semibold text-[var(--lw-accent-ink)] hover:bg-[var(--lw-wash-hover)] disabled:cursor-default disabled:opacity-35"
+      class="ml-1.5 cursor-pointer rounded-[6px] px-2 py-0.5 text-[11px] font-semibold text-[var(--ak-accent-ink)] hover:bg-[var(--ak-wash-hover)] disabled:cursor-default disabled:opacity-35"
     >
       Clear
     </button>
   </div>
 
   {#if undoClear}
-    <div class="mx-4 mt-1 flex items-center gap-2 rounded-[10px] border border-[var(--lw-outline)] bg-[var(--lw-surface-overlay)] px-2.5 py-2 text-[11.5px]">
-      <span class="shrink-0 text-[var(--lw-accent-ink)]"><WaveIcon name="history" size={12} /></span>
-      <span class="min-w-0 flex-1 truncate text-[var(--lw-text-primary)]">
+    <div class="mx-4 mt-1 flex items-center gap-2 rounded-[10px] border border-[var(--ak-outline)] bg-[var(--ak-surface-overlay)] px-2.5 py-2 text-[11.5px]">
+      <span class="shrink-0 text-[var(--ak-accent-ink)]"><WaveIcon name="history" size={12} /></span>
+      <span class="min-w-0 flex-1 truncate text-[var(--ak-text-primary)]">
         Cleared {undoClear.tracks.length} track{undoClear.tracks.length === 1 ? '' : 's'}
       </span>
       <button
         type="button"
         onclick={handleUndoClear}
-        class="shrink-0 cursor-pointer font-semibold text-[var(--lw-accent-ink)] hover:underline tabular-nums"
+        class="shrink-0 cursor-pointer font-semibold text-[var(--ak-accent-ink)] hover:underline tabular-nums"
       >
         Undo ({undoClear.secondsLeft}s)
       </button>
@@ -298,7 +298,7 @@
         type="button"
         aria-label="Dismiss"
         onclick={dismissUndo}
-        class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--lw-text-tertiary)] hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-text-primary)]"
+        class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-[4px] text-[var(--ak-text-tertiary)] hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-text-primary)]"
       >
         <WaveIcon name="close" size={10} />
       </button>
@@ -317,23 +317,23 @@
     </div>
   {/if}
 
-  <div bind:this={listEl} use:waveSmoothScroll class="lw-scroll flex-1 px-2 pt-1 pb-3" class:dragging={drag !== null} role="list" aria-label="Up next">
+  <div bind:this={listEl} use:waveSmoothScroll class="ak-scroll flex-1 px-2 pt-1 pb-3" class:dragging={drag !== null} role="list" aria-label="Up next">
     {#if upcoming.length === 0}
       <div class="grid justify-items-center gap-2 px-5 py-12 text-center">
-        <span class="grid h-10 w-10 place-items-center rounded-[10px] border border-[var(--lw-outline)] bg-[var(--lw-surface-raised)] text-[var(--lw-accent-ink)]">
+        <span class="grid h-10 w-10 place-items-center rounded-[10px] border border-[var(--ak-outline)] bg-[var(--ak-surface-raised)] text-[var(--ak-accent-ink)]">
           <WaveIcon name="queue" size={18} />
         </span>
-        <p class="text-[14px] font-semibold text-[var(--lw-text-primary)]">
+        <p class="text-[14px] font-semibold text-[var(--ak-text-primary)]">
           {current ? 'Queue ends here' : 'Your queue is empty'}
         </p>
-        <p class="text-[12px] text-[var(--lw-text-secondary)]">Add a track to listen to it next.</p>
+        <p class="text-[12px] text-[var(--ak-text-secondary)]">Add a track to listen to it next.</p>
         {#if !current}
           <Buttons variant="secondary" size="sm" class="mt-1" onclick={() => goHome()}>Browse home</Buttons>
         {/if}
       </div>
     {:else if filtered.length === 0}
       <div class="grid justify-items-center gap-2.5 px-5 py-10 text-center">
-        <p class="text-[12.5px] text-[var(--lw-text-secondary)]">
+        <p class="text-[12.5px] text-[var(--ak-text-secondary)]">
           No upcoming tracks match "{filterQuery.trim()}".
         </p>
         <Buttons variant="secondary" size="sm" onclick={() => (filterQuery = '')}>Clear filter</Buttons>
@@ -350,7 +350,7 @@
               removeLabel: 'Remove from queue',
               onRemove: () => playerStore.removeFromQueue(item.queueIndex),
             })}
-          class="lw-row-skip queue-row group mb-0.5 flex h-[50px] items-center gap-1.5 rounded-[10px] pr-1 pl-0.5"
+          class="ak-row-skip queue-row group mb-0.5 flex h-[50px] items-center gap-1.5 rounded-[10px] pr-1 pl-0.5"
           class:lifted
           style:transform={drag && !isFiltering ? `translateY(${shift(offset)}px)` : undefined}
         >
@@ -365,14 +365,14 @@
               onpointerup={endDrag}
               onpointercancel={endDrag}
               onkeydown={(e) => keyMove(offset, e)}
-              class="queue-grip flex h-9 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded-[6px] text-[var(--lw-text-tertiary)] active:cursor-grabbing"
+              class="queue-grip flex h-9 w-5 shrink-0 cursor-grab touch-none items-center justify-center rounded-[6px] text-[var(--ak-text-tertiary)] active:cursor-grabbing"
             >
               <WaveIcon name="gripper" size={12} />
             </button>
           {:else if isFiltering && !locked}
             <span
               use:waveTooltip={'Clear filter to reorder'}
-              class="flex h-9 w-5 shrink-0 items-center justify-center text-[var(--lw-text-tertiary)]/70"
+              class="flex h-9 w-5 shrink-0 items-center justify-center text-[var(--ak-text-tertiary)]/70"
             >
               <WaveIcon name="search" size={11} />
             </span>
@@ -387,14 +387,14 @@
           >
             <Artwork src={track.artworkUrl} label={track.title} artist={track.artist} kind="track" size={38} radius={8} />
             <span class="min-w-0 flex-1">
-              <span class="block truncate text-[13px] font-semibold text-[var(--lw-text-primary)]">{track.title}</span>
-              <span class="block truncate text-[11.5px] text-[var(--lw-text-secondary)]">{track.artist}</span>
+              <span class="block truncate text-[13px] font-semibold text-[var(--ak-text-primary)]">{track.title}</span>
+              <span class="block truncate text-[11.5px] text-[var(--ak-text-secondary)]">{track.artist}</span>
             </span>
           </button>
 
           <span class="relative flex h-7 w-11 shrink-0 items-center justify-end">
             {#if track.durationSec > 0}
-              <span class="queue-duration text-[11px] text-[var(--lw-text-tertiary)] tabular-nums">{formatDuration(track.durationSec)}</span>
+              <span class="queue-duration text-[11px] text-[var(--ak-text-tertiary)] tabular-nums">{formatDuration(track.durationSec)}</span>
             {/if}
             {#if !locked}
               <button
@@ -402,7 +402,7 @@
                 use:waveTooltip={'Remove from queue'}
                 onclick={() => playerStore.removeFromQueue(item.queueIndex)}
                 aria-label="Remove from queue"
-                class="queue-remove absolute right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--lw-text-tertiary)] hover:bg-[var(--lw-wash-pressed)] hover:text-[var(--lw-danger)]"
+                class="queue-remove absolute right-0 flex h-7 w-7 cursor-pointer items-center justify-center rounded-[6px] text-[var(--ak-text-tertiary)] hover:bg-[var(--ak-wash-pressed)] hover:text-[var(--ak-danger)]"
               >
                 <WaveIcon name="close" size={12} />
               </button>
@@ -424,20 +424,20 @@
 <style>
   .queue-row {
     transition:
-      background-color var(--lw-motion-fast) var(--ease-wave),
-      transform var(--lw-motion-fast) var(--ease-wave);
+      background-color var(--ak-motion-fast) var(--ease-wave),
+      transform var(--ak-motion-fast) var(--ease-wave);
   }
   .queue-row:hover,
   .queue-row:focus-within {
-    background: var(--lw-wash-hover);
+    background: var(--ak-wash-hover);
   }
   /* Rows glide out of the way; the lifted row tracks the pointer without lag. */
   .queue-row.lifted {
     position: relative;
     z-index: 2;
-    background: var(--lw-surface-raised);
-    box-shadow: var(--lw-shadow-lift, 0 6px 20px rgb(0 0 0 / 35%));
-    transition: background-color var(--lw-motion-fast) var(--ease-wave);
+    background: var(--ak-surface-raised);
+    box-shadow: var(--ak-shadow-lift, 0 6px 20px rgb(0 0 0 / 35%));
+    transition: background-color var(--ak-motion-fast) var(--ease-wave);
   }
   .dragging .queue-row:not(.lifted):hover {
     background: transparent;
@@ -447,7 +447,7 @@
   .queue-grip,
   .queue-remove {
     opacity: 0;
-    transition: opacity var(--lw-motion-fast) ease;
+    transition: opacity var(--ak-motion-fast) ease;
   }
   .queue-row:hover .queue-grip,
   .queue-row:focus-within .queue-grip,
@@ -460,13 +460,13 @@
     opacity: 0;
   }
   .queue-grip:hover {
-    background: var(--lw-wash-hover);
-    color: var(--lw-text-primary);
+    background: var(--ak-wash-hover);
+    color: var(--ak-text-primary);
   }
 
   @media (prefers-reduced-motion: reduce) {
     .queue-row {
-      transition: background-color var(--lw-motion-fast) ease;
+      transition: background-color var(--ak-motion-fast) ease;
     }
   }
 </style>

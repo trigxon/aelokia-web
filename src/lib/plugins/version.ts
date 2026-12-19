@@ -1,6 +1,6 @@
 import { version } from '../../../package.json';
 
-/** The running LastWave version (package.json is bumped with every release, like tauri.conf.json). */
+/** The running AELOKIA version (package.json is bumped with every release). */
 export const APP_VERSION: string = version;
 
 /** True when `current` is at least `min` ("3.0", "v3.0.1" and "3.0.0-beta" are all understood). */

@@ -12,10 +12,10 @@
   import WaveIcon, { type WaveIconName } from '$src/ui/theme/WaveIcon.svelte';
 
   const appearance: Record<ToastMessage['severity'], { tone: string; icon: WaveIconName }> = {
-    success: { tone: 'var(--lw-text-primary)', icon: 'check' },
-    warning: { tone: 'var(--lw-warn)', icon: 'alert' },
-    error: { tone: 'var(--lw-danger)', icon: 'error' },
-    info: { tone: 'var(--lw-text-secondary)', icon: 'info' },
+    success: { tone: 'var(--ak-text-primary)', icon: 'check' },
+    warning: { tone: 'var(--ak-warn)', icon: 'alert' },
+    error: { tone: 'var(--ak-danger)', icon: 'error' },
+    info: { tone: 'var(--ak-text-secondary)', icon: 'info' },
   };
 
   let stackDuration = $derived(
@@ -28,10 +28,10 @@
   });
 </script>
 
-<div data-lw="infobar-host" class="notification-stack">
+<div data-ak="infobar-host" class="notification-stack">
   {#if playerStore.lastError && playerStore.lastError !== dismissedPlayerError}
     <div class="notification-slot">
-      <div class="notification" style:--notification-tone={'var(--lw-danger)'}>
+      <div class="notification" style:--notification-tone={'var(--ak-danger)'}>
         <div class="notification-icon" aria-hidden="true">
           <WaveIcon name="error" size={16} />
         </div>
@@ -52,7 +52,7 @@
         </div>
         <button
           type="button"
-          class="notification-dismiss lw-press"
+          class="notification-dismiss ak-press"
           use:waveTooltip={'Dismiss'}
           onclick={() => { dismissedPlayerError = playerStore.lastError; }}
           aria-label="Dismiss playback error"
@@ -84,7 +84,7 @@
           {#if toast.actionLabel && toast.onAction}
             <button
               type="button"
-              class="notification-action lw-press"
+              class="notification-action ak-press"
               onclick={() => {
                 toast.onAction?.();
                 featuresStore.dismissToast(toast.id);
@@ -97,7 +97,7 @@
 
         <button
           type="button"
-          class="notification-dismiss lw-press"
+          class="notification-dismiss ak-press"
           use:waveTooltip={'Dismiss'}
           onclick={() => featuresStore.dismissToast(toast.id)}
           aria-label="Dismiss notification"
@@ -114,9 +114,9 @@
     position: fixed;
     z-index: 50;
     inset-inline-end: 14px;
-    bottom: calc(var(--lw-dock-h) + 14px);
+    bottom: calc(var(--ak-dock-h) + 14px);
     display: flex;
-    width: round(nearest, min(320px, calc(100% - 28px)), var(--lw-px-step, 1px));
+    width: round(nearest, min(320px, calc(100% - 28px)), var(--ak-px-step, 1px));
     flex-direction: column;
     gap: 6px;
     pointer-events: none;
@@ -132,16 +132,16 @@
     align-items: center;
     gap: 10px;
     padding: 9px 8px 9px 12px;
-    border: 1px solid var(--lw-outline);
+    border: 1px solid var(--ak-outline);
     border-radius: 8px;
-    background: var(--lw-surface-raised);
-    box-shadow: var(--lw-shadow-flyout);
+    background: var(--ak-surface-raised);
+    box-shadow: var(--ak-shadow-flyout);
     pointer-events: auto;
   }
 
   .notification-icon {
     display: flex;
-    color: color-mix(in srgb, var(--notification-tone) 72%, var(--lw-text-primary));
+    color: color-mix(in srgb, var(--notification-tone) 72%, var(--ak-text-primary));
   }
 
   .notification-content {
@@ -150,7 +150,7 @@
   }
 
   .notification-title {
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-size: 13px;
     font-weight: 600;
     line-height: 1.35;
@@ -160,7 +160,7 @@
     display: -webkit-box;
     margin-top: 2px;
     overflow: hidden;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 12px;
     line-height: 1.4;
     -webkit-box-orient: vertical;
@@ -170,7 +170,7 @@
 
   .playback-error-detail {
     margin: 4px 0 0;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     font-size: 12px;
     line-height: 1.4;
   }
@@ -187,20 +187,20 @@
   .notification-action,
   .notification-dismiss {
     cursor: pointer;
-    transition: background-color var(--lw-motion-fast) var(--ease-wave),
-      color var(--lw-motion-fast) var(--ease-wave);
+    transition: background-color var(--ak-motion-fast) var(--ease-wave),
+      color var(--ak-motion-fast) var(--ease-wave);
   }
 
   .notification-action {
     max-width: 100%;
     margin-top: 5px;
     border-radius: 3px;
-    color: var(--lw-text-primary);
+    color: var(--ak-text-primary);
     font-size: 12px;
     font-weight: 600;
     text-align: start;
     text-decoration: underline;
-    text-decoration-color: var(--lw-text-tertiary);
+    text-decoration-color: var(--ak-text-tertiary);
     text-underline-offset: 2px;
   }
 
@@ -210,7 +210,7 @@
     height: 26px;
     place-items: center;
     border-radius: 5px;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -219,8 +219,8 @@
     }
 
     .notification-dismiss:hover {
-      background: var(--lw-wash-hover);
-      color: var(--lw-text-primary);
+      background: var(--ak-wash-hover);
+      color: var(--ak-text-primary);
     }
   }
 </style>

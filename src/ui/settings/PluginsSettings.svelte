@@ -267,7 +267,7 @@
 {#snippet pluginCard(card: StoreCardModel, highlightStaff: boolean)}
   {@const imgSrc = coverFallbackUsed[card.id] ? card.fallbackUrl : card.coverUrl}
   <div
-    data-lw="plugin-store-card"
+    data-ak="plugin-store-card"
     onclick={() => openDetail(card)}
     onkeydown={(e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -277,9 +277,9 @@
     }}
     tabindex="0"
     role="button"
-    class="group flex cursor-pointer flex-col overflow-hidden rounded-[12px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] text-left transition-colors duration-[140ms] ease-[var(--ease-native)] hover:border-[var(--lw-outline)] hover:bg-[var(--lw-surface-raised)]"
+    class="group flex cursor-pointer flex-col overflow-hidden rounded-[12px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] text-left transition-colors duration-[140ms] ease-[var(--ease-native)] hover:border-[var(--ak-outline)] hover:bg-[var(--ak-surface-raised)]"
   >
-    <div class="relative aspect-[16/10] w-full overflow-hidden bg-[var(--lw-bg-deep)]">
+    <div class="relative aspect-[16/10] w-full overflow-hidden bg-[var(--ak-bg-deep)]">
       {#if imgSrc && !coverFailed[card.id]}
         <img
           src={imgSrc}
@@ -296,14 +296,14 @@
           {/each}
         </div>
       {:else}
-        <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--lw-wash)] to-transparent text-[var(--lw-text-tertiary)]">
+        <div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-[var(--ak-wash)] to-transparent text-[var(--ak-text-tertiary)]">
           <WaveIcon name={typeIcon(card.type)} size={32} />
         </div>
       {/if}
 
       <div class="absolute right-2.5 top-2.5 flex items-center gap-1.5">
         {#if card.installedRecord?.enabled && conflictedPluginIds.has(card.id)}
-          <span class="rounded-[6px] border border-[var(--lw-warn)]/45 bg-[var(--lw-warn)]/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.4px] text-[var(--lw-warn)]">
+          <span class="rounded-[6px] border border-[var(--ak-warn)]/45 bg-[var(--ak-warn)]/25 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.4px] text-[var(--ak-warn)]">
             Conflict
           </span>
         {/if}
@@ -313,7 +313,7 @@
       </div>
 
       {#if highlightStaff || card.staffPick}
-        <span class="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-[6px] bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-[var(--lw-accent-ink)]">
+        <span class="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-[6px] bg-black/75 px-2 py-0.5 text-[10px] font-semibold text-[var(--ak-accent-ink)]">
           <WaveIcon name="sparkles" size={10} />
           Staff Pick
         </span>
@@ -328,21 +328,21 @@
 
     <div class="flex flex-1 flex-col p-3.5">
       <div class="flex items-center justify-between gap-2">
-        <h3 class="truncate text-[14px] font-bold tracking-[-0.015em] text-[var(--lw-text-primary)]">
+        <h3 class="truncate text-[14px] font-bold tracking-[-0.015em] text-[var(--ak-text-primary)]">
           {card.name}
         </h3>
         {#if card.stars > 0}
-          <span class="shrink-0 text-[11px] font-semibold text-[var(--lw-text-secondary)]">
+          <span class="shrink-0 text-[11px] font-semibold text-[var(--ak-text-secondary)]">
             ★ {card.stars}
           </span>
         {/if}
       </div>
 
-      <div class="mt-0.5 truncate text-[11.5px] text-[var(--lw-text-tertiary)]">
+      <div class="mt-0.5 truncate text-[11.5px] text-[var(--ak-text-tertiary)]">
         by @{card.authorGithub}
       </div>
 
-      <p class="mt-2 line-clamp-2 flex-1 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+      <p class="mt-2 line-clamp-2 flex-1 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
         {card.description}
       </p>
 
@@ -357,8 +357,8 @@
               onclick={(e) => void pickVariant(e, card, v.id)}
               use:waveTooltip={card.installedRecord ? `Use ${v.name}` : `Install with ${v.name}`}
               class="variant-chip flex h-6 cursor-pointer items-center gap-1.5 rounded-full border px-2 text-[10.5px] font-semibold transition-colors disabled:cursor-default disabled:opacity-50 {on
-                ? 'border-[var(--lw-accent)] text-[var(--lw-text-primary)]'
-                : 'border-[var(--lw-divider)] text-[var(--lw-text-secondary)] hover:border-[var(--lw-outline)] hover:text-[var(--lw-text-primary)]'}"
+                ? 'border-[var(--ak-accent)] text-[var(--ak-text-primary)]'
+                : 'border-[var(--ak-divider)] text-[var(--ak-text-secondary)] hover:border-[var(--ak-outline)] hover:text-[var(--ak-text-primary)]'}"
             >
               {#if v.swatch}
                 <span class="flex h-2.5 w-5 overflow-hidden rounded-full" aria-hidden="true">
@@ -372,13 +372,13 @@
       {/if}
 
       {#if card.installedRecord?.error}
-        <div class="mt-2 truncate text-[11px] text-[var(--lw-danger)]">
+        <div class="mt-2 truncate text-[11px] text-[var(--ak-danger)]">
           {card.installedRecord.error}
         </div>
       {/if}
 
-      <div class="mt-3 flex items-center justify-between gap-2 border-t border-[var(--lw-divider)] pt-2.5">
-        <span class="rounded-[6px] bg-[var(--lw-wash)] px-2 py-0.5 font-mono text-[11px] text-[var(--lw-text-tertiary)]">
+      <div class="mt-3 flex items-center justify-between gap-2 border-t border-[var(--ak-divider)] pt-2.5">
+        <span class="rounded-[6px] bg-[var(--ak-wash)] px-2 py-0.5 font-mono text-[11px] text-[var(--ak-text-tertiary)]">
           v{card.version}
         </span>
 
@@ -392,7 +392,7 @@
               }}
               use:waveTooltip={'Uninstall'}
               aria-label="Uninstall plugin"
-              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--lw-text-tertiary)] transition-colors hover:bg-[var(--lw-wash-hover)] hover:text-[var(--lw-danger)]"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] text-[var(--ak-text-tertiary)] transition-colors hover:bg-[var(--ak-wash-hover)] hover:text-[var(--ak-danger)]"
             >
               <WaveIcon name="trash" size={14} />
             </button>
@@ -421,30 +421,30 @@
 
 <div class="space-y-5">
   {#if pluginManager.safeMode}
-    <div class="rounded-[12px] border border-[var(--lw-warn)]/40 bg-[var(--lw-warn)]/12 px-4 py-3 text-[12.5px] text-[var(--lw-warn)]">
+    <div class="rounded-[12px] border border-[var(--ak-warn)]/40 bg-[var(--ak-warn)]/12 px-4 py-3 text-[12.5px] text-[var(--ak-warn)]">
       Started in <strong>--safe-mode</strong>. All plugins are temporarily suspended.
     </div>
   {:else if pluginManager.allDisabled}
     <!-- Without this, every Enable/Install button just looks greyed out for no visible reason. -->
-    <div class="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--lw-danger)]/35 bg-[var(--lw-danger)]/10 px-4 py-3">
-      <div class="text-[12.5px] text-[var(--lw-text-primary)]">
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--ak-danger)]/35 bg-[var(--ak-danger)]/10 px-4 py-3">
+      <div class="text-[12.5px] text-[var(--ak-text-primary)]">
         <strong>All plugins are turned off.</strong>
-        <span class="text-[var(--lw-text-secondary)]">They stay installed, but nothing runs and Enable/Install are locked until you turn them back on.</span>
+        <span class="text-[var(--ak-text-secondary)]">They stay installed, but nothing runs and Enable/Install are locked until you turn them back on.</span>
       </div>
       <Buttons variant="primary" size="sm" onclick={() => void pluginManager.setAllDisabled(false)}>Turn plugins back on</Buttons>
     </div>
   {/if}
 
   {#if pluginManager.conflicts.length > 0}
-    <div class="space-y-2 rounded-[14px] border border-[var(--lw-warn)]/45 bg-[var(--lw-warn)]/12 px-4 py-3 text-[12.5px]">
-      <div class="font-semibold text-[var(--lw-warn)]">
+    <div class="space-y-2 rounded-[14px] border border-[var(--ak-warn)]/45 bg-[var(--ak-warn)]/12 px-4 py-3 text-[12.5px]">
+      <div class="font-semibold text-[var(--ak-warn)]">
         Plugin conflicts auto-detected ({pluginManager.conflicts.length})
       </div>
       {#each pluginManager.conflicts as conflict (conflict.id)}
-        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--lw-text-primary)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--ak-text-primary)]">
           <span>
             <strong>{conflict.pluginNames[0]}</strong> &amp; <strong>{conflict.pluginNames[1]}</strong> both override
-            <code class="rounded bg-[var(--lw-wash)] px-1.5 py-0.5 text-[11px]">{conflict.detail}</code>
+            <code class="rounded bg-[var(--ak-wash)] px-1.5 py-0.5 text-[11px]">{conflict.detail}</code>
           </span>
           <div class="flex items-center gap-1.5">
             <Buttons variant="secondary" size="sm" onclick={() => void pluginManager.togglePlugin(conflict.pluginIds[1])}>
@@ -456,12 +456,12 @@
     </div>
   {/if}
 
-  <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] px-4 py-3">
+  <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] px-4 py-3">
     <div>
       <div class="text-[13.5px] font-semibold">
         Plugin Storefront ({activeCount} active)
       </div>
-      <div class="text-[11.5px] text-[var(--lw-text-secondary)]">
+      <div class="text-[11.5px] text-[var(--ak-text-secondary)]">
         Active Stack: Theme {activeThemeCount}/1 · Palette {activePaletteCount}/1 · Snippets {activeSnippetCount} · Widgets {activeWidgetCount}
       </div>
     </div>
@@ -480,7 +480,7 @@
         </Buttons>
       {/if}
 
-      <div class="flex items-center gap-2 text-[12px] text-[var(--lw-text-secondary)]">
+      <div class="flex items-center gap-2 text-[12px] text-[var(--ak-text-secondary)]">
         <span>Auto-update</span>
         <Switch
           checked={pluginManager.autoUpdatePlugins}
@@ -489,7 +489,7 @@
         />
       </div>
 
-      <div class="flex items-center gap-2 text-[12px] font-semibold text-[var(--lw-danger)]">
+      <div class="flex items-center gap-2 text-[12px] font-semibold text-[var(--ak-danger)]">
         <span>Disable All</span>
         <Switch
           checked={pluginManager.allDisabled}
@@ -501,8 +501,8 @@
   </div>
 
   <div
-    data-lw="plugin-store-header"
-    class="space-y-3 rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-3.5"
+    data-ak="plugin-store-header"
+    class="space-y-3 rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-3.5"
   >
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex flex-wrap items-center gap-1.5">
@@ -575,17 +575,17 @@
   </div>
 
   {#if pluginManager.marketplaceError}
-    <div class="rounded-[12px] border border-[var(--lw-danger)]/35 bg-[var(--lw-danger)]/12 px-4 py-2.5 text-[12px] text-[var(--lw-danger)]">
+    <div class="rounded-[12px] border border-[var(--ak-danger)]/35 bg-[var(--ak-danger)]/12 px-4 py-2.5 text-[12px] text-[var(--ak-danger)]">
       {pluginManager.marketplaceError}
     </div>
   {/if}
 
   {#if pluginManager.marketplaceLoading && visibleCards.length === 0}
-    <div class="rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] py-12 text-center text-[13px] text-[var(--lw-text-secondary)]">
+    <div class="rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] py-12 text-center text-[13px] text-[var(--ak-text-secondary)]">
       Loading the AELOKIA plugin registry...
     </div>
   {:else if visibleCards.length === 0}
-    <div class="rounded-[10px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] py-12 text-center text-[13px] text-[var(--lw-text-secondary)]">
+    <div class="rounded-[10px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] py-12 text-center text-[13px] text-[var(--ak-text-secondary)]">
       {#if activeTab === 'active' && !search.trim()}
         Nothing is active. Turn on a palette, theme, snippet or widget and it shows up here.
       {:else if activeTab !== 'installed' && activeTab !== 'active' && pluginManager.marketplace.length === 0 && !search.trim()}
@@ -629,37 +629,37 @@
 <style>
   .plugin-type-badge {
     border-radius: 999px;
-    border: 1px solid var(--lw-outline-soft);
-    background: color-mix(in srgb, var(--lw-surface-raised) 85%, transparent);
+    border: 1px solid var(--ak-outline-soft);
+    background: color-mix(in srgb, var(--ak-surface-raised) 85%, transparent);
     padding: 2px 8px;
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
   }
 
   .badge-palette {
     border-color: color-mix(in srgb, #ec4899 36%, transparent);
-    background: color-mix(in srgb, #ec4899 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #ec4899 72%, var(--lw-text-primary));
+    background: color-mix(in srgb, #ec4899 14%, var(--ak-surface-raised));
+    color: color-mix(in srgb, #ec4899 72%, var(--ak-text-primary));
   }
 
   .badge-theme {
     border-color: color-mix(in srgb, #8b5cf6 36%, transparent);
-    background: color-mix(in srgb, #8b5cf6 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #8b5cf6 72%, var(--lw-text-primary));
+    background: color-mix(in srgb, #8b5cf6 14%, var(--ak-surface-raised));
+    color: color-mix(in srgb, #8b5cf6 72%, var(--ak-text-primary));
   }
 
   .badge-snippet {
     border-color: color-mix(in srgb, #06b6d4 36%, transparent);
-    background: color-mix(in srgb, #06b6d4 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #06b6d4 72%, var(--lw-text-primary));
+    background: color-mix(in srgb, #06b6d4 14%, var(--ak-surface-raised));
+    color: color-mix(in srgb, #06b6d4 72%, var(--ak-text-primary));
   }
 
   .badge-widget {
     border-color: color-mix(in srgb, #f59e0b 36%, transparent);
-    background: color-mix(in srgb, #f59e0b 14%, var(--lw-surface-raised));
-    color: color-mix(in srgb, #f59e0b 72%, var(--lw-text-primary));
+    background: color-mix(in srgb, #f59e0b 14%, var(--ak-surface-raised));
+    color: color-mix(in srgb, #f59e0b 72%, var(--ak-text-primary));
   }
 </style>

@@ -22,7 +22,7 @@
   {#if libraryStore.albums.length > 0}
     <div class="flex max-w-[360px] items-center gap-3">
       <Input type="search" bind:value={filter} placeholder="Filter albums…" />
-      <span class="shrink-0 text-[12px] text-[var(--lw-text-tertiary)] tabular-nums">{filtered.length} shown</span>
+      <span class="shrink-0 text-[12px] text-[var(--ak-text-tertiary)] tabular-nums">{filtered.length} shown</span>
     </div>
   {/if}
   {#if filtered.length === 0}
@@ -30,10 +30,10 @@
   {:else}
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
       {#each filtered as album (album.id)}
-        <button type="button" onclick={() => goAlbum(album.id)} oncontextmenu={(e) => contextMenu.showForAlbum(e, album)} class="lw-card-skip group cursor-pointer rounded-[12px] p-2 text-left transition-colors hover:bg-[var(--lw-wash-hover)]">
+        <button type="button" onclick={() => goAlbum(album.id)} oncontextmenu={(e) => contextMenu.showForAlbum(e, album)} class="ak-card-skip group cursor-pointer rounded-[12px] p-2 text-left transition-colors hover:bg-[var(--ak-wash-hover)]">
           <Artwork src={album.artworkUrl} label={album.title} artist={album.artist} kind="album" alt={album.title} radius={10} shadow="lift" class="aspect-square w-full" />
           <div class="mt-2.5 truncate text-[13px] font-semibold">{album.title}</div>
-          <div class="truncate text-[12px] text-[var(--lw-text-secondary)]">{album.artist}{album.year ? ` · ${album.year}` : ''}</div>
+          <div class="truncate text-[12px] text-[var(--ak-text-secondary)]">{album.artist}{album.year ? ` · ${album.year}` : ''}</div>
         </button>
       {/each}
     </div>

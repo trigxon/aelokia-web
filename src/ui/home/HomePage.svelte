@@ -54,14 +54,14 @@
   let charts = $derived(libraryStore.tracks.slice(0, 5));
 </script>
 
-<div class="home-page" data-lw="home-page">
+<div class="home-page" data-ak="home-page">
   <WaveEntrance index={0}>
     <header class="flex items-center justify-between gap-4">
       <div class="min-w-0">
         <h1 class="truncate text-[22px] leading-[1.2] font-bold tracking-[-0.4px]">
           {username ? `${greeting}, ${username}` : greeting}
         </h1>
-        <p class="mt-0.5 text-[13px] text-[var(--lw-text-secondary)]">
+        <p class="mt-0.5 text-[13px] text-[var(--ak-text-secondary)]">
           {username ? `For ${username} · ${dateLabel} · picked from your taste` : `${dateLabel} · picked for you`}
         </p>
       </div>
@@ -104,11 +104,11 @@
 
     {#if !featured && shelves.length === 0 && libraryStore.albums.length === 0 && libraryStore.artists.length === 0}
       <WaveEntrance index={2}>
-        <section class="rounded-[14px] border border-[var(--lw-outline-soft)] bg-[var(--lw-surface)] p-5">
+        <section class="rounded-[14px] border border-[var(--ak-outline-soft)] bg-[var(--ak-surface)] p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-[16px] font-bold">Discover</h2>
-              <p class="mt-1 text-[13px] text-[var(--lw-text-secondary)]">
+              <p class="mt-1 text-[13px] text-[var(--ak-text-secondary)]">
                 {libraryStore.homeError ??
                   (settingsStore.ytConnected
                     ? 'Could not load recommendations right now. Try refreshing.'
@@ -119,7 +119,7 @@
               <button
                 type="button"
                 onclick={() => void libraryStore.loadHomeFeed(settingsStore.ytConnected, true)}
-                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--lw-outline)] bg-[var(--lw-surface-raised)] px-3 text-[12px] font-semibold"
+                class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] border border-[var(--ak-outline)] bg-[var(--ak-surface-raised)] px-3 text-[12px] font-semibold"
               >
                 <WaveIcon name="refresh" size={13} /> Refresh
               </button>
@@ -127,7 +127,7 @@
                 <button
                   type="button"
                   onclick={() => router.navigate('/settings/integrations')}
-                  class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] bg-[var(--lw-accent)] px-3 text-[12px] font-bold text-[var(--lw-on-accent)]"
+                  class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-[8px] bg-[var(--ak-accent)] px-3 text-[12px] font-bold text-[var(--ak-on-accent)]"
                 >
                   <WaveIcon name="globe" size={13} /> Music accounts
                 </button>
@@ -146,7 +146,7 @@
           <button
             type="button"
             onclick={() => playList[0] && playTrackNow(playList[0], playList)}
-            class="cursor-pointer rounded-[6px] px-2 py-1 text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline"
+            class="cursor-pointer rounded-[6px] px-2 py-1 text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline"
           >
             Play all
           </button>
@@ -163,8 +163,8 @@
                   onclick={() => playTrackRadio(track)}
                   oncontextmenu={(e) => contextMenu.showForTrack(e, track)}
                   class="group flex h-[56px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-1.5 py-1 text-left transition-colors {playing
-                    ? 'bg-[var(--lw-accent-subtle)]'
-                    : 'hover:bg-[var(--lw-wash-hover)]'}"
+                    ? 'bg-[var(--ak-accent-subtle)]'
+                    : 'hover:bg-[var(--ak-wash-hover)]'}"
                 >
                   <div class="relative h-[44px] w-[44px] shrink-0 overflow-hidden rounded-[8px]">
                     <Artwork src={track.artworkUrl} label={track.title} artist={track.artist} kind="track" alt={track.title} size={44} radius={8} />
@@ -177,13 +177,13 @@
                     </div>
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="truncate text-[13px] font-semibold {playing ? 'text-[var(--lw-accent-ink)]' : ''}">
+                    <div class="truncate text-[13px] font-semibold {playing ? 'text-[var(--ak-accent-ink)]' : ''}">
                       {track.title}
                     </div>
-                    <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{track.artist}</div>
+                    <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{track.artist}</div>
                   </div>
                   {#if track.durationSec > 0}
-                    <span class="pr-2 text-[11px] text-[var(--lw-text-tertiary)] tabular-nums">
+                    <span class="pr-2 text-[11px] text-[var(--ak-text-tertiary)] tabular-nums">
                       {formatDuration(track.durationSec)}
                     </span>
                   {/if}
@@ -214,7 +214,7 @@
               <button
                 type="button"
                 onclick={() => quickPicks[0] && playTrackNow(quickPicks[0], quickPicks)}
-                class="cursor-pointer rounded-[6px] px-2 py-1 text-[12px] font-medium text-[var(--lw-accent-ink)] hover:underline"
+                class="cursor-pointer rounded-[6px] px-2 py-1 text-[12px] font-medium text-[var(--ak-accent-ink)] hover:underline"
               >
                 Play all
               </button>
@@ -228,8 +228,8 @@
                   onclick={() => playTrackRadio(track)}
                   oncontextmenu={(e) => contextMenu.showForTrack(e, track)}
                   class="group flex h-[56px] w-full cursor-pointer items-center gap-2.5 rounded-[10px] px-1.5 py-1 text-left transition-colors {playing
-                    ? 'bg-[var(--lw-accent-subtle)]'
-                    : 'hover:bg-[var(--lw-wash-hover)]'}"
+                    ? 'bg-[var(--ak-accent-subtle)]'
+                    : 'hover:bg-[var(--ak-wash-hover)]'}"
                 >
                   <div class="relative h-[44px] w-[44px] shrink-0 overflow-hidden rounded-[8px]">
                     <Artwork src={track.artworkUrl} label={track.title} artist={track.artist} kind="track" alt={track.title} size={44} radius={8} />
@@ -242,13 +242,13 @@
                     </div>
                   </div>
                   <div class="min-w-0 flex-1">
-                    <div class="truncate text-[13px] font-semibold {playing ? 'text-[var(--lw-accent-ink)]' : ''}">
+                    <div class="truncate text-[13px] font-semibold {playing ? 'text-[var(--ak-accent-ink)]' : ''}">
                       {track.title}
                     </div>
-                    <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{track.artist}</div>
+                    <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{track.artist}</div>
                   </div>
                   {#if track.durationSec > 0}
-                    <span class="pr-2 text-[11px] text-[var(--lw-text-tertiary)] tabular-nums">
+                    <span class="pr-2 text-[11px] text-[var(--ak-text-tertiary)] tabular-nums">
                       {formatDuration(track.durationSec)}
                     </span>
                   {/if}
@@ -265,18 +265,18 @@
                 type="button"
                 onclick={() => goAlbum(album.id)}
                 oncontextmenu={(e) => contextMenu.showForAlbum(e, album)}
-                class="lw-press group min-w-0 cursor-pointer text-left"
+                class="ak-press group min-w-0 cursor-pointer text-left"
               >
                 <div class="relative aspect-square overflow-hidden rounded-[12px]">
                   <Artwork src={album.artworkUrl} alt={album.title} class="h-full w-full" radius={12} />
                   <div class="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-transparent to-black/55 opacity-0 transition-opacity group-hover:opacity-100">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lw-accent)] text-[var(--lw-on-accent)] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
+                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--ak-accent)] text-[var(--ak-on-accent)] shadow-[0_4px_12px_rgba(0,0,0,0.4)]">
                       <WaveIcon name="arrowRight" size={18} />
                     </div>
                   </div>
                 </div>
                 <div class="mt-2 truncate text-[13px] font-semibold">{album.title}</div>
-                <div class="truncate text-[11.5px] text-[var(--lw-text-secondary)]">{album.artist} · {album.year}</div>
+                <div class="truncate text-[11.5px] text-[var(--ak-text-secondary)]">{album.artist} · {album.year}</div>
               </button>
             {/each}
           </ShelfRail>
@@ -288,13 +288,13 @@
               <button
                 type="button"
                 onclick={() => goArtist(artist.id)}
-                class="lw-press group min-w-0 cursor-pointer text-center"
+                class="ak-press group min-w-0 cursor-pointer text-center"
               >
                 <div class="mx-auto aspect-square w-full max-w-[124px]">
                   <Artwork src={artist.artworkUrl} alt={artist.name} class="h-full w-full" circle shadow="lift" />
                 </div>
                 <div class="mt-2.5 truncate text-[13px] font-semibold">{artist.name}</div>
-                <div class="truncate text-[11.5px] text-[var(--lw-text-tertiary)]">{artist.monthlyListeners}</div>
+                <div class="truncate text-[11.5px] text-[var(--ak-text-tertiary)]">{artist.monthlyListeners}</div>
               </button>
             {/each}
           </ShelfRail>
@@ -303,7 +303,7 @@
         <WaveEntrance index={Math.min(sIdx + 2, 6)}>
           <section class="space-y-2">
             <div>
-              <div class="text-[10px] font-bold tracking-[1px] text-[var(--lw-text-tertiary)] uppercase">CHARTS</div>
+              <div class="text-[10px] font-bold tracking-[1px] text-[var(--ak-text-tertiary)] uppercase">CHARTS</div>
               <h2 class="text-[15.5px] font-semibold tracking-[-0.1px]">Trending Now</h2>
             </div>
 
@@ -313,17 +313,17 @@
                   type="button"
                   onclick={() => playTrackRadio(track)}
                   oncontextmenu={(e) => contextMenu.showForTrack(e, track)}
-                  class="group flex h-[54px] w-full cursor-pointer items-center gap-3.5 rounded-[10px] px-2 text-left transition-colors hover:bg-[var(--lw-wash-hover)]"
+                  class="group flex h-[54px] w-full cursor-pointer items-center gap-3.5 rounded-[10px] px-2 text-left transition-colors hover:bg-[var(--ak-wash-hover)]"
                 >
-                  <span class="w-8 text-center text-[20px] font-bold tracking-[-0.5px] text-[var(--lw-text-tertiary)] tabular-nums">
+                  <span class="w-8 text-center text-[20px] font-bold tracking-[-0.5px] text-[var(--ak-text-tertiary)] tabular-nums">
                     {String(i + 1).padStart(2, '0')}
                   </span>
                   <Artwork src={track.artworkUrl} alt={track.title} size={40} radius={8} />
                   <div class="min-w-0 flex-1">
                     <div class="truncate text-[13.5px] font-semibold">{track.title}</div>
-                    <div class="truncate text-[12px] text-[var(--lw-text-secondary)]">{track.artist}</div>
+                    <div class="truncate text-[12px] text-[var(--ak-text-secondary)]">{track.artist}</div>
                   </div>
-                  <span class="w-11 text-right text-[12px] text-[var(--lw-text-tertiary)] tabular-nums">
+                  <span class="w-11 text-right text-[12px] text-[var(--ak-text-tertiary)] tabular-nums">
                     {formatDuration(track.durationSec)}
                   </span>
                 </button>
@@ -338,7 +338,7 @@
 
 <style>
   .skel {
-    background: color-mix(in srgb, var(--lw-divider) 50%, transparent);
+    background: color-mix(in srgb, var(--ak-divider) 50%, transparent);
   }
 
   .home-page {
@@ -347,7 +347,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-auto-rows: max-content;
     gap: 22px;
-    padding: 20px round(nearest, clamp(18px, 2.5vw, 32px), var(--lw-px-step, 1px)) 44px;
+    padding: 20px round(nearest, clamp(18px, 2.5vw, 32px), var(--ak-px-step, 1px)) 44px;
     container-type: inline-size;
     contain: layout style;
   }

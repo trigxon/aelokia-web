@@ -146,7 +146,7 @@
   <div class="flex items-center justify-between gap-3">
     <div>
       <div class="text-[13.5px] font-semibold">Allow LAN remote control</div>
-      <div class="text-[12px] text-[var(--lw-text-secondary)]">
+      <div class="text-[12px] text-[var(--ak-text-secondary)]">
         Play music on this computer and control it from AELOKIA on your phone.
       </div>
     </div>
@@ -158,18 +158,18 @@
     />
   </div>
   {#if status?.preferredAddress && !status.listening}
-    <p class="text-[12px] text-[var(--lw-text-secondary)]">
+    <p class="text-[12px] text-[var(--ak-text-secondary)]">
       The LAN remote stopped listening. Choose an available network address and turn it back on.
     </p>
   {/if}
   {#if status?.listening}
-    <div class="text-[12px] text-[var(--lw-text-secondary)]">
+    <div class="text-[12px] text-[var(--ak-text-secondary)]">
       Listening on {status.listening} · {status.paired ? 'Phone paired' : 'No phone paired'}
     </div>
     <div class="flex items-center justify-between gap-3">
       <div>
         <div class="text-[13.5px] font-semibold">Allow library sync</div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)]">
+        <div class="text-[12px] text-[var(--ak-text-secondary)]">
           Let the paired phone merge playlists, liked songs, and listening history.
         </div>
       </div>
@@ -207,7 +207,7 @@
       {/each}
     </select>
   {:else if status}
-    <p class="text-[12px] text-[var(--lw-text-secondary)]">Connect this computer to a private IPv4 network to enable the remote.</p>
+    <p class="text-[12px] text-[var(--ak-text-secondary)]">Connect this computer to a private IPv4 network to enable the remote.</p>
   {/if}
   {#if status?.paired && !status.listening}
     <button class="companion-button" disabled={busy} onclick={revoke}>Revoke pairing</button>
@@ -217,10 +217,10 @@
 
 <style>
   .companion-button, .companion-input {
-    border: 1px solid var(--lw-outline-soft);
+    border: 1px solid var(--ak-outline-soft);
     border-radius: 8px;
     padding: 6px 10px;
-    background: var(--lw-surface-raised);
+    background: var(--ak-surface-raised);
     color: inherit;
     font-size: 12px;
   }

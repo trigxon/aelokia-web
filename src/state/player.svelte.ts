@@ -476,7 +476,7 @@ class PlayerStore {
       this.volumeSendTimer = null;
       void ipcInvoke('audio_output_set_volume', { volume: this.muted ? 0 : this.volume }).then(() => {
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new Event('lw:audio-path-refresh'));
+          window.dispatchEvent(new Event('ak:audio-path-refresh'));
         }
       });
     }, 50);

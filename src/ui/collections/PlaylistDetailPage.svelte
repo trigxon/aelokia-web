@@ -333,7 +333,7 @@
         </span>
       </button>
       <div class="min-w-0 flex-1 space-y-2">
-        <div class="text-[12.5px] text-[var(--lw-text-secondary)]">
+        <div class="text-[12.5px] text-[var(--ak-text-secondary)]">
           {coverDraft ? 'Custom cover image selected' : 'Using song cover art by default'}
         </div>
         <div class="flex flex-wrap gap-2">
@@ -353,7 +353,7 @@
       <!-- svelte-ignore a11y_autofocus -->
       <input
         id={renameId + '-rename-input'}
-        class="lw-text-field h-[36px] w-full rounded-[10px] px-3 text-[14px]"
+        class="ak-text-field h-[36px] w-full rounded-[10px] px-3 text-[14px]"
         bind:value={renameDraft}
         placeholder="Playlist name"
         autofocus
@@ -376,7 +376,7 @@
 >
   <div class="space-y-3 p-6">
     <h2 id={renameId + '-delete-title'} class="text-[20px] font-bold tracking-tight">Delete playlist?</h2>
-    <p class="text-[13px] leading-relaxed text-[var(--lw-text-secondary)]">
+    <p class="text-[13px] leading-relaxed text-[var(--ak-text-secondary)]">
       “{playlist?.name}” will be removed from your library, including any linked copy on YouTube Music.
     </p>
     <div class="flex justify-end gap-2 pt-2">

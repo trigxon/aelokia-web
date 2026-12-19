@@ -2,14 +2,14 @@
 
 AELOKIA Web is an independent browser application by Developer Pathan (ARK).
 
-## Upstream attribution
+## Open-source license
 
-The user interface and frontend architecture of this project derive from the
-open LastWave Desktop project (https://github.com/Clash-Projects/LastWave-Desktop),
-which was used strictly read-only as a source. The Rust/Tauri backend was not
-used; the browser backend in `webshim/` is original code implementing the same
-command surface with Web Audio, IndexedDB, localStorage, the Audius API and
-LRCLIB. All branding is AELOKIA's own.
+This project is licensed under the **GNU General Public License v3.0** — see
+`LICENSE`. The UI/frontend architecture derives from an open GPL-3.0 desktop
+music client project (https://github.com/Clash-Projects/LastWave-Desktop); that
+upstream was used strictly read-only and never modified. The browser backend in `webshim/` is original code implementing the
+same command surface with Web Audio, IndexedDB, localStorage, the Audius API
+and LRCLIB. All branding is AELOKIA's own.
 
 ## Bundled third-party notices
 

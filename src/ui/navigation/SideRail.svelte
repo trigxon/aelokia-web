@@ -8,11 +8,13 @@
   import WaveIcon, { type WaveIconName } from '$src/ui/theme/WaveIcon.svelte';
   import { waveSmoothScroll } from '$src/ui/theme/smoothScroll';
   import { NAV_DESTINATIONS, type NavDestination } from './destinations';
+  import { remoteConfig } from '$src/state/remoteConfig.svelte';
 
-  const listen = NAV_DESTINATIONS.filter((item) => item.group === 'listen');
-  const collection = NAV_DESTINATIONS.filter((item) => item.group === 'collection');
-  const offline = NAV_DESTINATIONS.filter((item) => item.group === 'offline');
-  const system = NAV_DESTINATIONS.filter((item) => item.group === 'system');
+  // Destinations hidden by an admin feature flag drop out of the rail.
+  const listen = $derived(NAV_DESTINATIONS.filter((item) => item.group === 'listen' && remoteConfig.flag(`nav_${item.id}`)));
+  const collection = $derived(NAV_DESTINATIONS.filter((item) => item.group === 'collection' && remoteConfig.flag(`nav_${item.id}`)));
+  const offline = $derived(NAV_DESTINATIONS.filter((item) => item.group === 'offline' && remoteConfig.flag(`nav_${item.id}`)));
+  const system = $derived(NAV_DESTINATIONS.filter((item) => item.group === 'system' && remoteConfig.flag(`nav_${item.id}`)));
 
   let activePath = $derived.by(() => {
     const path = router.path;
@@ -24,12 +26,12 @@
   });
 </script>
 
-<WaveHaze level="l1" enableBlur={false} dataLw="sidebar" class="rail {windowState.railExpanded ? 'expanded' : ''}">
+<WaveHaze level="l1" enableBlur={false} dataAk="sidebar" class="rail {windowState.railExpanded ? 'expanded' : ''}">
   <nav class="rail-nav" aria-label="Primary navigation">
     {#snippet navItem(route: string, label: string, icon: WaveIconName, active: boolean)}
       <button
         type="button"
-        data-lw="sidebar-item"
+        data-ak="sidebar-item"
         data-active={active}
         aria-current={active ? 'page' : undefined}
         aria-label={label}
@@ -82,17 +84,17 @@
 </WaveHaze>
 
 <style>
-  :global([data-lw="sidebar"].rail) {
-    flex: 0 0 var(--lw-shell-rail-width);
-    width: var(--lw-shell-rail-width);
+  :global([data-ak="sidebar"].rail) {
+    flex: 0 0 var(--ak-shell-rail-width);
+    width: var(--ak-shell-rail-width);
     min-width: 0;
-    margin-bottom: var(--lw-rail-dock-gap, 0px);
+    margin-bottom: var(--ak-rail-dock-gap, 0px);
     overflow: hidden;
-    box-shadow: inset -1px 0 0 0 var(--lw-divider);
-    background: var(--lw-rail-translucent);
+    box-shadow: inset -1px 0 0 0 var(--ak-divider);
+    background: var(--ak-rail-translucent);
     transition:
-      flex-basis var(--lw-motion-normal) var(--ease-wave),
-      width var(--lw-motion-normal) var(--ease-wave);
+      flex-basis var(--ak-motion-normal) var(--ease-wave),
+      width var(--ak-motion-normal) var(--ease-wave);
   }
 
   .rail-nav {
@@ -120,13 +122,13 @@
   .rail-sep {
     height: 1px;
     margin: 7px 10px;
-    background: var(--lw-divider);
+    background: var(--ak-divider);
   }
 
   .rail-bottom-sep {
     height: 1px;
     margin: 6px 6px 8px;
-    background: var(--lw-divider);
+    background: var(--ak-divider);
   }
 
   .rail-item {
@@ -142,11 +144,11 @@
     background: transparent;
     box-shadow: none;
     cursor: pointer;
-    color: var(--lw-text-secondary);
+    color: var(--ak-text-secondary);
     text-align: left;
     transition:
-      background-color var(--lw-motion-fast) ease,
-      color var(--lw-motion-fast) ease;
+      background-color var(--ak-motion-fast) ease,
+      color var(--ak-motion-fast) ease;
   }
 
   .rail-item::before {
@@ -155,19 +157,19 @@
     width: 3px;
     height: 16px;
     border-radius: 6px;
-    background: var(--lw-accent);
+    background: var(--ak-accent);
     opacity: 0;
     content: '';
     transform: translateX(-4px);
     transition:
-      opacity var(--lw-motion-fast) ease,
-      transform var(--lw-motion-fast) var(--ease-wave);
+      opacity var(--ak-motion-fast) ease,
+      transform var(--ak-motion-fast) var(--ease-wave);
   }
 
   /* OG side_rail.dart: subtle neutral active wash (8%), transparent border, primary ink — nothing loud */
   .rail-item[data-active="true"] {
-    background: color-mix(in srgb, var(--lw-text-primary) 8%, transparent);
-    color: var(--lw-text-primary);
+    background: color-mix(in srgb, var(--ak-text-primary) 8%, transparent);
+    color: var(--ak-text-primary);
   }
 
   .rail-item[data-active="true"]::before {
@@ -176,7 +178,7 @@
   }
 
   .rail-item:focus-visible {
-    outline: 2px solid color-mix(in srgb, var(--lw-accent) 45%, transparent);
+    outline: 2px solid color-mix(in srgb, var(--ak-accent) 45%, transparent);
     outline-offset: -2px;
   }
 
@@ -185,7 +187,7 @@
     width: 48px;
     flex: none;
     place-items: center;
-    transition: color var(--lw-motion-fast) ease;
+    transition: color var(--ak-motion-fast) ease;
   }
 
   .rail-label {
@@ -196,11 +198,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0;
-    transform: translateX(calc(-4px * var(--lw-motion-factor)));
-    transition: opacity var(--lw-motion-normal) var(--ease-wave), transform var(--lw-motion-normal) var(--ease-wave);
+    transform: translateX(calc(-4px * var(--ak-motion-factor)));
+    transition: opacity var(--ak-motion-normal) var(--ease-wave), transform var(--ak-motion-normal) var(--ease-wave);
   }
 
-  :global([data-lw="sidebar"].rail.expanded) .rail-label {
+  :global([data-ak="sidebar"].rail.expanded) .rail-label {
     opacity: 1;
     transform: none;
   }
@@ -211,10 +213,10 @@
 
   @media (hover: hover) and (pointer: fine) {
     .rail-item:hover {
-      color: var(--lw-text-primary);
+      color: var(--ak-text-primary);
     }
     .rail-item[data-active="false"]:hover {
-      background: color-mix(in srgb, var(--lw-text-primary) 4%, transparent);
+      background: color-mix(in srgb, var(--ak-text-primary) 4%, transparent);
     }
     .rail-item[data-active="false"]:hover .rail-icon {
       -webkit-text-stroke-width: .3px;

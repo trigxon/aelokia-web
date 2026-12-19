@@ -86,7 +86,7 @@
 
   async function updateAudioCacheLimit(mb: number) {
     settingsStore.audioCacheLimitMb = mb;
-    settingsStore.saveIntPref('lw_audio_cache_limit_mb', mb);
+    settingsStore.saveIntPref('ak_audio_cache_limit_mb', mb);
     // Give the backend prune task a moment if the limit was lowered.
     setTimeout(() => void refresh(), 250);
   }
@@ -97,14 +97,14 @@
 </script>
 
 <div>
-  <div class="text-[13px] text-[var(--lw-text-primary)] tabular-nums">
+  <div class="text-[13px] text-[var(--ak-text-primary)] tabular-nums">
     {totalEntries === 0 ? 'Nothing cached yet.' : `${totalEntries} saved items · ${formatSize(totalChars)}`}
   </div>
 
   {#if groupKeys.length > 0}
     <div class="mt-1.5 space-y-0.5">
       {#each groupKeys as g (g)}
-        <div class="text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
+        <div class="text-[12px] text-[var(--ak-text-secondary)] tabular-nums">
           {GROUP_LABELS[g] ?? g}: {stats[g].entries} ({formatSize(stats[g].chars)})
         </div>
       {/each}
@@ -117,15 +117,15 @@
     </Buttons>
   </div>
 
-  <p class="mt-2 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+  <p class="mt-2 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
     Saved copies of pages so they open instantly and refresh in the background. Clearing them only makes the next open slower once. Downloads, artwork and your library are not affected.
   </p>
 
-  <div class="mt-4 border-t border-[var(--lw-border-subtle)] pt-3.5">
+  <div class="mt-4 border-t border-[var(--ak-border-subtle)] pt-3.5">
     <div class="flex items-center justify-between gap-3">
       <div class="min-w-0 flex-1">
         <div class="text-[13.5px] font-semibold">Lossless audio cache</div>
-        <div class="text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
+        <div class="text-[12px] text-[var(--ak-text-secondary)] tabular-nums">
           {audioStats.usedBytes === 0
             ? `No audio cached yet · ${formatLimit(settingsStore.audioCacheLimitMb)} limit`
             : `${formatSize(audioStats.usedBytes)} used · ${formatLimit(settingsStore.audioCacheLimitMb)} limit`}
@@ -155,14 +155,14 @@
       </Buttons>
     </div>
 
-    <p class="mt-2 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+    <p class="mt-2 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
       Temporarily stores streamed lossless tracks on disk for instant replays and faster Automix analysis. Oldest tracks are removed automatically when the limit is reached.
     </p>
   </div>
 
-  <div class="mt-4 border-t border-[var(--lw-border-subtle)] pt-3.5">
+  <div class="mt-4 border-t border-[var(--ak-border-subtle)] pt-3.5">
     <div class="text-[13.5px] font-semibold">Artwork cache</div>
-    <div class="text-[12px] text-[var(--lw-text-secondary)] tabular-nums">
+    <div class="text-[12px] text-[var(--ak-text-secondary)] tabular-nums">
       {formatArtworkCacheSummary(artworkStats)}
     </div>
 
@@ -177,7 +177,7 @@
       </Buttons>
     </div>
 
-    <p class="mt-2 text-[12px] leading-relaxed text-[var(--lw-text-secondary)]">
+    <p class="mt-2 text-[12px] leading-relaxed text-[var(--ak-text-secondary)]">
       Cached album, artist, and playlist artwork on disk for faster browsing. Clearing forces covers to be fetched again next time they appear.
     </p>
   </div>

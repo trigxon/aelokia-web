@@ -43,7 +43,7 @@
     type AuraTextures,
   } from './ambientAura';
 
-  // Now Playing ambient, as LastWave Desktop's WaveAmbientMesh(cinematic: true):
+  // Now Playing ambient mesh (cinematic mode):
   // "Apple Music" is a vivid dark stage that looks the same in every theme; "Soft" (Flutter WinUI)
   // is a calm tone that follows the theme. Independent of glassmorphism.
 
@@ -93,7 +93,7 @@
     mode === 'apple'
       ? `linear-gradient(180deg, rgba(0,0,0,${0.06 + boost * 0.3}), rgba(0,0,0,${0.22 + boost * 0.32}))`
       : mode === 'tonal'
-        ? `linear-gradient(180deg, rgba(0,0,0,${0.06 + boost * 0.28}), color-mix(in srgb, var(--lw-glass-veil) ${Math.round((0.34 + boost * 0.3) * 100)}%, transparent))`
+        ? `linear-gradient(180deg, rgba(0,0,0,${0.06 + boost * 0.28}), color-mix(in srgb, var(--ak-glass-veil) ${Math.round((0.34 + boost * 0.3) * 100)}%, transparent))`
         : 'none'
   );
 
@@ -105,7 +105,7 @@
     void settingsStore.customThemeBase;
     if (!el) return;
     const readVeil = () => {
-      const next = getComputedStyle(el).getPropertyValue('--lw-glass-veil').trim() || '#0e0e0e';
+      const next = getComputedStyle(el).getPropertyValue('--ak-glass-veil').trim() || '#0e0e0e';
       if (next !== cachedThemeBase) {
         cachedThemeBase = next;
         paint();
@@ -200,7 +200,7 @@
   {#if windowWide}
     <div
       use:toBody
-      data-lw="ambient-stage"
+      data-ak="ambient-stage"
       class="pointer-events-none fixed inset-0 -z-10 overflow-hidden {className}"
       class:apple={mode === 'apple'}
       aria-hidden="true"
@@ -209,7 +209,7 @@
     </div>
   {:else}
     <div
-      data-lw="ambient-stage"
+      data-ak="ambient-stage"
       class="pointer-events-none absolute inset-0 overflow-hidden {className}"
       class:apple={mode === 'apple'}
       aria-hidden="true"
