@@ -1,18 +1,19 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-19T14:34:28.474Z",
+  "publishedAt": "2026-12-19T14:38:53.900Z",
   "publishedBy": "admin",
   "maintenance": {
-    "enabled": true
+    "enabled": true,
+    "message": "We are tuning the waves. Back in a few minutes — Developer Pathan."
   },
   "announcements": [
     {
-      "id": "amxuintau",
-      "text": "Welcome to AELOKIA â Music, unbounded. Made by Developer Pathan.",
+      "id": "welcome",
+      "text": "Welcome to AELOKIA — Music, unbounded. Made by Developer Pathan.",
       "style": "purple",
+      "icon": "🎧",
       "dismissible": true,
-      "enabled": true,
-      "icon": "ð§"
+      "enabled": true
     }
   ],
   "flags": {},
