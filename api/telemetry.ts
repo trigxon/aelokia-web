@@ -92,6 +92,8 @@ interface TelemetryEvent {
   track?: string;
   artist?: string;
   query?: string;
+  /** Measured duration in ms (play_latency / search_latency). */
+  ms?: number;
 }
 interface Counters {
   appOpen: number;
@@ -113,6 +115,13 @@ const topTracks = new Map<string, { track: string; artist: string; count: number
 const topSearches = new Map<string, { query: string; count: number }>();
 const recentEvents: TelemetryEvent[] = [];
 const RECENT_MAX = 200;
+
+// Latency aggregation (rolling, all-time on the warm instance): total ms and
+// sample count per probe, so the console can show avg + worst.
+const latency = {
+  play: { totalMs: 0, count: 0, worstMs: 0 },
+  search: { totalMs: 0, count: 0, worstMs: 0 },
+};
 
 function rollDayIfNeeded() {
   const today = dayKeyOf();
@@ -139,6 +148,19 @@ function ingest(event: TelemetryEvent, visitor: string) {
   if (!visitors.has(visitor)) lifetime.visitors++;
   visitors.set(visitor, Date.now());
 
+  // Latency probes (separate from the counter types above).
+  if (typeof event.ms === 'number' && event.ms >= 0 && event.ms < 120_000) {
+    if (event.type === 'play_latency') {
+      latency.play.totalMs += event.ms;
+      latency.play.count++;
+      if (event.ms > latency.play.worstMs) latency.play.worstMs = event.ms;
+    } else if (event.type === 'search_latency') {
+      latency.search.totalMs += event.ms;
+      latency.search.count++;
+      if (event.ms > latency.search.worstMs) latency.search.worstMs = event.ms;
+    }
+  }
+
   if (event.type === 'play' && event.track) {
     const key = `${event.track} :: ${event.artist ?? ''}`;
     const e = topTracks.get(key) ?? { track: event.track, artist: event.artist ?? '', count: 0 };
@@ -151,7 +173,7 @@ function ingest(event: TelemetryEvent, visitor: string) {
     e.count++;
     topSearches.set(q, e);
   }
-  if (['play', 'search', 'download', 'error', 'app_open'].includes(event.type)) {
+  if (['play', 'search', 'download', 'error', 'app_open', 'play_latency', 'search_latency'].includes(event.type)) {
     recentEvents.unshift(event);
     if (recentEvents.length > RECENT_MAX) recentEvents.length = RECENT_MAX;
   }
@@ -172,6 +194,18 @@ function snapshot() {
     todayVisitors: visitors.size,
     lifetime: { ...lifetime },
     counters: { ...counters },
+    latency: {
+      play: {
+        avgMs: latency.play.count ? Math.round(latency.play.totalMs / latency.play.count) : 0,
+        worstMs: latency.play.worstMs,
+        samples: latency.play.count,
+      },
+      search: {
+        avgMs: latency.search.count ? Math.round(latency.search.totalMs / latency.search.count) : 0,
+        worstMs: latency.search.worstMs,
+        samples: latency.search.count,
+      },
+    },
     topTracks: [...topTracks.values()].sort((a, b) => b.count - a.count).slice(0, 10),
     topSearches: [...topSearches.values()].sort((a, b) => b.count - a.count).slice(0, 10),
     recentEvents: recentEvents.slice(0, 50),
@@ -180,7 +214,7 @@ function snapshot() {
 
 export const config = { runtime: 'nodejs' };
 
-const ALLOWED = new Set(['app_open', 'pageview', 'play', 'search', 'download', 'error']);
+const ALLOWED = new Set(['app_open', 'pageview', 'play', 'search', 'download', 'error', 'play_latency', 'search_latency']);
 
 export default async function handler(req: Req, res: Res): Promise<void> {
   if (req.method === 'OPTIONS') {
@@ -232,6 +266,7 @@ export default async function handler(req: Req, res: Res): Promise<void> {
         track: typeof e.track === 'string' ? e.track.slice(0, 120) : undefined,
         artist: typeof e.artist === 'string' ? e.artist.slice(0, 120) : undefined,
         query: typeof e.query === 'string' ? e.query.slice(0, 120) : undefined,
+        ms: typeof e.ms === 'number' && Number.isFinite(e.ms) ? Math.max(0, Math.min(120_000, e.ms)) : undefined,
       },
       visitor
     );

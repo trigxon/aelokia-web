@@ -33,6 +33,20 @@
   } from './searchResults';
 
   type Filter = 'all' | 'songs' | 'albums' | 'artists' | 'playlists';
+
+  /** Mixed-catalog results (saavn + Audius) can repeat an id; keyed {#each}
+      crashes on duplicates, so every rendered list is deduped first. */
+  function uniqueById<T extends { id: string }>(items: T[], key: keyof T = 'id'): T[] {
+    const seen = new Set<unknown>();
+    const out: T[] = [];
+    for (const item of items) {
+      const k = item[key];
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(item);
+    }
+    return out;
+  }
   let filters = $derived<ReadonlyArray<{ id: Filter; label: string }>>([
     { id: 'all', label: t('searchFilterAll', 'All') },
     { id: 'songs', label: t('searchFilterSongs', 'Songs') },
@@ -128,6 +142,7 @@
     }
     searching = true;
     const timer = setTimeout(async () => {
+      const t0 = performance.now();
       const [results, top, playlists] = await Promise.all([
         fetchSearchResults(trimmed, limits),
         fetchTopResult(trimmed).catch(() => null),
@@ -137,6 +152,7 @@
       rememberSearchResults(results);
       remote = { query: trimmed, results, top, playlists };
       searching = false;
+      track('search_latency', { query: trimmed, ms: Math.round(performance.now() - t0) });
     }, 90);
     return () => {
       current = false;
@@ -148,22 +164,25 @@
   let shown = $derived.by<RemoteResults>(() => {
     if (remote && (remote.query === q || searching)) return remote;
     const local = searchMatches(q);
+    const tracks = local.flatMap((m) => (m.kind === 'track' ? [m.item] : []));
+    const albums = local.flatMap((m) => (m.kind === 'album' ? [m.item] : []));
+    const artists = local.flatMap((m) => (m.kind === 'artist' ? [m.item] : []));
     return {
       query: q,
       results: {
-        tracks: local.flatMap((m) => (m.kind === 'track' ? [m.item] : [])),
-        albums: local.flatMap((m) => (m.kind === 'album' ? [m.item] : [])),
-        artists: local.flatMap((m) => (m.kind === 'artist' ? [m.item] : [])),
+        tracks: uniqueById(tracks),
+        albums: uniqueById(albums),
+        artists: uniqueById(artists),
       },
       top: null,
       playlists: [],
     };
   });
 
-  let tracks = $derived(shown.results.tracks);
-  let albums = $derived(shown.results.albums);
-  let artists = $derived(shown.results.artists);
-  let playlists = $derived(shown.playlists);
+  let tracks = $derived(uniqueById(shown.results.tracks));
+  let albums = $derived(uniqueById(shown.results.albums));
+  let artists = $derived(uniqueById(shown.results.artists));
+  let playlists = $derived(uniqueById(shown.playlists, 'id'));
   let top = $derived(shown.top);
   let topEntity = $derived(top ? topResultEntity(top, shown.results) : null);
   let stale = $derived(searching && shown.query !== q);

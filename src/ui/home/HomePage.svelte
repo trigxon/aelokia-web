@@ -308,7 +308,7 @@
             </div>
 
             <div class="space-y-0.5">
-              {#each charts as track, i (track.id)}
+              {#each charts as track, i (`${track.id}-${i}`)}
                 <button
                   type="button"
                   onclick={() => playTrackRadio(track)}

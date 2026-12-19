@@ -1,8 +1,9 @@
 /**
- * Discovery & search commands — the Audius-backed implementation of the
+ * Discovery & search commands — the saavn-first implementation of the
  * desktop `yt_*` extractor surface. The desktop talks to YouTube Music via
- * InnerTube in Rust; AELOKIA Web serves the same UI from the Audius public
- * API (legal, keyless, CORS-enabled), mapped 1:1 into the `BackendYt*`
+ * InnerTube in Rust; AELOKIA Web serves the same UI from the JioSaavn
+ * catalog (real recordings, full 320 kbps streams) with Audius as a
+ * fallback for independent music, mapped 1:1 into the `BackendYt*`
  * contracts the frontend already understands.
  */
 import type { Channel } from '../tauri/channel';
@@ -17,6 +18,14 @@ import {
   type BackendYtTrack,
   type GenreItem,
 } from './audius';
+import {
+  mapSaavnAlbum,
+  mapSaavnArtist,
+  mapSaavnPlaylist,
+  mapSaavnSong,
+  saavn,
+  saavnHomeShelves,
+} from './saavn';
 import { lsGet, lsSet } from './idb';
 import { stats } from './stats';
 
@@ -53,6 +62,21 @@ function dedupeTracks(tracks: BackendYtTrack[]): BackendYtTrack[] {
   });
 }
 
+/** Run both catalogs; resolve with whichever non-empty answer arrives. */
+async function firstOf<T>(fns: Array<() => Promise<T[]>>, check: (v: T[]) => boolean = (v) => v.length > 0): Promise<T[]> {
+  const tasks = fns.map((fn) => fn().catch(() => [] as T[]));
+  const firstSettled = await Promise.all(tasks);
+  for (const r of firstSettled) {
+    if (check(r)) return r;
+  }
+  return [];
+}
+
+function bestSaavnImage(images?: Array<{ quality: string; link: string }>): string {
+  if (!images?.length) return '';
+  return (images.find((i) => i.quality === '500x500') ?? images[images.length - 1]).link;
+}
+
 export const dataCommands = {
   /* ─── home feed ─────────────────────────────────────────────── */
 
@@ -63,7 +87,18 @@ export const dataCommands = {
     authenticated?: boolean;
   }): Promise<BackendYtHomeShelf[]> {
     try {
-      const shelves = await homeShelves();
+      // saavn (real hits) + Audius (independent + genre radio), merged; the
+      // saavn shelves lead.
+      const [saavnShelves, audiusShelves] = await Promise.all([
+        saavnHomeShelves().catch(() => [] as BackendYtHomeShelf[]),
+        homeShelves().catch(() => [] as BackendYtHomeShelf[]),
+      ]);
+      const seen = new Set<string>();
+      const shelves = [...saavnShelves, ...audiusShelves].filter((s) => {
+        if (!s.title || seen.has(s.title)) return false;
+        seen.add(s.title);
+        return Boolean(s.tracks?.length || s.trackCards?.length || s.entities?.length);
+      });
       const cached = { at: Date.now(), shelves };
       lsSet(HOME_CACHE_KEY, cached);
       return shelves;
@@ -87,39 +122,180 @@ export const dataCommands = {
 
   async searchSongs(args: { query: string; limit?: number }): Promise<BackendYtTrack[]> {
     if (!args.query?.trim()) return [];
-    return dedupeTracks((await audius.searchTracks(args.query, args.limit ?? 20)).map(mapTrack));
+    const limit = args.limit ?? 20;
+    // saavn = the real recordings (The Weeknd, Arijit Singh, …); Audius adds
+    // independent music the big catalog may lack. Both run in parallel and
+    // merge, saavn first.
+    const [saavnTracks, audiusTracks] = await Promise.all([
+      saavn.searchSongs(args.query, limit).catch(() => []),
+      audius.searchTracks(args.query, Math.ceil(limit / 2)).catch(() => []),
+    ]);
+    return dedupeTracks([
+      ...saavnTracks.map(mapSaavnSong),
+      ...audiusTracks.map(mapTrack),
+    ]).slice(0, limit);
   },
 
   async searchArtists(args: { query: string; limit?: number }) {
     if (!args.query?.trim()) return [];
-    return (await audius.searchUsers(args.query, args.limit ?? 8)).map(mapArtistEntity);
+    const limit = args.limit ?? 8;
+    const [saavnArtists, audiusArtists] = await Promise.all([
+      saavn.searchArtists(args.query, limit).catch(() => []),
+      audius.searchUsers(args.query, Math.ceil(limit / 2)).catch(() => []),
+    ]);
+    // Ids from the two catalogs can collide (both plain strings); the first
+    // (saavn — the real artist) wins, and keyed {#each} never sees a dup.
+    const seen = new Set<string>();
+    const merged = [
+      ...saavnArtists.map(mapSaavnArtist),
+      ...audiusArtists.map(mapArtistEntity),
+    ].filter((a) => {
+      const key = a.browseId ?? a.playlistId ?? a.name;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return merged.slice(0, limit);
   },
 
   async searchAlbums(args: { query: string; limit?: number }) {
     if (!args.query?.trim()) return [];
-    const playlists = await audius.searchPlaylists(args.query, (args.limit ?? 8) * 2);
-    return playlists.filter((p) => p.is_album).slice(0, args.limit ?? 8).map(mapPlaylistEntity);
+    const limit = args.limit ?? 8;
+    const [saavnAlbums, audiusAlbums] = await Promise.all([
+      saavn.searchAlbums(args.query, limit).catch(() => []),
+      audius.searchPlaylists(args.query, Math.ceil(limit / 2)).catch(() => []),
+    ]);
+    const audiusEntities = audiusAlbums.filter((p) => p.is_album).map(mapPlaylistEntity);
+    const seen = new Set<string>();
+    const merged = [
+      ...saavnAlbums.map(mapSaavnAlbum),
+      ...audiusEntities,
+    ].filter((a) => {
+      const key = a.browseId ?? a.playlistId ?? a.name;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return merged.slice(0, limit);
   },
 
   async searchPlaylists(args: { query: string; limit?: number }): Promise<PlaylistResult[]> {
     if (!args.query?.trim()) return [];
-    const playlists = await audius.searchPlaylists(args.query, (args.limit ?? 8) * 2);
-    return playlists
-      .filter((p) => !p.is_album)
-      .slice(0, args.limit ?? 8)
-      .map((p) => ({
+    const limit = args.limit ?? 8;
+    const [saavnPls, audiusPls] = await Promise.all([
+      saavn.searchPlaylists(args.query, limit).catch(() => []),
+      audius.searchPlaylists(args.query, Math.ceil(limit / 2)).catch(() => []),
+    ]);
+    const out: PlaylistResult[] = saavnPls.map((p) => ({
+      id: p.id,
+      title: p.name || 'Playlist',
+      author: p.artists?.[0]?.name ?? p.user ?? 'JioSaavn',
+      trackCountText: `${p.songCount ?? p.songs?.length ?? 0} songs`,
+      artworkUrl: (p.image && p.image.length ? (p.image.find((i) => i.quality === '500x500') ?? p.image[p.image.length - 1]).link : ''),
+    }));
+    for (const p of audiusPls) {
+      if (p.is_album) continue;
+      if (out.length >= limit) break;
+      out.push({
         id: p.id,
         title: p.playlist_name || 'Playlist',
         author: p.user?.name || p.user?.handle || 'Audius',
         trackCountText: `${p.track_count ?? 0} tracks`,
         artworkUrl: artworkOf(p.artwork),
-      }));
+      });
+    }
+    return out.slice(0, limit);
   },
 
   async searchTopResult(args: { query: string }): Promise<TopResult | null> {
     const q = (args.query ?? '').trim();
     if (!q) return null;
     const lower = q.toLowerCase();
+    // saavn first — the real artists and recordings live there.
+    const [saavnSongs, saavnArtists, saavnAlbums] = await Promise.all([
+      saavn.searchSongs(q, 10).catch(() => []),
+      saavn.searchArtists(q, 5).catch(() => []),
+      saavn.searchAlbums(q, 5).catch(() => []),
+    ]);
+    // Exact artist match wins — but only when the artist is genuinely famous.
+    // Cover bands name themselves after hit songs ("Shape of You" the artist
+    // has ~1.2k followers); when an exact-title song exists, only a major
+    // artist (≥50k followers) outranks it. The search listing has no follower
+    // counts, so the exact match is verified via the artist detail endpoint.
+    const exactSaavnArtist = saavnArtists.find((a) => (a.name || '').toLowerCase() === lower);
+    const exactSaavnSong = saavnSongs.find((s) => (s.name || '').toLowerCase() === lower);
+    let artistWins = false;
+    if (exactSaavnArtist) {
+      if (!exactSaavnSong) {
+        artistWins = true;
+      } else {
+        const detail = await saavn.artist(exactSaavnArtist.id).catch(() => null);
+        const followers = Number(detail?.followerCount) || 0;
+        artistWins = followers >= 50_000;
+      }
+    }
+    if (exactSaavnArtist && artistWins) {
+      const img = exactSaavnArtist.image?.find((i) => i.quality === '500x500')?.link ?? exactSaavnArtist.image?.[exactSaavnArtist.image.length - 1]?.link ?? '';
+      return {
+        kind: 'artist',
+        name: exactSaavnArtist.name || q,
+        typeLabel: 'Artist',
+        subtitle: 'Artist',
+        artist: exactSaavnArtist.name || '',
+        artistBrowseId: exactSaavnArtist.id,
+        browseId: exactSaavnArtist.id,
+        videoId: '',
+        playlistId: '',
+        artworkUrl: img,
+      };
+    }
+    const bestSaavnSong =
+      saavnSongs.find((s) => (s.name || '').toLowerCase() === lower) ??
+      saavnSongs.find((s) => (s.name || '').toLowerCase().startsWith(lower)) ??
+      saavnSongs[0];
+    if (bestSaavnSong) {
+      const artistStr = typeof bestSaavnSong.primaryArtists === 'string'
+        ? bestSaavnSong.primaryArtists
+        : Array.isArray(bestSaavnSong.primaryArtists)
+          ? bestSaavnSong.primaryArtists.map((a) => a.name).join(', ')
+          : '';
+      const artistId = Array.isArray(bestSaavnSong.primaryArtists) ? bestSaavnSong.primaryArtists[0]?.id ?? '' : '';
+      const img = bestSaavnSong.image?.find((i) => i.quality === '500x500')?.link ?? bestSaavnSong.image?.[bestSaavnSong.image.length - 1]?.link ?? '';
+      return {
+        kind: 'song',
+        name: bestSaavnSong.name || q,
+        typeLabel: 'Song',
+        subtitle: `Song · ${artistStr}`,
+        artist: artistStr,
+        artistBrowseId: artistId,
+        browseId: bestSaavnSong.album?.id ?? '',
+        videoId: `S_${bestSaavnSong.id}`,
+        playlistId: '',
+        artworkUrl: img,
+      };
+    }
+    if (saavnAlbums[0]) {
+      const al = saavnAlbums[0];
+      const artistStr = typeof al.primaryArtists === 'string'
+        ? al.primaryArtists
+        : Array.isArray(al.primaryArtists)
+          ? al.primaryArtists.map((a) => a.name).join(', ')
+          : (al.artists ?? []).map((a) => a.name).join(', ');
+      const img = al.image?.find((i) => i.quality === '500x500')?.link ?? al.image?.[al.image.length - 1]?.link ?? '';
+      return {
+        kind: 'album',
+        name: al.name || q,
+        typeLabel: 'Album',
+        subtitle: `Album · ${artistStr}`,
+        artist: artistStr,
+        artistBrowseId: '',
+        browseId: al.id,
+        videoId: '',
+        playlistId: al.id,
+        artworkUrl: img,
+      };
+    }
+    // Audius fallback for independent music.
     const [tracks, users, playlists] = await Promise.all([
       audius.searchTracks(q, 10).catch(() => []),
       audius.searchUsers(q, 5).catch(() => []),
@@ -202,15 +378,14 @@ export const dataCommands = {
   async getSuggestions(args: { query: string }): Promise<string[]> {
     const q = (args.query ?? '').trim();
     if (q.length < 2) return [];
-    // Suggestions combine track titles, artist names and playlist names that
-    // Audius surfaces for the prefix — deduped, query-filtered, ranked with
-    // exact-prefix hits first, capped at 8 like the YTM autocomplete.
+    // Suggestions blend saavn song titles + artist names (the real hits) with
+    // Audius titles, prefix-ranked, deduped, capped at 8 like YTM autocomplete.
     const lower = q.toLowerCase();
     try {
-      const [tracks, users, playlists] = await Promise.all([
-        audius.searchTracks(q, 10).catch(() => []),
-        audius.searchUsers(q, 5).catch(() => []),
-        audius.searchPlaylists(q, 5).catch(() => []),
+      const [saavnSongs, saavnArtists, audiusTracks] = await Promise.all([
+        saavn.searchSongs(q, 8).catch(() => []),
+        saavn.searchArtists(q, 4).catch(() => []),
+        audius.searchTracks(q, 6).catch(() => []),
       ]);
       const seen = new Set<string>([lower]);
       const out: string[] = [];
@@ -222,26 +397,21 @@ export const dataCommands = {
         seen.add(key);
         out.push(v);
       };
-      // Prefix matches first, then the rest, so "lov" suggests "Love Tonight" before "Clockwork Love".
       const prefixes: string[] = [];
       const contains: string[] = [];
-      for (const t of tracks) {
-        const title = t.title?.trim();
-        if (!title) continue;
-        if (title.toLowerCase().startsWith(lower)) prefixes.push(title);
-        else if (title.toLowerCase().includes(lower)) contains.push(title);
-        const artist = t.user?.name?.trim() || t.user?.handle?.trim();
-        if (artist && artist.toLowerCase().includes(lower)) contains.push(artist);
+      const add = (text: string | undefined) => {
+        const v = (text ?? '').trim();
+        if (!v) return;
+        (v.toLowerCase().startsWith(lower) ? prefixes : contains).push(v);
+      };
+      for (const s of saavnSongs) {
+        add(s.name);
+        if (typeof s.primaryArtists === 'string') add(s.primaryArtists);
       }
-      for (const u of users) {
-        const name = u.name?.trim() || u.handle?.trim();
-        if (!name) continue;
-        (name.toLowerCase().startsWith(lower) ? prefixes : contains).push(name);
-      }
-      for (const p of playlists) {
-        const name = p.playlist_name?.trim();
-        if (!name) continue;
-        if (name.toLowerCase().includes(lower)) contains.push(name);
+      for (const a of saavnArtists) add(a.name);
+      for (const t of audiusTracks) {
+        add(t.title);
+        add(t.user?.name || t.user?.handle);
       }
       for (const s of [...prefixes, ...contains]) {
         push(s);
@@ -274,6 +444,38 @@ export const dataCommands = {
         /* channel closed */
       }
     };
+    // saavn artist: real top songs, follower count, bio. Audius is the
+    // fallback when the id is not a saavn artist.
+    const saavnArtist = await saavn.artist(id).catch(() => null);
+    if (saavnArtist?.id) {
+      const topSongs = await saavn.artistSongs(id, 1).catch(() => []);
+      const mapped = dedupeTracks(topSongs.map(mapSaavnSong));
+      send({ kind: 'preview', data: { name: saavnArtist.name, songs: mapped.slice(0, 5) } });
+      const [albums, moreSongs] = await Promise.all([
+        saavn.artistAlbums(id, 1).catch(() => []),
+        topSongs.length >= 30 ? [] : saavn.artistSongs(id, 2).catch(() => []),
+      ]);
+      const allSongs = dedupeTracks([...mapped, ...moreSongs.map(mapSaavnSong)]);
+      const albumEntities = albums.slice(0, 12).map(mapSaavnAlbum);
+      const followers = Number(saavnArtist.followerCount) || 0;
+      const shelves = [
+        ...(albumEntities.length ? [{ title: 'Albums', tracks: [], entities: albumEntities }] : []),
+        { title: 'Songs', tracks: allSongs.slice(0, 24), entities: [] },
+      ];
+      const result = {
+        name: saavnArtist.name,
+        description: saavnArtist.bio?.slice(0, 600) ?? '',
+        monthlyListeners: followers > 0 ? `${followers.toLocaleString('en-US')} followers` : 'Artist',
+        bannerUrl: bestSaavnImage(saavnArtist.image),
+        songs: allSongs,
+        shelves,
+        channelId: id,
+        subscribed: false,
+      };
+      send({ kind: 'songs', data: allSongs });
+      return result;
+    }
+    // Audius fallback.
     const tracks = await audius.userTracks(id, 20, 'plays').catch(() => []);
     const mapped = dedupeTracks(tracks.map(mapTrack));
     const first = mapped[0];
@@ -330,6 +532,14 @@ export const dataCommands = {
   async resolveArtistBrowseId(args: { name?: string } | { artist?: string }): Promise<string | null> {
     const name = (args as { name?: string }).name ?? (args as { artist?: string }).artist ?? '';
     if (!name.trim()) return null;
+    // saavn first — mainstream artists resolve there.
+    try {
+      const artists = await saavn.searchArtists(name, 5);
+      const exact = artists.find((a) => (a.name || '').trim().toLowerCase() === name.trim().toLowerCase());
+      if (exact) return exact.id;
+    } catch {
+      /* fall through */
+    }
     try {
       const users = await audius.searchUsers(name, 5);
       const exact = users.find((u) => (u.name || '').trim().toLowerCase() === name.trim().toLowerCase());
@@ -349,6 +559,24 @@ export const dataCommands = {
     year: string;
     tracks: BackendYtTrack[];
   } | null> {
+    // saavn album (real tracklists with year + label).
+    const saavnAlbum = await saavn.album(args.browseId).catch(() => null);
+    if (saavnAlbum?.album?.id) {
+      const { album, songs } = saavnAlbum;
+      const artistStr = typeof album.primaryArtists === 'string'
+        ? album.primaryArtists
+        : Array.isArray(album.primaryArtists)
+          ? album.primaryArtists.map((a) => a.name).join(', ')
+          : (album.artists ?? []).map((a) => a.name).join(', ');
+      return {
+        browseId: album.id,
+        title: album.name || 'Album',
+        artist: artistStr,
+        artworkUrl: bestSaavnImage(album.image),
+        year: album.year || '',
+        tracks: dedupeTracks(songs.map(mapSaavnSong)).slice(0, args.limit ?? 100),
+      };
+    }
     const rows = await audius.playlist(args.browseId).catch(() => []);
     const pl = rows[0];
     if (!pl) return null;
@@ -374,6 +602,18 @@ export const dataCommands = {
     artworkUrl: string;
     tracks: BackendYtTrack[];
   } | null> {
+    // saavn playlist first.
+    const spl = await saavn.playlist(args.id).catch(() => null);
+    if (spl?.id) {
+      const songs = spl.songs ?? [];
+      return {
+        id: spl.id,
+        title: spl.name || 'Playlist',
+        author: spl.artists?.[0]?.name ?? spl.user ?? 'JioSaavn',
+        artworkUrl: bestSaavnImage(spl.image),
+        tracks: dedupeTracks(songs.map(mapSaavnSong)),
+      };
+    }
     const rows = await audius.playlist(args.id).catch(() => []);
     const pl = rows[0];
     if (!pl) return null;
@@ -387,6 +627,11 @@ export const dataCommands = {
   },
 
   async fetchPlaylist(args: { playlistId: string }): Promise<BackendYtHomeShelf[]> {
+    // saavn playlist first.
+    const spl = await saavn.playlist(args.playlistId).catch(() => null);
+    if (spl?.id && spl.songs?.length) {
+      return [{ title: spl.name || 'Playlist', tracks: dedupeTracks(spl.songs.map(mapSaavnSong)) }];
+    }
     const rows = await audius.playlist(args.playlistId).catch(() => []);
     const pl = rows[0];
     if (!pl) return [];
@@ -401,25 +646,45 @@ export const dataCommands = {
   async fetchRelatedSongs(args: { track: { title: string; artist: string; videoId?: string } }): Promise<BackendYtTrack[]> {
     const seen = new Set(args.track?.videoId ? [args.track.videoId] : []);
     const out: BackendYtTrack[] = [];
+    // saavn first: more songs by the same artist (real recordings).
     try {
-      const byArtist = await audius.searchTracks(args.track?.artist ?? '', 20);
-      for (const t of byArtist) {
-        if (seen.has(t.id)) continue;
-        seen.add(t.id);
-        out.push(mapTrack(t));
+      const artists = await saavn.searchArtists(args.track?.artist ?? '', 3);
+      const exact = artists.find((a) => (a.name || '').toLowerCase() === (args.track?.artist ?? '').toLowerCase()) ?? artists[0];
+      if (exact?.id) {
+        const songs = await saavn.artistSongs(exact.id, 1);
+        for (const s of songs) {
+          const mapped = mapSaavnSong(s);
+          if (seen.has(mapped.videoId)) continue;
+          seen.add(mapped.videoId);
+          out.push(mapped);
+        }
       }
     } catch {
       /* fall through */
     }
     try {
-      const trending = await audius.trending(undefined, 'week', 20);
-      for (const t of trending) {
-        if (seen.has(t.id)) continue;
-        seen.add(t.id);
-        out.push(mapTrack(t));
+      const byArtist = await audius.searchTracks(args.track?.artist ?? '', 20);
+      for (const t of byArtist) {
+        const mapped = mapTrack(t);
+        if (seen.has(mapped.videoId)) continue;
+        seen.add(mapped.videoId);
+        out.push(mapped);
       }
     } catch {
-      /* ignore */
+      /* fall through */
+    }
+    if (out.length < 12) {
+      try {
+        const trending = await saavn.searchSongs('top hits', 20);
+        for (const s of trending) {
+          const mapped = mapSaavnSong(s);
+          if (seen.has(mapped.videoId)) continue;
+          seen.add(mapped.videoId);
+          out.push(mapped);
+        }
+      } catch {
+        /* ignore */
+      }
     }
     return out.slice(0, 20);
   },

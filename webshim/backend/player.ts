@@ -12,8 +12,25 @@ import { eventBus } from './bus';
 import { idbGet, idbPut, STORE } from './idb';
 import { prefs } from './prefs';
 import { audius, streamUrl, streamUrlOn, healthyHostNames } from './audius';
+import { isSaavnSong, saavn } from './saavn';
 import { stats } from './stats';
 import { library } from './library';
+
+/** Resolve a saavn song record for stream URL extraction (raw saavn shape). */
+async function saavnSongLookup(videoId: string) {
+  const raw = videoId.startsWith('S_') ? videoId.slice(2) : videoId;
+  const song = await saavn.song(raw).catch(() => null);
+  return song as { id: string; downloadUrl?: Array<{ quality: string; link: string }> } | null;
+}
+
+/** Quality ladder: best → worst direct CDN URLs for a saavn song. */
+function saavnDownloadLadder(song: { downloadUrl?: Array<{ quality: string; link: string }> }): string[] {
+  const ladder = song.downloadUrl ?? [];
+  const byKbps = (k: number) => ladder.find((d) => d.quality === `${k}kbps`)?.link;
+  const urls = [byKbps(320), byKbps(160), byKbps(96), byKbps(48), byKbps(12)].filter(Boolean) as string[];
+  if (!urls.length && ladder.length) urls.push(ladder[ladder.length - 1].link);
+  return urls;
+}
 
 export interface BackendPlayableTrack {
   title: string;
@@ -118,14 +135,41 @@ class PlayerEngine {
   }
 
   /**
-   * A stream failed mid-playback. Audius discovery nodes occasionally 5xx
-   * or stall; instead of skipping the song, retry the same track on the
-   * next healthy host (keeping the position), and only skip after every
-   * host has failed.
+   * A stream failed mid-playback. Recovery ladder:
+   *   1. saavn tracks: step down the cached quality ladder (320→160→96…) —
+   *      instant, no API round-trip.
+   *   2. retry the same track on the next healthy Audius host (keeping
+   *      the position) for Audius-sourced tracks.
+   *   3. only after every option failed, skip to the next track.
    */
   private async recoverStreamError(): Promise<void> {
     const track = this.queue[this.currentIndex];
     const at = this.active.currentTime;
+    if (track?.videoId && isSaavnSong(track.videoId)) {
+      const demoted = this.demoteSaavnSource(track.videoId);
+      if (demoted) {
+        this.error = 'Stream hiccup — switching quality';
+        this.isBuffering = true;
+        this.emitSnapshot();
+        try {
+          this.active.src = demoted;
+          this.active.load();
+          if (at > 1) this.active.currentTime = Math.max(0, at - 1);
+          await this.active.play();
+          this.error = null;
+          this.isBuffering = false;
+          this.streamRetries = 0;
+          this.emitSnapshot();
+          return;
+        } catch {
+          /* keep demoting / fall through */
+        }
+      }
+      this.error = 'Playback failed — trying the next track';
+      this.emitSnapshot();
+      setTimeout(() => void this.advance(true, true), 900);
+      return;
+    }
     if (!track?.videoId || this.streamRetries >= healthyHostNames().length) {
       this.error = 'Playback failed — trying the next track';
       this.emitSnapshot();
@@ -188,6 +232,38 @@ class PlayerEngine {
 
   /* ─── source resolution ─────────────────────────────────────── */
 
+  /**
+   * Resolve the best playable URL for a track.
+   *
+   * saavn tracks (`S_`-prefixed videoId): the song lookup returns direct
+   * CDN links at 320/160/96 kbps. We cache the resolved URL + the quality
+   * ladder so retries can step down instead of re-fetching, and so the
+   * next-track preload can warm the exact same URL.
+   */
+  private streamCache = new Map<string, { url: string; ladder: string[] }>();
+
+  private async resolveSaavnSource(videoId: string): Promise<string> {
+    const hit = this.streamCache.get(videoId);
+    if (hit) return hit.url;
+    const song = await saavnSongLookup(videoId);
+    if (!song) return '';
+    const ladder = saavnDownloadLadder(song);
+    const url = ladder[0] ?? '';
+    if (url) this.streamCache.set(videoId, { url, ladder });
+    return url;
+  }
+
+  /** Step down the cached quality ladder after a stream error. */
+  private demoteSaavnSource(videoId: string): string | null {
+    const hit = this.streamCache.get(videoId);
+    if (!hit) return null;
+    const idx = hit.ladder.indexOf(hit.url);
+    const next = idx >= 0 ? hit.ladder.slice(idx + 1) : [];
+    if (!next.length) return null;
+    hit.url = next[0];
+    return hit.url;
+  }
+
   private async resolveSource(track: BackendPlayableTrack): Promise<string> {
     if (track.playbackUrl) {
       if (track.playbackUrl.startsWith('idb://')) {
@@ -203,10 +279,16 @@ class PlayerEngine {
         // Download evicted — fall back to streaming the same track.
         const entry = await library.downloadByKey(key).catch(() => undefined);
         const videoId = track.videoId || entry?.videoId;
+        if (videoId && isSaavnSong(videoId)) return this.resolveSaavnSource(videoId);
         if (videoId) return streamUrl(videoId);
         throw new Error('Downloaded copy is no longer available');
       }
       return track.playbackUrl; // http(s) URL or object URL
+    }
+    if (track.videoId && isSaavnSong(track.videoId)) {
+      const url = await this.resolveSaavnSource(track.videoId);
+      if (url) return url;
+      throw new Error('Could not resolve stream');
     }
     if (track.videoId) return streamUrl(track.videoId);
     throw new Error('Track has no playable source');
@@ -288,8 +370,10 @@ class PlayerEngine {
 
   /**
    * Warm the standby element with the next track's stream so switches are
-   * instant (the browser has already negotiated the range request). Called
-   * a few seconds into the current track; harmless if the queue changes.
+   * instant (the browser has already negotiated the range request). saavn
+   * tracks warm almost immediately (direct CDN URLs, ~60 ms TTFB), so the
+   * first warm fires at 1.5 s; a second sweep near the track's end catches
+   * buffer evictions on long plays.
    */
   private scheduleNextPreload(): void {
     if (this.preloadTimer) clearTimeout(this.preloadTimer);
@@ -308,7 +392,7 @@ class PlayerEngine {
       } catch {
         /* preload is best-effort */
       }
-    }, 4000);
+    }, 1500);
   }
 
   /** The index advance() would move to, or -1 when playback would stop. */
@@ -616,6 +700,23 @@ class PlayerEngine {
   private async radioFor(track: BackendPlayableTrack, limit: number): Promise<BackendPlayableTrack[]> {
     const out: BackendPlayableTrack[] = [];
     const seen = new Set([track.videoId]);
+    // saavn first: more real songs by the same artist.
+    try {
+      const artists = await saavn.searchArtists(track.artist, 3);
+      const exact = artists.find((a) => (a.name || '').toLowerCase() === (track.artist || '').toLowerCase()) ?? artists[0];
+      if (exact?.id) {
+        const songs = await saavn.artistSongs(exact.id, 1);
+        for (const s of songs) {
+          const playable = toPlayableSaavn(s);
+          if (seen.has(playable.videoId)) continue;
+          seen.add(playable.videoId);
+          out.push(playable);
+          if (out.length >= limit) return out;
+        }
+      }
+    } catch {
+      /* continue with audius */
+    }
     try {
       const byArtist = await audius.searchTracks(track.artist, 24);
       for (const t of byArtist) {
@@ -626,6 +727,18 @@ class PlayerEngine {
       }
     } catch {
       /* continue with trending */
+    }
+    try {
+      const trending = await saavn.searchSongs('top hits', 24);
+      for (const s of trending) {
+        const playable = toPlayableSaavn(s);
+        if (seen.has(playable.videoId)) continue;
+        seen.add(playable.videoId);
+        out.push(playable);
+        if (out.length >= limit) return out;
+      }
+    } catch {
+      /* fall through to audius trending */
     }
     try {
       const trending = await audius.trending(undefined, 'week', 24);
@@ -659,6 +772,12 @@ class PlayerEngine {
 
   snapshot(): Record<string, unknown> {
     const track = this.queue[this.currentIndex] ?? null;
+    // Quality reporting matches the source: saavn streams are AAC up to
+    // 320 kbps; Audius serves MP3 320.
+    const isSaavn = Boolean(track?.videoId && isSaavnSong(track.videoId));
+    const q = isSaavn
+      ? { ...QUALITY, codec: 'AAC', bitrateKbps: 320 }
+      : { ...QUALITY };
     return {
       current: track,
       queue: this.queue,
@@ -673,13 +792,13 @@ class PlayerEngine {
       speed: this.speed,
       sleepMinutes: this.sleepMinutes,
       error: this.error,
-      quality: { ...QUALITY },
+      quality: { ...q },
       stream: {
-        audioCodec: QUALITY.codec,
-        bitrateKbps: QUALITY.bitrateKbps,
-        isLossless: QUALITY.isLossless,
-        bitDepth: QUALITY.bitDepth,
-        samplingRateKhz: QUALITY.sampleRateKhz,
+        audioCodec: q.codec,
+        bitrateKbps: q.bitrateKbps,
+        isLossless: q.isLossless,
+        bitDepth: q.bitDepth,
+        samplingRateKhz: q.sampleRateKhz,
       },
     };
   }
@@ -901,8 +1020,35 @@ export function toPlayable(t: {
     artworkUrl: art,
     videoId: t.id,
     playbackUrl: '',
-    playbackMimeType: 'audio/mpeg',
-    durationMs: Math.round((t.duration || 0) * 1000),
+    playbackMimeType: 'audio/mpeg',    durationMs: Math.round((t.duration || 0) * 1000),
+  };
+}
+
+/** saavn song (raw API shape) → playable queue item, `S_` id for stream resolution. */
+function toPlayableSaavn(s: {
+  id: string;
+  name?: string;
+  duration?: string | number;
+  primaryArtists?: string | Array<{ name: string }>;
+  featuredArtists?: string | Array<{ name: string }>;
+  album?: { name?: string };
+  image?: Array<{ quality: string; link: string }>;
+}): BackendPlayableTrack {
+  const artists = typeof s.primaryArtists === 'string'
+    ? s.primaryArtists
+    : Array.isArray(s.primaryArtists)
+      ? s.primaryArtists.map((a) => a.name).join(', ')
+      : 'Unknown Artist';
+  const art = s.image?.find((i) => i.quality === '500x500')?.link ?? s.image?.[s.image.length - 1]?.link ?? '';
+  return {
+    title: s.name || 'Unknown Title',
+    artist: artists,
+    album: s.album?.name || '',
+    artworkUrl: art,
+    videoId: `S_${s.id}`,
+    playbackUrl: '',
+    playbackMimeType: 'audio/mp4',
+    durationMs: Math.round((Number(s.duration) || 0) * 1000),
   };
 }
 

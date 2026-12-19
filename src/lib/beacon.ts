@@ -6,7 +6,15 @@
  * - Batching: events queue up and flush every 30 s, every 10 events, or on pagehide.
  */
 
-type BeaconType = 'app_open' | 'pageview' | 'play' | 'search' | 'download' | 'error';
+type BeaconType =
+  | 'app_open'
+  | 'pageview'
+  | 'play'
+  | 'search'
+  | 'download'
+  | 'error'
+  | 'play_latency'
+  | 'search_latency';
 
 interface BeaconEvent {
   type: BeaconType;
@@ -14,6 +22,8 @@ interface BeaconEvent {
   track?: string;
   artist?: string;
   query?: string;
+  /** Measured duration in ms (latency beacons). */
+  ms?: number;
 }
 
 const VISITOR_KEY = 'aelokia:visitor-id';
@@ -100,7 +110,10 @@ function ensureTimer() {
   }
 }
 
-export function track(type: BeaconType, extra?: { track?: string; artist?: string; query?: string }) {
+export function track(
+  type: BeaconType,
+  extra?: { track?: string; artist?: string; query?: string; ms?: number },
+) {
   if (optOut()) return;
   queue.push({ type, ts: Date.now(), ...extra });
   ensureTimer();

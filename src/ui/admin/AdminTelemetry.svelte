@@ -25,6 +25,12 @@
     if (!ts) return '';
     return new Date(ts).toLocaleTimeString();
   }
+  function latencyBadge(avgMs: number | undefined): string {
+    if (!avgMs) return 'no samples yet';
+    if (avgMs <= 1500) return 'excellent';
+    if (avgMs <= 4000) return 'acceptable';
+    return 'needs attention';
+  }
 </script>
 
 <div class="tab">
@@ -68,6 +74,48 @@
       <div><b>{fmt(snap.counters?.appOpen)}</b><span>app opens</span></div>
       <div><b>{fmt(snap.counters?.error)}</b><span>errors</span></div>
     </div>
+
+    {#if snap.latency}
+      <div class="two-col latency">
+        <section class="card">
+          <h2>Playback start latency <span class="refreshed">{latencyBadge(snap.latency.play?.avgMs)}</span></h2>
+          <div class="latency-grid">
+            <div class="lat-cell">
+              <span class="label">Average click → sound</span>
+              <span class="big" class:good={(snap.latency.play?.avgMs ?? 9999) <= 1500} class:warn={(snap.latency.play?.avgMs ?? 0) > 1500 && (snap.latency.play?.avgMs ?? 0) <= 4000} class:bad={(snap.latency.play?.avgMs ?? 0) > 4000}>{snap.latency.play?.avgMs ? `${fmt(snap.latency.play.avgMs)} ms` : '—'}</span>
+            </div>
+            <div class="lat-cell">
+              <span class="label">Worst seen</span>
+              <span class="big">{snap.latency.play?.worstMs ? `${fmt(snap.latency.play.worstMs)} ms` : '—'}</span>
+            </div>
+            <div class="lat-cell">
+              <span class="label">Samples</span>
+              <span class="big">{fmt(snap.latency.play?.samples)}</span>
+            </div>
+          </div>
+          <p class="none">Measured on real users' devices from pressing Play to the first audio frame.</p>
+        </section>
+
+        <section class="card">
+          <h2>Search latency <span class="refreshed">{latencyBadge(snap.latency.search?.avgMs)}</span></h2>
+          <div class="latency-grid">
+            <div class="lat-cell">
+              <span class="label">Average query → results</span>
+              <span class="big" class:good={(snap.latency.search?.avgMs ?? 9999) <= 1500} class:warn={(snap.latency.search?.avgMs ?? 0) > 1500 && (snap.latency.search?.avgMs ?? 0) <= 4000} class:bad={(snap.latency.search?.avgMs ?? 0) > 4000}>{snap.latency.search?.avgMs ? `${fmt(snap.latency.search.avgMs)} ms` : '—'}</span>
+            </div>
+            <div class="lat-cell">
+              <span class="label">Worst seen</span>
+              <span class="big">{snap.latency.search?.worstMs ? `${fmt(snap.latency.search.worstMs)} ms` : '—'}</span>
+            </div>
+            <div class="lat-cell">
+              <span class="label">Samples</span>
+              <span class="big">{fmt(snap.latency.search?.samples)}</span>
+            </div>
+          </div>
+          <p class="none">From submitting a search to results rendered on screen.</p>
+        </section>
+      </div>
+    {/if}
 
     <div class="two-col">
       <section class="card">
@@ -163,6 +211,16 @@
 
   .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
   @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+  .latency-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 10px; }
+  @media (max-width: 640px) { .latency-grid { grid-template-columns: 1fr; } }
+  .lat-cell { display: flex; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid rgba(139, 92, 240, 0.18); border-radius: 10px; background: rgba(139, 92, 240, 0.06); }
+  .lat-cell .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; opacity: 0.65; }
+  .lat-cell .big { font-size: 20px; font-weight: 700; color: #efeaff; }
+  .lat-cell .big.good { color: #4ade80; }
+  .lat-cell .big.warn { color: #fbbf24; }
+  .lat-cell .big.bad { color: #f87171; }
+  .latency .card h2 .refreshed { font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; padding: 3px 8px; border-radius: 999px; background: rgba(139, 92, 240, 0.16); color: #c4b5fd; }
 
   .card {
     padding: 18px;

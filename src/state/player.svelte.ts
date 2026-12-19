@@ -1,5 +1,6 @@
 import { untrack } from 'svelte';
 import { ipcInvoke, ipcListen, isTauriRuntime } from '$src/lib/ipc';
+import { track as trackBeacon } from '$src/lib/beacon';
 import type { RepeatMode, Track } from './types';
 import { renderGovernor } from '$src/app/renderGovernor.svelte';
 
@@ -147,6 +148,9 @@ class PlayerStore {
   private preMuteVolume = 0.82;
   private snapAnchorMs = 0;
   private snapAnchorTime = 0;
+  /** Click-to-sound latency probe (see resetPlaybackState). */
+  private latencyStartedAt = 0;
+  private latencyPendingTrackId: string | null = null;
   private listeners = new Map<PlayerEventType, Set<Listener>>();
 
   currentTrack = $derived<Track | null>(this.queue[this.currentIndex] ?? null);
@@ -207,6 +211,24 @@ class PlayerStore {
 
       if (typeof snap.isPlaying === 'boolean') this.isPlaying = snap.isPlaying;
       if (typeof snap.isBuffering === 'boolean') this.isBuffering = snap.isBuffering;
+      // Click-to-sound latency: first snapshot that's actually audible.
+      if (
+        this.latencyPendingTrackId &&
+        this.isPlaying &&
+        !this.isBuffering &&
+        this.latencyStartedAt > 0
+      ) {
+        const ms = Math.round(performance.now() - this.latencyStartedAt);
+        this.latencyPendingTrackId = null;
+        this.latencyStartedAt = 0;
+        if (ms > 0 && ms < 30_000) {
+          trackBeacon('play_latency', {
+            track: this.currentTrack?.title,
+            artist: this.currentTrack?.artist,
+            ms,
+          });
+        }
+      }
       if (typeof snap.durationMs === 'number' && snap.durationMs > 0) {
         this.backendDurationSec = snap.durationMs / 1000;
       }
@@ -357,6 +379,10 @@ class PlayerStore {
     this.snapAnchorMs = 0;
     this.snapAnchorTime = 0;
     this.isPlaying = true;
+    // Click-to-sound latency measurement: the clock starts when a play is
+    // requested and stops at the first non-buffering snapshot of this track.
+    this.latencyStartedAt = performance.now();
+    this.latencyPendingTrackId = track.id;
     this.emit('trackChange', this.currentTrack);
     this.emit('playState', { isPlaying: true });
   }
