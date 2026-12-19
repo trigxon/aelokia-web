@@ -1,39 +1,50 @@
-# Deploying AELOKIA Web
+# Operating AELOKIA Web
 
-The AELOKIA Web project is live at **https://aelokia.vercel.app**.
-
-## Current deployment state
+The AELOKIA Web app is live at **https://aelokia.vercel.app**.
 
 | Item | Value |
 |---|---|
 | Vercel project | `aelokia` (team ARK / `calis-preneur`) |
 | Linked repository | `trigxon/aelokia-web` (production branch `main`) |
 | Production URL | https://aelokia.vercel.app |
-| Production deployment | `dpl_769BHMHtRn3zpE1wqs8H1mzUnRmi` (AELOKIA Web 1.0.0) |
-| Latest build (EQ label polish) | `dpl_GYbGJ6FtQBEfHDwUnj1Mx3kgvFKe` — commit `58cd4e5` |
+| Deployments | automatic on every push to `main` |
 
-## Promoting the latest build to production (one click)
+## Admin console
 
-The Vercel integration available to the build agent can create deployments but
-cannot promote them, and pushes do not yet auto-deploy (the Vercel GitHub App
-is not installed for this repository). To make the newest build serve on
-`aelokia.vercel.app`, either:
+**https://aelokia.vercel.app/admin** — supervise announcements, maintenance
+mode, feature flags, telemetry and the published remote configuration.
 
-1. **Promote** — open
-   [vercel.com/calis-preneur/aelokia/GYbGJ6FtQBEfHDwUnj1Mx3kgvFKe](https://vercel.com/calis-preneur/aelokia/GYbGJ6FtQBEfHDwUnj1Mx3kgvFKe)
-   and click **Promote to Production**, or
-2. **Enable auto-deploy** — install the Vercel GitHub App for
-   `trigxon/aelokia-web` at
-   [vercel.com/account/tokens](https://vercel.com/account) → Integrations, then
-   push any commit to `main`; Vercel then builds production automatically.
+- Sign in with the administrator password. The password's PBKDF2 hash lives in
+  `admin/credentials.json` (created via first-run setup or the bootstrap
+  script); it is never stored in plaintext anywhere.
+- Change the password: set `ADMIN_PASSWORD` in the Vercel project
+  (Settings → Environment Variables) — it overrides the repo hash — or delete
+  `admin/credentials.json` and run first-run setup again in the console.
+- **Cloud Sync** connects a GitHub token (fine-grained, Contents: read &
+  write, this repo only). The token stays in the admin's browser and is used
+  to publish `admin/config.json` and `admin/audit-log.json` directly from the
+  console.
+- Telemetry is anonymous (random visitor id + event type only), honors
+  Do-Not-Track, is rate-limited and can be opted out of locally.
 
-## Manual deployment (alternative)
+### Remote configuration flow
+
+`admin/config.json` (repo) → `GET /api/config` (serverless, GitHub Contents
+API with a 60 s cache; CDN fallbacks) → clients poll every 60 s. Publishing
+from the console reaches visitors within a minute or two.
+
+## Local development
 
 ```bash
 npm ci
-npm run build      # outputs dist/
-npx vercel --prod  # requires a Vercel CLI login with access to team ARK
+npm run dev      # vite dev server
+npm run build    # outputs dist/
+npx tsx scripts/api-test.ts   # unit-test the serverless functions
 ```
 
-The project is a Vite SPA — `vercel.json` already contains the SPA rewrite,
-asset caching and service-worker headers, so no extra configuration is needed.
+The `api/` directory contains the serverless functions (admin login/session,
+telemetry, config) deployed automatically with the project.
+
+## Legal
+
+GPL-3.0 (see `LICENSE` and `NOTICE.md`). All user-facing branding is AELOKIA.
