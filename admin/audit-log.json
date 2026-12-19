@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "ts": "2026-12-19T14:31:40.037Z",
+      "action": "session.login",
+      "detail": "admin signed in"
+    },
+    {
+      "ts": "2026-12-19T14:32:08.051Z",
+      "action": "cloud.connect",
+      "detail": "GitHub account trigxon connected"
+    },
+    {
+      "ts": "2026-12-19T14:32:43.437Z",
+      "action": "config.publish",
+      "detail": "announcements: 1, maintenance: off"
+    }
+  ]
+}
