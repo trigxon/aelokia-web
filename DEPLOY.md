@@ -1,48 +1,39 @@
-# Deploying AELOKIA Web to aelokia.vercel.app
+# Deploying AELOKIA Web
 
-The app is a static Vite build — it deploys to Vercel in one step. Two ways:
+The AELOKIA Web project is live at **https://aelokia.vercel.app**.
 
-## Option A — Claim the live temporary deployment (fastest, ~1 minute)
+## Current deployment state
 
-1. Open this URL in a browser where you are logged in to Vercel:
+| Item | Value |
+|---|---|
+| Vercel project | `aelokia` (team ARK / `calis-preneur`) |
+| Linked repository | `trigxon/aelokia-web` (production branch `main`) |
+| Production URL | https://aelokia.vercel.app |
+| Production deployment | `dpl_769BHMHtRn3zpE1wqs8H1mzUnRmi` (AELOKIA Web 1.0.0) |
+| Latest build (EQ label polish) | `dpl_GYbGJ6FtQBEfHDwUnj1Mx3kgvFKe` — commit `58cd4e5` |
 
-   https://vercel.com/claim-deployment?code=91d00802-a10f-4a22-a8ba-d23e91fdf2a4
+## Promoting the latest build to production (one click)
 
-2. Vercel asks for a project name — enter **aelokia**.
-3. Done. The app now permanently serves at **https://aelokia.vercel.app**.
+The Vercel integration available to the build agent can create deployments but
+cannot promote them, and pushes do not yet auto-deploy (the Vercel GitHub App
+is not installed for this repository). To make the newest build serve on
+`aelokia.vercel.app`, either:
 
-> Temporary deployments expire ~60 minutes after creation, so claim it soon.
-> If the code expired, use Option B (it takes only a minute longer).
+1. **Promote** — open
+   [vercel.com/calis-preneur/aelokia/GYbGJ6FtQBEfHDwUnj1Mx3kgvFKe](https://vercel.com/calis-preneur/aelokia/GYbGJ6FtQBEfHDwUnj1Mx3kgvFKe)
+   and click **Promote to Production**, or
+2. **Enable auto-deploy** — install the Vercel GitHub App for
+   `trigxon/aelokia-web` at
+   [vercel.com/account/tokens](https://vercel.com/account) → Integrations, then
+   push any commit to `main`; Vercel then builds production automatically.
 
-## Option B — Import the GitHub repo (permanent + auto-deploys)
-
-1. Go to https://vercel.com/new
-2. Import **trigxon/aelokia-web** (https://github.com/trigxon/aelokia-web).
-3. Vercel auto-detects **Vite** — keep the defaults:
-   - Build Command: `vite build`
-   - Output Directory: `dist`
-4. Set the **Project Name** to **aelokia** (this is what makes the URL
-   `aelokia.vercel.app`).
-5. Click **Deploy**.
-6. Every future `git push` to `main` now redeploys automatically.
-
-## Option C — Vercel CLI (if you prefer the terminal)
-
-```bash
-npm i -g vercel
-cd Aelokia-Web
-vercel login
-vercel --prod          # name the project "aelokia" when asked
-```
-
-## Local development
+## Manual deployment (alternative)
 
 ```bash
-cd Aelokia-Web
-npm install
-npm run dev             # http://localhost:5173
-npm run build           # production build → dist/
+npm ci
+npm run build      # outputs dist/
+npx vercel --prod  # requires a Vercel CLI login with access to team ARK
 ```
 
-No environment variables are required — the app is fully client-side and uses
-only public APIs (Audius, LRCLIB, AutoEq).
+The project is a Vite SPA — `vercel.json` already contains the SPA rewrite,
+asset caching and service-worker headers, so no extra configuration is needed.
