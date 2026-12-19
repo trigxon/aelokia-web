@@ -99,7 +99,7 @@
       return;
     }
     if (remote?.query === trimmed) return;
-    const limits = { tracks: 40, albums: 20, artists: 20 };
+    const limits = { tracks: 50, albums: 24, artists: 20 };
     const cached = peekSearchResults(trimmed, limits);
     let current = true;
     if (cached) {
@@ -137,7 +137,7 @@
       rememberSearchResults(results);
       remote = { query: trimmed, results, top, playlists };
       searching = false;
-    }, 140);
+    }, 90);
     return () => {
       current = false;
       clearTimeout(timer);
@@ -244,7 +244,7 @@
   </div>
 {/snippet}
 
-<div class="w-full space-y-6 px-6 py-6 pb-12 md:px-8">
+<div class="w-full space-y-6 px-4 py-4 pb-12 sm:px-6 sm:py-6 md:px-8">
   {#if !q}
     <h1 class="text-[22px] font-bold tracking-[-0.4px] leading-tight">{t('searchTitle', 'Search')}</h1>
   {/if}
@@ -507,6 +507,13 @@
     content-visibility: auto;
     contain-intrinsic-size: auto 240px;
   }
+  /* Phones: two roomier columns instead of squeezed 150px tiles. */
+  @media (max-width: 700px) {
+    .result-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
 
   .top-card {
     display: flex;
@@ -518,6 +525,16 @@
     background: linear-gradient(135deg, color-mix(in srgb, var(--ak-accent) 9%, var(--ak-surface)), var(--ak-surface));
     cursor: pointer;
     transition: background-color var(--ak-motion-fast) ease, border-color var(--ak-motion-fast) ease;
+  }
+  @media (max-width: 700px) {
+    .top-card {
+      gap: 12px;
+      padding: 13px;
+    }
+    .top-card :global(.text-\[22px\]) {
+      font-size: 17px;
+      line-height: 1.25;
+    }
   }
   .top-card:hover {
     border-color: var(--ak-outline);

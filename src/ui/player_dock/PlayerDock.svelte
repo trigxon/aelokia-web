@@ -1276,4 +1276,56 @@
       display: block;
     }
   }
+
+  /* ─── Phones: two-row dock — transport row on top, track + seek below ─── */
+  @media (max-width: 700px) {
+    :global([data-ak='player-bar'].player-dock) {
+      --ak-dock-h: 92px;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 0;
+      padding-inline: 10px;
+      padding-top: 4px;
+      padding-bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    }
+    /* Left identity spans the full first row. */
+    .dock-left {
+      width: 100%;
+      order: 1;
+      gap: 8px;
+    }
+    /* Center (transport + seekbar) spans the second row. */
+    .dock-center {
+      width: 100%;
+      order: 2;
+      gap: 2px;
+    }
+    /* Right controls collapse into the first row, after the identity. */
+    .dock-right {
+      order: 3;
+      min-width: 0;
+      margin-left: auto;
+      margin-top: -52px; /* overlap the identity row's empty right side */
+      background: transparent;
+    }
+    .dock-quality-wrap,
+    .dock-mini-btn {
+      display: none;
+    }
+    /* Bigger touch targets on phones (44px is the platform minimum). */
+    .dock-glyph {
+      width: 42px;
+      height: 42px;
+    }
+    .dock-play {
+      width: 46px;
+      height: 46px;
+    }
+    .dock-transport-row {
+      gap: 6px;
+    }
+    .dock-time {
+      font-size: 10.5px;
+    }
+  }
 </style>

@@ -11,7 +11,7 @@ import { audioGraph } from './audio';
 import { eventBus } from './bus';
 import { idbGet, idbPut, STORE } from './idb';
 import { prefs } from './prefs';
-import { audius, streamUrl } from './audius';
+import { audius, streamUrl, streamUrlOn, healthyHostNames } from './audius';
 import { stats } from './stats';
 import { library } from './library';
 
@@ -83,6 +83,10 @@ class PlayerEngine {
   private persistTimer: ReturnType<typeof setTimeout> | null = null;
   private trackStartedAt = 0;
   private currentLogged = false;
+  private streamRetries = 0;
+  private preloadTimer: ReturnType<typeof setTimeout> | null = null;
+  private preloadedKey: string | null = null;
+  private tickCount = 0;
 
   constructor() {
     this.gainMap.set(this.elA, this.gainA);
@@ -102,17 +106,49 @@ class PlayerEngine {
         if (el === this.active) {
           this.isBuffering = false;
           this.error = null;
+          this.streamRetries = 0;
           this.emitSnapshot();
         }
       });
       el.addEventListener('error', () => {
-        if (el === this.active && !el.src.includes('about:blank')) {
-          this.error = 'Playback failed — trying the next track';
-          this.emitSnapshot();
-          // Skip forward automatically, like the desktop's failure recovery.
-          setTimeout(() => void this.advance(true, true), 900);
-        }
+        if (el !== this.active || el.src.includes('about:blank')) return;
+        void this.recoverStreamError();
       });
+    }
+  }
+
+  /**
+   * A stream failed mid-playback. Audius discovery nodes occasionally 5xx
+   * or stall; instead of skipping the song, retry the same track on the
+   * next healthy host (keeping the position), and only skip after every
+   * host has failed.
+   */
+  private async recoverStreamError(): Promise<void> {
+    const track = this.queue[this.currentIndex];
+    const at = this.active.currentTime;
+    if (!track?.videoId || this.streamRetries >= healthyHostNames().length) {
+      this.error = 'Playback failed — trying the next track';
+      this.emitSnapshot();
+      setTimeout(() => void this.advance(true, true), 900);
+      return;
+    }
+    this.streamRetries += 1;
+    const hosts = healthyHostNames();
+    const nextHost = hosts[this.streamRetries % hosts.length];
+    this.error = `Stream hiccup — retrying (${this.streamRetries})`;
+    this.isBuffering = true;
+    this.emitSnapshot();
+    try {
+      this.active.src = streamUrlOn(nextHost, track.videoId);
+      this.active.load();
+      if (at > 1) this.active.currentTime = Math.max(0, at - 1);
+      await this.active.play();
+      this.error = null;
+      this.isBuffering = false;
+      this.emitSnapshot();
+    } catch {
+      // That host failed too — keep cycling before giving up.
+      void this.recoverStreamError();
     }
   }
 
@@ -196,6 +232,38 @@ class PlayerEngine {
     this.trackStartedAt = Date.now();
     this.currentLogged = false;
     this.emitSnapshot();
+    // If the standby element already holds this exact track (preloaded),
+    // swap elements instead of re-loading: playback starts with no gap.
+    const preloadKey = `${index}:${track.videoId ?? track.playbackUrl ?? ''}`;
+    if (this.preloadedKey === preloadKey) {
+      const from = this.active;
+      const to = this.standby;
+      this.active = to;
+      this.standby = from;
+      this.preloadedKey = null;
+      try {
+        to.playbackRate = this.speed;
+        this.gainOf(to).gain.value = 1;
+        this.gainOf(from).gain.value = 0;
+        from.pause();
+        from.currentTime = 0;
+        await to.play();
+        this.isPlaying = true;
+        this.isBuffering = false;
+        this.error = null;
+        this.streamRetries = 0;
+        this.updateMediaSession(track);
+        this.startSnapshotLoop();
+        this.schedulePersist();
+        this.scheduleNextPreload();
+        this.emitSnapshot();
+        return;
+      } catch {
+        // Preload went stale (evicted buffer) — fall through to a fresh load.
+        this.active = from;
+        this.standby = to;
+      }
+    }
     try {
       await this.load(this.active, track);
       this.active.playbackRate = this.speed;
@@ -204,15 +272,57 @@ class PlayerEngine {
       this.isPlaying = true;
       this.isBuffering = false;
       this.error = null;
+      this.streamRetries = 0;
+      this.preloadedKey = null;
       this.updateMediaSession(track);
       this.startSnapshotLoop();
       this.schedulePersist();
+      this.scheduleNextPreload();
     } catch (err) {
       this.isPlaying = false;
       this.isBuffering = false;
       this.error = err instanceof Error ? err.message : 'Playback failed';
     }
     this.emitSnapshot();
+  }
+
+  /**
+   * Warm the standby element with the next track's stream so switches are
+   * instant (the browser has already negotiated the range request). Called
+   * a few seconds into the current track; harmless if the queue changes.
+   */
+  private scheduleNextPreload(): void {
+    if (this.preloadTimer) clearTimeout(this.preloadTimer);
+    this.preloadTimer = setTimeout(() => {
+      this.preloadTimer = null;
+      try {
+        const nextIdx = this.nextIndex(false);
+        if (nextIdx < 0) return;
+        const next = this.queue[nextIdx];
+        const key = `${nextIdx}:${next?.videoId ?? next?.playbackUrl ?? ''}`;
+        if (!next || key === this.preloadedKey) return;
+        this.preloadedKey = key;
+        void this.load(this.standby, next).catch(() => {
+          /* preload is best-effort */
+        });
+      } catch {
+        /* preload is best-effort */
+      }
+    }, 4000);
+  }
+
+  /** The index advance() would move to, or -1 when playback would stop. */
+  private nextIndex(allowAutomix: boolean): number {
+    if (this.queue.length === 0) return -1;
+    if (this.shuffle && this.queue.length > 1) {
+      let n = this.currentIndex;
+      while (n === this.currentIndex) n = Math.floor(Math.random() * this.queue.length);
+      return n;
+    }
+    if (this.currentIndex + 1 < this.queue.length) return this.currentIndex + 1;
+    if (this.repeat === 'all') return 0;
+    if (allowAutomix && this.automix) return this.currentIndex + 1; // queue grows in advance()
+    return -1;
   }
 
   async toggle(): Promise<void> {
@@ -328,11 +438,14 @@ class PlayerEngine {
       this.isPlaying = true;
       this.isBuffering = false;
       this.error = null;
+      this.streamRetries = 0;
+      this.preloadedKey = null;
       this.trackStartedAt = Date.now();
       this.currentLogged = false;
       this.updateMediaSession(track);
       this.emitSnapshot();
       this.schedulePersist();
+      this.scheduleNextPreload();
       setTimeout(() => {
         from.pause();
         from.currentTime = 0;
@@ -636,6 +749,15 @@ class PlayerEngine {
         return;
       }
     }
+    // No-crossfade gapless: make sure the next stream is warm before the end.
+    if (
+      this.crossfadeSec <= 0 &&
+      this.active.duration > 0 &&
+      this.active.currentTime >= this.active.duration - 20 &&
+      !this.preloadTimer
+    ) {
+      this.scheduleNextPreload();
+    }
     // Skip silence.
     if (this.skipSilence && audioGraph.analyser && !this.isBuffering) {
       const frame = audioGraph.spectrumFrame();
@@ -656,6 +778,15 @@ class PlayerEngine {
     if (!this.currentLogged && this.active.currentTime > 30) {
       this.logCurrentPlay(false);
     }
+    // Idle emission control: the UI interpolates position locally, so the
+    // 250ms snapshot is only needed for changes the UI can't predict —
+    // emit at full rate for the first 2s after a track change, then 1Hz.
+    const elapsedMs = Date.now() - this.trackStartedAt;
+    if (elapsedMs > 2000 && this.tickCount % 4 !== 0 && !this.isBuffering) {
+      this.tickCount = (this.tickCount + 1) % 4;
+      return;
+    }
+    this.tickCount = (this.tickCount + 1) % 4;
     this.emitSnapshot();
   }
 

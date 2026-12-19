@@ -116,6 +116,19 @@ export function streamUrl(trackId: string): string {
   return `${host()}/v1/tracks/${encodeURIComponent(trackId)}/stream?app_name=${encodeURIComponent(APP_NAME)}`;
 }
 
+/** All configured discovery hosts, minus known-broken ones (for stream failover). */
+export function healthyHostNames(): string[] {
+  const now = Date.now();
+  for (const [h, t] of brokenUntil) if (t < now) brokenUntil.delete(h);
+  const healthy = HOSTS.filter((h) => !brokenUntil.has(h));
+  return healthy.length ? healthy : [...HOSTS];
+}
+
+/** Stream URL pinned to one host (retry path when the preferred host fails). */
+export function streamUrlOn(hostName: string, trackId: string): string {
+  return `${hostName}/v1/tracks/${encodeURIComponent(trackId)}/stream?app_name=${encodeURIComponent(APP_NAME)}`;
+}
+
 const brokenUntil = new Map<string, number>();
 const memCache = new Map<string, { at: number; value: unknown }>();
 const inFlight = new Map<string, Promise<unknown>>();

@@ -182,6 +182,13 @@
     outline-offset: -2px;
   }
 
+  /* Touch: rail items grow to the 44px platform minimum. */
+  @media (pointer: coarse) {
+    .rail-item {
+      height: 44px;
+    }
+  }
+
   .rail-icon {
     display: grid;
     width: 48px;

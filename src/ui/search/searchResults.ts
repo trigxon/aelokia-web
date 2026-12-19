@@ -4,6 +4,7 @@ import { ipcInvoke } from '$src/lib/ipc';
 import { libraryStore, mapYtAlbum, mapYtArtist, mapYtTrack } from '$src/state/library.svelte';
 import type { Album, Artist, SearchResult, Track } from '$src/state/types';
 import { goAlbum, goArtist } from '$src/ui/navigation/waveNav';
+import { normalizeText, rankEntity, matchQuality, type FieldWeights } from './fuzzy';
 
 export interface SearchResults {
   tracks: Track[];
@@ -13,8 +14,11 @@ export interface SearchResults {
 
 type RankedMatch = SearchResult & { score: number };
 
-const exactNameScore = 4;
-const exactArtistScore = exactNameScore + 1;
+// Field weights: title/primary field dominates; artist and album hits rank below.
+const TRACK_WEIGHTS: FieldWeights = { exact: 100, prefix: 70, wordStart: 55, substring: 40, fuzzy: 22 };
+const ARTIST_WEIGHTS: FieldWeights = { exact: 110, prefix: 78, wordStart: 60, substring: 44, fuzzy: 24 };
+const ALBUM_WEIGHTS: FieldWeights = { exact: 90, prefix: 62, wordStart: 50, substring: 36, fuzzy: 20 };
+
 const normCache = new WeakMap<object, { a: string; b: string; c: string }>();
 const filterHaystackCache = new WeakMap<Track, string>();
 
@@ -28,20 +32,10 @@ export function matchesTrackFilter(track: Track, lowerQuery: string): boolean {
   return hay.includes(lowerQuery);
 }
 
-function searchText(value: string): string {
-  // Fold Latin accents only; keep Indic matras, Hangul syllables, and Kana intact.
-  return value.normalize('NFKC')
-    .replace(/[\u00C0-\u024F\u1E00-\u1EFF]/gu, (ch) => ch.normalize('NFD').replace(/\p{M}+/gu, ''))
-    .toLowerCase()
-    .replace(/['’]/g, '')
-    .replace(/[^\p{L}\p{N}\p{M}]+/gu, ' ')
-    .trim();
-}
-
 function normTrack(t: Track) {
   let hit = normCache.get(t);
   if (!hit) {
-    hit = { a: searchText(t.title), b: searchText(t.artist), c: searchText(t.album) };
+    hit = { a: normalizeText(t.title), b: normalizeText(t.artist), c: normalizeText(t.album) };
     normCache.set(t, hit);
   }
   return hit;
@@ -50,7 +44,7 @@ function normTrack(t: Track) {
 function normArtist(a: Artist) {
   let hit = normCache.get(a);
   if (!hit) {
-    hit = { a: searchText(a.name), b: '', c: '' };
+    hit = { a: normalizeText(a.name), b: '', c: '' };
     normCache.set(a, hit);
   }
   return hit;
@@ -59,61 +53,75 @@ function normArtist(a: Artist) {
 function normAlbum(al: Album) {
   let hit = normCache.get(al);
   if (!hit) {
-    hit = { a: searchText(al.title), b: searchText(al.artist), c: '' };
+    hit = { a: normalizeText(al.title), b: normalizeText(al.artist), c: '' };
     normCache.set(al, hit);
   }
   return hit;
 }
 
-function rank(query: string, label: string, exactScore: number, prefixScore = 2): number {
-  if (label === query) return exactScore;
-  if (label.startsWith(query)) return prefixScore;
-  return label.includes(query) ? 1 : 0;
+function trackScore(query: string, track: Track): number {
+  const { a: title, b: artist, c: album } = normTrack(track);
+  // "title artist" / "artist title" whole-string matches outrank everything.
+  if (query === `${title} ${artist}` || query === `${artist} ${title}`) return 120;
+  return rankEntity(query, { primary: title, secondary: artist, tertiary: album }, TRACK_WEIGHTS);
 }
 
-function trackScore(query: string, track: Track): number {
-  const { a: title, b: artist } = normTrack(track);
-  if (query === `${title} ${artist}` || query === `${artist} ${title}`) return exactArtistScore + 1;
-  return rank(query, title, exactNameScore);
+function artistScore(query: string, artist: Artist): number {
+  return rankEntity(query, { primary: normArtist(artist).a }, ARTIST_WEIGHTS);
+}
+
+function albumScore(query: string, album: Album): number {
+  return rankEntity(query, { primary: normAlbum(album).a, secondary: normAlbum(album).b }, ALBUM_WEIGHTS);
+}
+
+/** Re-rank remote (Audius) results by name relevance so near-exact hits surface first. */
+function rankRemote<T>(query: string, items: T[], nameOf: (item: T) => string, ceiling: number): T[] {
+  if (items.length <= 1) return items;
+  const scored = items.map((item, index) => ({
+    item,
+    // blend: relevance quality (0–1) dominates, API order breaks ties
+    score: matchQuality(query, nameOf(item)) * ceiling + (items.length - index) / items.length,
+  }));
+  scored.sort((x, y) => y.score - x.score);
+  return scored.map((s) => s.item);
 }
 
 function rankResults(query: string, results: SearchResults): RankedMatch[] {
+  const rankedTracks = rankRemote(query, results.tracks, (tr) => tr.title, 1000);
+  const rankedAlbums = rankRemote(query, results.albums, (al) => al.title, 800);
+  const rankedArtists = rankRemote(query, results.artists, (ar) => ar.name, 900);
   return [
-    ...results.tracks.map((item) => ({ kind: 'track' as const, item, score: trackScore(query, item) })),
-    ...results.artists.map((item) => ({ kind: 'artist' as const, item, score: rank(query, normArtist(item).a, exactArtistScore, 2.5) })),
-    ...results.albums.map((item) => ({ kind: 'album' as const, item, score: rank(query, normAlbum(item).a, exactNameScore - 1) })),
+    ...rankedTracks.map((item) => ({ kind: 'track' as const, item, score: trackScore(query, item) })),
+    ...rankedArtists.map((item) => ({ kind: 'artist' as const, item, score: artistScore(query, item) })),
+    ...rankedAlbums.map((item) => ({ kind: 'album' as const, item, score: albumScore(query, item) })),
   ];
 }
 
 export function searchMatches(input: string, remote?: SearchResults): RankedMatch[] {
-  const query = searchText(input);
+  const query = normalizeText(input);
   if (!query) return [];
 
   const local: RankedMatch[] = [];
   for (const item of libraryStore.tracks) {
-    const n = normTrack(item);
-    let score = query === `${n.a} ${n.b}` || query === `${n.b} ${n.a}` ? exactArtistScore + 1 : rank(query, n.a, exactNameScore);
-    if (score > 0 || n.b.includes(query) || n.c.includes(query)) {
-      local.push({ kind: 'track', item, score });
-    }
+    const score = trackScore(query, item);
+    if (score > 0) local.push({ kind: 'track', item, score });
   }
   for (const item of libraryStore.artists) {
-    const score = rank(query, normArtist(item).a, exactArtistScore, 2.5);
+    const score = artistScore(query, item);
     if (score > 0) local.push({ kind: 'artist', item, score });
   }
   for (const item of libraryStore.albums) {
-    const n = normAlbum(item);
-    const score = rank(query, n.a, exactNameScore - 1);
-    if (score > 0 || n.b.includes(query)) {
-      local.push({ kind: 'album', item, score });
-    }
+    const score = albumScore(query, item);
+    if (score > 0) local.push({ kind: 'album', item, score });
   }
   const online = remote ? rankResults(query, remote) : [];
   const onlineKinds = new Set(online.map((match) => match.kind));
   const seen = new Set<string>();
+  // Local strong hits (>= exact name score) surface even when online results exist;
+  // fuzzy local hits stay but rank by score alongside remote ones.
   return [
     ...online,
-    ...local.filter((match) => !onlineKinds.has(match.kind) || match.score >= exactNameScore),
+    ...local.filter((match) => !onlineKinds.has(match.kind) || match.score >= TRACK_WEIGHTS.exact),
   ].filter((match) => {
     const key = `${match.kind}:${match.item.id}`;
     if (seen.has(key)) return false;
@@ -244,6 +252,67 @@ export function rememberSearchResults(results: SearchResults) {
   libraryStore.upsertTracks(results.tracks);
   libraryStore.upsertAlbums(results.albums);
   libraryStore.upsertArtists(results.artists);
+}
+
+/* ─── autocomplete suggestions ──────────────────────────────── */
+
+export interface SearchSuggestion {
+  text: string;
+  kind: 'query' | 'history' | 'completion';
+}
+
+const SUGGEST_CACHE_MAX = 96;
+const suggestionCache = new Map<string, SearchSuggestion[]>();
+
+/** Local history suggestions first, remote completions blended in (deduped, capped). */
+export function buildSuggestions(query: string, history: string[], remote: string[]): SearchSuggestion[] {
+  const q = query.trim().toLowerCase();
+  const out: SearchSuggestion[] = [];
+  const seen = new Set<string>();
+  // 1. History items that contain the typed text.
+  for (const h of history) {
+    const key = h.toLowerCase();
+    if (q && !key.includes(q)) continue;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ text: h, kind: 'history' });
+    if (out.length >= 4) break;
+  }
+  // 2. Remote completions (Audius track titles / popular queries).
+  for (const r of remote) {
+    const key = r.toLowerCase();
+    if (seen.has(key)) continue;
+    if (q && !key.includes(q) && !key.startsWith(q)) continue;
+    seen.add(key);
+    out.push({ text: r, kind: 'completion' });
+    if (out.length >= 8) break;
+  }
+  // 3. The raw query itself (YTM always offers exactly what you typed).
+  if (q && !seen.has(q)) {
+    out.unshift({ text: query.trim(), kind: 'query' });
+  }
+  return out.slice(0, 8);
+}
+
+export async function fetchSuggestions(query: string): Promise<string[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const hit = touchLru(suggestionCache, q);
+  if (hit !== undefined) return hit.map((s) => s.text);
+  try {
+    const remote = await ipcInvoke<string[]>('yt_get_suggestions', { query: q });
+    const list = Array.isArray(remote) ? remote.filter((s) => typeof s === 'string' && s.trim()) : [];
+    // Cache the raw strings; history is blended at render time.
+    suggestionCache.delete(q);
+    if (suggestionCache.size >= SUGGEST_CACHE_MAX) {
+      const oldest = suggestionCache.keys().next().value;
+      if (oldest !== undefined) suggestionCache.delete(oldest);
+    }
+    suggestionCache.set(q, list.map((text) => ({ text, kind: 'completion' as const })));
+    return list;
+  } catch {
+    return [];
+  }
 }
 
 export function searchResultDetails(result: SearchResult) {

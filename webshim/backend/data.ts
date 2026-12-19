@@ -121,10 +121,11 @@ export const dataCommands = {
     if (!q) return null;
     const lower = q.toLowerCase();
     const [tracks, users, playlists] = await Promise.all([
-      audius.searchTracks(q, 5).catch(() => []),
-      audius.searchUsers(q, 3).catch(() => []),
-      audius.searchPlaylists(q, 5).catch(() => []),
+      audius.searchTracks(q, 10).catch(() => []),
+      audius.searchUsers(q, 5).catch(() => []),
+      audius.searchPlaylists(q, 8).catch(() => []),
     ]);
+    // Exact artist name wins the top slot.
     const exactArtist = users.find((u) => (u.name || u.handle || '').toLowerCase() === lower);
     if (exactArtist) {
       return {
@@ -141,7 +142,11 @@ export const dataCommands = {
           ((exactArtist.profile_picture ?? {}) as Record<string, string>)['480x480'] || '',
       };
     }
-    const bestTrack = tracks[0];
+    // Otherwise the best track: exact title, then prefix, then first result.
+    const bestTrack =
+      tracks.find((t) => (t.title || '').toLowerCase() === lower) ??
+      tracks.find((t) => (t.title || '').toLowerCase().startsWith(lower)) ??
+      tracks[0];
     if (bestTrack) {
       const artistName = bestTrack.user?.name || bestTrack.user?.handle || '';
       return {
@@ -157,7 +162,26 @@ export const dataCommands = {
         artworkUrl: artworkOf(bestTrack.artwork),
       };
     }
-    const bestPlaylist = playlists[0];
+    // Artist whose name merely contains the query (e.g. "emin" → "Eminence").
+    const partialArtist = users.find((u) => (u.name || u.handle || '').toLowerCase().includes(lower));
+    if (partialArtist) {
+      return {
+        kind: 'artist',
+        name: partialArtist.name || partialArtist.handle || q,
+        typeLabel: 'Artist',
+        subtitle: 'Artist',
+        artist: partialArtist.name || partialArtist.handle || '',
+        artistBrowseId: partialArtist.id,
+        browseId: partialArtist.id,
+        videoId: '',
+        playlistId: '',
+        artworkUrl: ((partialArtist.profile_picture ?? {}) as Record<string, string>)['480x480'] || '',
+      };
+    }
+    const bestPlaylist =
+      playlists.find((p) => (p.playlist_name || '').toLowerCase() === lower) ??
+      playlists.find((p) => (p.playlist_name || '').toLowerCase().startsWith(lower)) ??
+      playlists[0];
     if (bestPlaylist) {
       return {
         kind: 'playlist',
@@ -177,12 +201,53 @@ export const dataCommands = {
 
   async getSuggestions(args: { query: string }): Promise<string[]> {
     const q = (args.query ?? '').trim();
-    if (!q) return [];
-    // Real suggestions: top matching track titles from Audius.
+    if (q.length < 2) return [];
+    // Suggestions combine track titles, artist names and playlist names that
+    // Audius surfaces for the prefix — deduped, query-filtered, ranked with
+    // exact-prefix hits first, capped at 8 like the YTM autocomplete.
+    const lower = q.toLowerCase();
     try {
-      const tracks = await audius.searchTracks(q, 6);
-      const titles = tracks.map((t) => t.title || '').filter(Boolean);
-      return [...new Set(titles)].slice(0, 6);
+      const [tracks, users, playlists] = await Promise.all([
+        audius.searchTracks(q, 10).catch(() => []),
+        audius.searchUsers(q, 5).catch(() => []),
+        audius.searchPlaylists(q, 5).catch(() => []),
+      ]);
+      const seen = new Set<string>([lower]);
+      const out: string[] = [];
+      const push = (s: string | undefined | null) => {
+        const v = (s ?? '').trim();
+        if (!v || v.length > 64) return;
+        const key = v.toLowerCase();
+        if (seen.has(key)) return;
+        seen.add(key);
+        out.push(v);
+      };
+      // Prefix matches first, then the rest, so "lov" suggests "Love Tonight" before "Clockwork Love".
+      const prefixes: string[] = [];
+      const contains: string[] = [];
+      for (const t of tracks) {
+        const title = t.title?.trim();
+        if (!title) continue;
+        if (title.toLowerCase().startsWith(lower)) prefixes.push(title);
+        else if (title.toLowerCase().includes(lower)) contains.push(title);
+        const artist = t.user?.name?.trim() || t.user?.handle?.trim();
+        if (artist && artist.toLowerCase().includes(lower)) contains.push(artist);
+      }
+      for (const u of users) {
+        const name = u.name?.trim() || u.handle?.trim();
+        if (!name) continue;
+        (name.toLowerCase().startsWith(lower) ? prefixes : contains).push(name);
+      }
+      for (const p of playlists) {
+        const name = p.playlist_name?.trim();
+        if (!name) continue;
+        if (name.toLowerCase().includes(lower)) contains.push(name);
+      }
+      for (const s of [...prefixes, ...contains]) {
+        push(s);
+        if (out.length >= 8) break;
+      }
+      return out;
     } catch {
       return [];
     }

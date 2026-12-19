@@ -89,13 +89,22 @@ export function waveTooltip(node: HTMLElement, text?: string | null) {
     }, delay);
   };
 
-  const onEnter = () => scheduleShow(false);
+  const onEnter = (e: PointerEvent) => {
+    // Tooltips are a hover affordance; a finger "entering" while tapping the
+    // control would cover it. Skip on touch pointers entirely.
+    if (e.pointerType === 'touch') return;
+    scheduleShow(false);
+  };
   const onLeave = () => {
     if (activeTarget === node) warmUntil = performance.now() + 260;
     hideTooltip();
   };
   const onFocusIn = () => {
-    if (node.matches(':focus-visible')) scheduleShow(false);
+    // Touch keyboards focus without :focus-visible; only show for real
+    // keyboard/modality focus.
+    if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && node.matches(':focus-visible')) {
+      scheduleShow(false);
+    }
   };
   const onDown = () => hideTooltip();
   const onKey = (e: KeyboardEvent) => {

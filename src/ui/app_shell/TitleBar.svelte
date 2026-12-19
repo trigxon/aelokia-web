@@ -14,7 +14,7 @@
   import ProfileAvatar from '$src/ui/components/ProfileAvatar.svelte';
   import { contextMenu } from '$src/ui/components/contextMenuState.svelte';
   import { waveTooltip } from '$src/ui/components/tooltip';
-  import { fetchSearchResults, openSearchResult, rememberSearchResults, searchMatches, searchResultDetails, type SearchResults } from '$src/ui/search/searchResults';
+  import { fetchSearchResults, fetchSuggestions, openSearchResult, rememberSearchResults, searchMatches, searchResultDetails, type SearchResults } from '$src/ui/search/searchResults';
   import WaveHaze from '$src/ui/theme/WaveHaze.svelte';
   import BrandIcon from '$src/ui/theme/BrandIcon.svelte';
   import WaveIcon from '$src/ui/theme/WaveIcon.svelte';
@@ -120,9 +120,29 @@
     searchFocused && Boolean(searchQuery.trim() || libraryStore.searchHistory.length)
   );
 
+  // Live autocomplete suggestions (Audius) blended with local history, shown above result rows.
+  let suggestionTexts = $state<string[]>([]);
+  $effect(() => {
+    const query = searchQuery.trim();
+    if (searchComposing || !searchFocused || query.length < 2 || !isTauriRuntime()) {
+      suggestionTexts = [];
+      return;
+    }
+    let current = true;
+    const timer = setTimeout(() => {
+      void fetchSuggestions(query).then((list) => {
+        if (current) suggestionTexts = list.slice(0, 4);
+      });
+    }, 160);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
+  });
+
   interface SearchHit {
     key: string;
-    kind: 'recent' | 'track' | 'album' | 'artist' | 'seeAll';
+    kind: 'recent' | 'track' | 'album' | 'artist' | 'seeAll' | 'suggest';
     label: string;
     sub: string;
     art?: string;
@@ -163,6 +183,26 @@
       }));
     }
 
+    // Autocomplete suggestions first (like YTM's suggestion list above results).
+    const typed = query.toLowerCase();
+    const seenSug = new Set<string>([typed]);
+    const suggestionHits: SearchHit[] = suggestionTexts
+      .filter((s) => {
+        const k = s.toLowerCase();
+        return k !== typed && !seenSug.has(k) && (seenSug.add(k), true);
+      })
+      .slice(0, 4)
+      .map((s) => ({
+        key: `suggest:${s}`,
+        kind: 'suggest' as const,
+        label: s,
+        sub: t('searchSuggestionSub', 'Search suggestion'),
+        onSelect: () => {
+          searchQuery = s;
+          openSearch(s);
+        },
+      }));
+
     const limits = { track: 2, album: 1, artist: 1 };
     const hits: SearchHit[] = [];
     for (const match of matches) {
@@ -177,7 +217,7 @@
       sub: t('searchOpenPage', 'Open Search page'),
       onSelect: () => openSearch(query),
     });
-    return hits;
+    return [...suggestionHits, ...hits];
   });
 
   function closeSearch() {
@@ -367,7 +407,7 @@
 
     <div
       bind:this={searchRoot}
-      class="relative ml-2"
+      class="title-search-root relative ml-2"
       style:width="round(nearest, clamp(140px, 28vw, 300px), var(--ak-px-step, 1px))"
       role="search"
       onfocusin={() => (searchFocused = true)}
@@ -433,7 +473,7 @@
               <span class="flex h-7 w-7 shrink-0 items-center justify-center">
                 {#if hit.kind === 'recent'}
                   <WaveIcon name="history" size={15} class="text-[var(--ak-text-secondary)]" />
-                {:else if hit.kind === 'seeAll'}
+                {:else if hit.kind === 'seeAll' || hit.kind === 'suggest'}
                   <WaveIcon name="search" size={15} class="text-[var(--ak-text-secondary)]" />
                 {:else}
                   <Artwork src={hit.art} label={hit.label} size={28} radius={8} circle={hit.kind === 'artist'} />
@@ -561,6 +601,15 @@
                   : 'YouTube Music connected'
                 : 'Connect YouTube Music'}
             </span>
+          </button>
+          <button
+            type="button"
+            onclick={() => openExternal('https://buymeacoffee.com/5073340abdw')}
+            class="ak-menu-row sm:hidden"
+            aria-label="Support AELOKIA — Buy Me a Coffee"
+          >
+            <WaveIcon name="heart" size={15} class="text-[var(--ak-text-secondary)]" />
+            <span class="min-w-0 flex-1 truncate">Support AELOKIA</span>
           </button>
         </div>
       </div>
@@ -711,6 +760,9 @@
     align-items: center;
     box-shadow: inset 0 -1px 0 0 var(--ak-divider);
     background: var(--ak-rail-translucent);
+    /* Notch / home-indicator safe areas (iOS PWA, Android gesture nav). */
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
   }
 
   .brand-home {
@@ -780,6 +832,8 @@
     padding: 0 28px 0 32px;
     border-radius: 8px;
     font-size: 13px;
+    /* iOS zooms the viewport when focusing inputs < 16px — opt out. */
+    font-size: max(13px, 16px);
   }
 
   .win-btn {
@@ -801,5 +855,25 @@
   .win-btn.danger:hover {
     background: var(--ak-danger);
     color: #fff;
+  }
+
+  /* ─── Phones: keep brand + search + profile; collapse the rest ─── */
+  @media (max-width: 700px) {
+    /* Forward/back are system gestures on mobile; hide ours. */
+    .bar-btn[aria-label='Back'],
+    .bar-btn[aria-label='Forward'] {
+      display: none;
+    }
+    /* Search takes the space the nav arrows gave up. */
+    .title-search-root {
+      width: auto !important;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+    /* Support button lives in the profile menu on phones. */
+    .bar-btn[aria-label='Support AELOKIA — Buy Me a Coffee'],
+    .command-trigger {
+      display: none;
+    }
   }
 </style>
