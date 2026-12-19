@@ -213,7 +213,9 @@ class AdminStore {
       if (!res.ok) return null;
       const data = (await res.json()) as { content?: string; sha?: string };
       if (!data.content || !data.sha) return null;
-      const content = atob(data.content.replace(/\n/g, ''));
+      // atob returns a byte-per-char binary string; decode it as UTF-8.
+      const bytes = Uint8Array.from(atob(data.content.replace(/\n/g, '')), (c) => c.charCodeAt(0));
+      const content = new TextDecoder().decode(bytes);
       return { content, sha: data.sha };
     } catch {
       return null;

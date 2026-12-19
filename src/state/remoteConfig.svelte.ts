@@ -39,7 +39,11 @@ export const DEFAULT_REMOTE_CONFIG: RemoteConfig = {
   homeShelves: {},
 };
 
-const CONFIG_URL = 'https://raw.githubusercontent.com/trigxon/aelokia-web/main/admin/config.json';
+// Two CDN sources for the published config; the freshest valid one wins.
+const CONFIG_URLS = [
+  'https://cdn.jsdelivr.net/gh/trigxon/aelokia-web@main/admin/config.json',
+  'https://raw.githubusercontent.com/trigxon/aelokia-web/main/admin/config.json',
+];
 const POLL_MS = 60_000;
 const DISMISSED_KEY = 'aelokia:dismissed-announcements';
 
@@ -131,13 +135,32 @@ class RemoteConfigState {
     if (this.fetching) return;
     this.fetching = true;
     try {
-      const ctl = new AbortController();
-      const to = setTimeout(() => ctl.abort(), 8000);
-      const bust = Math.floor(Date.now() / POLL_MS); // same value within the poll window → CDN friendly
-      const res = await fetch(`${CONFIG_URL}?t=${bust}`, { signal: ctl.signal, cache: 'no-store' });
-      clearTimeout(to);
-      if (res.ok) {
-        this.config = sanitize(await res.json());
+      const bust = Date.now();
+      // Race both CDNs; each response carries a publishedAt — take the freshest
+      // valid payload so a stale CDN edge can never hold the app back.
+      const picks = await Promise.allSettled(
+        CONFIG_URLS.map(async (base) => {
+          const ctl = new AbortController();
+          const to = setTimeout(() => ctl.abort(), 8000);
+          try {
+            const res = await fetch(`${base}?t=${bust}`, { signal: ctl.signal, cache: 'no-store' });
+            if (!res.ok) return null;
+            return sanitize(await res.json());
+          } finally {
+            clearTimeout(to);
+          }
+        })
+      );
+      const valid = picks
+        .map((p) => (p.status === 'fulfilled' ? (p.value as RemoteConfig | null) : null))
+        .filter((c): c is RemoteConfig => Boolean(c));
+      if (valid.length) {
+        const newest = valid.reduce((a, b) =>
+          (b.publishedAt ?? '') > (a.publishedAt ?? '') ? b : a
+        );
+        if ((newest.publishedAt ?? '') >= (this.config.publishedAt ?? '')) {
+          this.config = newest;
+        }
       }
       this.loaded = true;
       this.lastFetchAt = Date.now();
