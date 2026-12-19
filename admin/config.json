@@ -1,11 +1,20 @@
 {
   "version": 1,
-  "publishedAt": "2026-12-19T14:21:50.978Z",
-  "publishedBy": "bootstrap",
+  "publishedAt": "2026-12-19T14:32:41.658Z",
+  "publishedBy": "admin",
   "maintenance": {
     "enabled": false
   },
-  "announcements": [],
+  "announcements": [
+    {
+      "id": "amxuintau",
+      "text": "Welcome to AELOKIA — Music, unbounded. Made by Developer Pathan.",
+      "style": "purple",
+      "dismissible": true,
+      "enabled": true,
+      "icon": "🎧"
+    }
+  ],
   "flags": {},
   "homeShelves": {}
 }
