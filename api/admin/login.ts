@@ -1,5 +1,5 @@
 /**
- * AELOKIA Admin — login endpoint (self-contained).
+ * AELOKIA Admin — login endpoint (self-contained, classic Vercel signature).
  *
  * POST { password }          → { ok, token, expiresAt }  | 401 { ok:false, error }
  * POST { mode: 'status' }    → { ok:true, mode: 'setup'|'login'|'env' }
@@ -16,19 +16,25 @@ const RAW_BASE = 'https://raw.githubusercontent.com/trigxon/aelokia-web/main';
 const TOKEN_SECRET = 'aelokia-admin-session-v1-8f4d2c91b7e35a6d';
 const te = new TextEncoder();
 
-// ---------------------------------------------------------------- CORS / JSON
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type,Authorization',
-};
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
-  });
+interface Req {
+  method?: string;
+  headers: Record<string, string | string[] | undefined>;
+  body?: unknown;
 }
-const preflight = () => new Response(null, { status: 204, headers: CORS_HEADERS });
+interface Res {
+  status(code: number): Res;
+  setHeader(key: string, value: string): Res;
+  json(data: unknown): void;
+}
+
+function send(res: Res, status: number, data: unknown): void {
+  res.status(status);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.json(data);
+}
 
 // --------------------------------------------------------------- rate limiter
 const buckets = new Map<string, number[]>();
@@ -57,7 +63,7 @@ function b64url(buf: ArrayBuffer | Uint8Array): string {
   for (const c of b) s += String.fromCharCode(c);
   return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
-async function signToken(payload: Record<string, unknown>): Promise<string> {
+export async function signToken(payload: Record<string, unknown>): Promise<string> {
   const body = { ...payload, exp: Date.now() + ADMIN_TOKEN_TTL_MS };
   const data = b64url(te.encode(JSON.stringify(body)));
   const sig = b64url(await crypto.subtle.sign('HMAC', await hmacKey(), te.encode(data)));
@@ -65,7 +71,7 @@ async function signToken(payload: Record<string, unknown>): Promise<string> {
 }
 
 // ------------------------------------------------------------ password chain
-export interface RepoCredentials {
+interface RepoCredentials {
   hash: string;
   createdAt: string;
 }
@@ -118,50 +124,62 @@ async function verifyPassword(password: string, cred: RepoCredentials): Promise<
 
 export const config = { runtime: 'nodejs' };
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method === 'OPTIONS') return preflight();
-  if (request.method !== 'POST') return json({ ok: false, error: 'method-not-allowed' }, 405);
+export default async function handler(req: Req, res: Res): Promise<void> {
+  if (req.method === 'OPTIONS') {
+    res.status(204);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    res.json(null);
+    return;
+  }
+  if (req.method !== 'POST') {
+    send(res, 405, { ok: false, error: 'method-not-allowed' });
+    return;
+  }
 
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown';
+  const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0]?.trim() || 'unknown';
 
-  let body: { password?: string; mode?: string } = {};
-  try {
-    body = (await request.json()) as { password?: string; mode?: string };
-  } catch {
-    return json({ ok: false, error: 'bad-request' }, 400);
+  const body = (req.body ?? {}) as { password?: string; mode?: string };
+  if (typeof body !== 'object') {
+    send(res, 400, { ok: false, error: 'bad-request' });
+    return;
   }
 
   if (body.mode === 'status') {
     const envPassword = process.env.ADMIN_PASSWORD;
     const cred = await fetchRepoCredentials();
-    return json({ ok: true, mode: envPassword ? 'env' : cred ? 'login' : 'setup' });
+    send(res, 200, { ok: true, mode: envPassword ? 'env' : cred ? 'login' : 'setup' });
+    return;
   }
 
   const password = String(body.password ?? '');
-  if (!password) return json({ ok: false, error: 'password-required' }, 400);
+  if (!password) {
+    send(res, 400, { ok: false, error: 'password-required' });
+    return;
+  }
 
   if (!rateLimit(`login:${ip}`, 10, 10 * 60_000)) {
-    return json({ ok: false, error: 'too-many-attempts' }, 429);
+    send(res, 429, { ok: false, error: 'too-many-attempts' });
+    return;
   }
 
   const envPassword = process.env.ADMIN_PASSWORD;
   if (envPassword && password === envPassword) {
-    const token = await signToken({ role: 'admin', via: 'env' });
-    return json({ ok: true, token, expiresAt: Date.now() + ADMIN_TOKEN_TTL_MS });
+    send(res, 200, { ok: true, token: await signToken({ role: 'admin', via: 'env' }), expiresAt: Date.now() + ADMIN_TOKEN_TTL_MS });
+    return;
   }
 
   const cred = await fetchRepoCredentials();
   if (cred && (await verifyPassword(password, cred))) {
-    const token = await signToken({ role: 'admin', via: 'repo' });
-    return json({ ok: true, token, expiresAt: Date.now() + ADMIN_TOKEN_TTL_MS });
+    send(res, 200, { ok: true, token: await signToken({ role: 'admin', via: 'repo' }), expiresAt: Date.now() + ADMIN_TOKEN_TTL_MS });
+    return;
   }
 
   if (!envPassword && !cred) {
-    return json({ ok: false, error: 'setup-required', mode: 'setup' }, 401);
+    send(res, 401, { ok: false, error: 'setup-required', mode: 'setup' });
+    return;
   }
 
-  return json({ ok: false, error: 'invalid-credentials' }, 401);
+  send(res, 401, { ok: false, error: 'invalid-credentials' });
 }

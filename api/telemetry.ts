@@ -1,5 +1,5 @@
 /**
- * AELOKIA Telemetry — anonymous usage beacons + admin snapshot (self-contained).
+ * AELOKIA Telemetry — anonymous usage beacons + admin snapshot (classic signature).
  *
  * POST /api/telemetry            public beacon ingestion (rate-limited)
  *   body: { v: 1, visitor: 'id', events: [{ type, ts, track?, artist?, query? }] }
@@ -15,18 +15,25 @@
 const TOKEN_SECRET = 'aelokia-admin-session-v1-8f4d2c91b7e35a6d';
 const te = new TextEncoder();
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type,Authorization',
-};
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
-  });
+interface Req {
+  method?: string;
+  headers: Record<string, string | string[] | undefined>;
+  body?: unknown;
 }
-const preflight = () => new Response(null, { status: 204, headers: CORS_HEADERS });
+interface Res {
+  status(code: number): Res;
+  setHeader(key: string, value: string): Res;
+  json(data: unknown): void;
+}
+
+function send(res: Res, status: number, data: unknown): void {
+  res.status(status);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.json(data);
+}
 
 // --------------------------------------------------------------- rate limiter
 const buckets = new Map<string, number[]>();
@@ -175,35 +182,43 @@ export const config = { runtime: 'nodejs' };
 
 const ALLOWED = new Set(['app_open', 'pageview', 'play', 'search', 'download', 'error']);
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method === 'OPTIONS') return preflight();
+export default async function handler(req: Req, res: Res): Promise<void> {
+  if (req.method === 'OPTIONS') {
+    res.status(204);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    res.json(null);
+    return;
+  }
 
-  if (request.method === 'GET') {
-    const token = request.headers.get('Authorization')?.startsWith('Bearer ')
-      ? request.headers.get('Authorization')!.slice(7).trim()
-      : null;
+  if (req.method === 'GET') {
+    const auth = req.headers['authorization'];
+    const token = typeof auth === 'string' && auth.startsWith('Bearer ') ? auth.slice(7).trim() : null;
     const payload = await verifyToken(token);
     if (!payload || payload.role !== 'admin') {
-      return json({ ok: false, error: 'unauthorized' }, 401);
+      send(res, 401, { ok: false, error: 'unauthorized' });
+      return;
     }
-    return json(snapshot());
+    send(res, 200, snapshot());
+    return;
   }
 
-  if (request.method !== 'POST') return json({ ok: false, error: 'method-not-allowed' }, 405);
+  if (req.method !== 'POST') {
+    send(res, 405, { ok: false, error: 'method-not-allowed' });
+    return;
+  }
 
-  const ip =
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
-    request.headers.get('x-real-ip') ||
-    'unknown';
+  const ip = String(req.headers['x-forwarded-for'] ?? '').split(',')[0]?.trim() || 'unknown';
   if (!rateLimit(`beacon:${ip}`, 120, 60_000)) {
-    return json({ ok: false, error: 'rate-limited' }, 429);
+    send(res, 429, { ok: false, error: 'rate-limited' });
+    return;
   }
 
-  let body: { v?: number; visitor?: string; events?: TelemetryEvent[] };
-  try {
-    body = (await request.json()) as typeof body;
-  } catch {
-    return json({ ok: false, error: 'bad-request' }, 400);
+  const body = (req.body ?? {}) as { v?: number; visitor?: string; events?: TelemetryEvent[] };
+  if (typeof body !== 'object') {
+    send(res, 400, { ok: false, error: 'bad-request' });
+    return;
   }
 
   const visitor = String(body.visitor ?? '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) || 'anon';
@@ -221,5 +236,5 @@ export default async function handler(request: Request): Promise<Response> {
       visitor
     );
   }
-  return json({ ok: true, accepted: events.length });
+  send(res, 200, { ok: true, accepted: events.length });
 }

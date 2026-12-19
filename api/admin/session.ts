@@ -1,22 +1,29 @@
 /**
- * AELOKIA Admin — session verification endpoint (self-contained).
+ * AELOKIA Admin — session verification endpoint (classic Vercel signature).
  * POST { token } → { ok:true, expiresAt } | 401
  */
 const TOKEN_SECRET = 'aelokia-admin-session-v1-8f4d2c91b7e35a6d';
 const te = new TextEncoder();
 
-const CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type,Authorization',
-};
-function json(data: unknown, status = 200): Response {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS_HEADERS },
-  });
+interface Req {
+  method?: string;
+  headers: Record<string, string | string[] | undefined>;
+  body?: unknown;
 }
-const preflight = () => new Response(null, { status: 204, headers: CORS_HEADERS });
+interface Res {
+  status(code: number): Res;
+  setHeader(key: string, value: string): Res;
+  json(data: unknown): void;
+}
+
+function send(res: Res, status: number, data: unknown): void {
+  res.status(status);
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.json(data);
+}
 
 async function hmacKey(): Promise<CryptoKey> {
   return crypto.subtle.importKey('raw', te.encode(TOKEN_SECRET), { name: 'HMAC', hash: 'SHA-256' }, false, [
@@ -55,24 +62,29 @@ export async function verifyToken(token: string | null | undefined): Promise<Rec
 
 export const config = { runtime: 'nodejs' };
 
-export default async function handler(request: Request): Promise<Response> {
-  if (request.method === 'OPTIONS') return preflight();
-  if (request.method !== 'POST') return json({ ok: false, error: 'method-not-allowed' }, 405);
-
-  let token = request.headers.get('Authorization')?.startsWith('Bearer ')
-    ? request.headers.get('Authorization')!.slice(7).trim()
-    : null;
-  if (!token) {
-    try {
-      const body = (await request.json()) as { token?: string };
-      token = body.token ?? null;
-    } catch {
-      token = null;
-    }
+export default async function handler(req: Req, res: Res): Promise<void> {
+  if (req.method === 'OPTIONS') {
+    res.status(204);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    res.json(null);
+    return;
   }
+  if (req.method !== 'POST') {
+    send(res, 405, { ok: false, error: 'method-not-allowed' });
+    return;
+  }
+
+  const auth = req.headers['authorization'];
+  let token = typeof auth === 'string' && auth.startsWith('Bearer ') ? auth.slice(7).trim() : null;
+  const body = (req.body ?? {}) as { token?: string };
+  if (!token && body && typeof body.token === 'string') token = body.token;
+
   const payload = await verifyToken(token);
   if (!payload || payload.role !== 'admin') {
-    return json({ ok: false, error: 'invalid-session' }, 401);
+    send(res, 401, { ok: false, error: 'invalid-session' });
+    return;
   }
-  return json({ ok: true, expiresAt: payload.exp });
+  send(res, 200, { ok: true, expiresAt: payload.exp });
 }
