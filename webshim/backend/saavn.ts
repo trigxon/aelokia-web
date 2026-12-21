@@ -29,6 +29,27 @@ export function rawSaavnId(id: string): string {
   return id.startsWith('S_') ? id.slice(2) : id;
 }
 
+/**
+ * The saavn mirrors return names with HTML entities (`From &quot;KING&quot;`).
+ * Decode them once, at the mapping boundary, so titles never leak entities.
+ */
+const ENTITY_MAP: Record<string, string> = {
+  amp: '&', quot: '"', lt: '<', gt: '>', apos: "'", nbsp: ' ', hellip: '…',
+  mdash: '—', ndash: '–', rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"',
+};
+export function decodeEntities(value: string): string {
+  if (!value || !value.includes('&')) return value;
+  return value.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (match, body: string) => {
+    if (body[0] === '#') {
+      const code = (body[1] === 'x' || body[1] === 'X')
+        ? Number.parseInt(body.slice(2), 16)
+        : Number.parseInt(body.slice(1), 10);
+      return Number.isFinite(code) && code > 0 && code < 0x110000 ? String.fromCodePoint(code) : match;
+    }
+    return ENTITY_MAP[body] ?? match;
+  });
+}
+
 /* ─── raw response shapes ─────────────────────────────────────── */
 
 interface SaavnImage {
@@ -156,7 +177,7 @@ async function api<T>(path: string, params: Record<string, string | number | und
   return attempt;
 }
 
-/* ─── field helpers ───────────────────────────────────────────── */
+/* ─── field helpers ───────────────────────────────────────── */
 
 function artistNames(primary?: string | Array<{ id: string; name: string }>, featured?: string | Array<{ id: string; name: string }>): string {
   const names: string[] = [];
@@ -193,26 +214,28 @@ function downloadLink(song: SaavnSong, maxKbps = 320): string {
   return pick?.link ?? '';
 }
 
-/* ─── mapping into BackendYt* shapes ──────────────────────────── */
+/* ─── mapping into BackendYt* shapes ───────────────────────── */
 
 export function mapSaavnSong(s: SaavnSong): BackendYtTrack {
   return {
     videoId: saavnSongId(s.id),
-    title: s.name || 'Unknown Title',
-    artist: artistNames(s.primaryArtists, s.featuredArtists),
-    album: s.album?.name || undefined,
+    title: decodeEntities(s.name || 'Unknown Title'),
+    artist: decodeEntities(artistNames(s.primaryArtists, s.featuredArtists)),
+    album: decodeEntities(s.album?.name || '') || undefined,
     artworkUrl: bestImage(s.image),
     durationSeconds: Math.max(0, Math.round(Number(s.duration) || 0)),
     albumBrowseId: s.album?.id || undefined,
+    popularity: Number(s.playCount) || undefined,
   };
 }
 
 export function mapSaavnAlbum(a: SaavnAlbum): BackendYtEntity {
+  const artists = decodeEntities(artistNames(a.primaryArtists ?? a.artists));
   return {
     kind: 'album',
-    name: a.name || 'Unknown Album',
-    artist: artistNames(a.primaryArtists ?? a.artists),
-    subtitle: `Album · ${a.year || artistNames(a.primaryArtists ?? a.artists)}${a.songCount ? ` · ${a.songCount} songs` : ''}`,
+    name: decodeEntities(a.name || 'Unknown Album'),
+    artist: artists,
+    subtitle: `Album · ${a.year || artists}${a.songCount ? ` · ${a.songCount} songs` : ''}`,
     browseId: a.id,
     playlistId: a.id,
     artworkUrl: bestImage(a.image),
@@ -223,7 +246,7 @@ export function mapSaavnArtist(a: SaavnArtist): BackendYtEntity {
   const followers = Number(a.followerCount) || 0;
   return {
     kind: 'artist',
-    name: a.name || 'Unknown Artist',
+    name: decodeEntities(a.name || 'Unknown Artist'),
     subtitle: a.isVerified ? 'Verified Artist' : 'Artist',
     browseId: a.id,
     playlistId: '',
@@ -236,8 +259,8 @@ export function mapSaavnArtist(a: SaavnArtist): BackendYtEntity {
 export function mapSaavnPlaylist(p: SaavnPlaylist): BackendYtEntity {
   return {
     kind: 'playlist',
-    name: p.name || 'Unknown Playlist',
-    artist: p.artists?.[0]?.name ?? p.user ?? '',
+    name: decodeEntities(p.name || 'Unknown Playlist'),
+    artist: decodeEntities(p.artists?.[0]?.name ?? p.user ?? ''),
     subtitle: `Playlist · ${p.songCount ?? (p.songs?.length ?? 0)} songs`,
     browseId: p.id,
     playlistId: p.id,
@@ -245,7 +268,7 @@ export function mapSaavnPlaylist(p: SaavnPlaylist): BackendYtEntity {
   };
 }
 
-/* ─── public client ───────────────────────────────────────────── */
+/* ─── public client ───────────────────────────────────────── */
 
 interface SearchResultEnvelope<T> {
   total: number;
@@ -313,7 +336,7 @@ export const saavn = {
   },
 };
 
-/* ─── stream URL resolution (used by the player) ──────────────── */
+/* ─── stream URL resolution (used by the player) ──────────── */
 
 /**
  * Resolve a playable CDN URL for a saavn track id (`S_`-prefixed or raw),
@@ -329,7 +352,7 @@ export async function resolveSaavnStream(id: string, maxKbps = 320): Promise<str
   }
 }
 
-/* ─── home shelves (real JioSaavn discovery) ──────────────────── */
+/* ─── home shelves (real JioSaavn discovery) ────────────── */
 
 export async function saavnHomeShelves(): Promise<BackendYtHomeShelf[]> {
   const shelves: BackendYtHomeShelf[] = [];
