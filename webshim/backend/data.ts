@@ -19,6 +19,7 @@ import {
   type GenreItem,
 } from './audius';
 import {
+  decodeEntities,
   mapSaavnAlbum,
   mapSaavnArtist,
   mapSaavnPlaylist,
@@ -53,6 +54,29 @@ export interface PlaylistResult {
   artworkUrl: string;
 }
 
+/** Bounded edit distance test — true when a and b differ by at most `max` edits. */
+function levenshteinWithin(a: string, b: string, max: number): boolean {
+  if (Math.abs(a.length - b.length) > max) return false;
+  if (a === b) return true;
+  let prev = new Array<number>(b.length + 1);
+  let curr = new Array<number>(b.length + 1);
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    curr[0] = i;
+    let rowMin = curr[0];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+      if (curr[j] < rowMin) rowMin = curr[j];
+    }
+    if (rowMin > max) return false;
+    const swap = prev;
+    prev = curr;
+    curr = swap;
+  }
+  return prev[b.length] <= max;
+}
+
 function dedupeTracks(tracks: BackendYtTrack[]): BackendYtTrack[] {
   const seen = new Set<string>();
   return tracks.filter((t) => {
@@ -78,7 +102,7 @@ function bestSaavnImage(images?: Array<{ quality: string; link: string }>): stri
 }
 
 export const dataCommands = {
-  /* ─── home feed ─────────────────────────────────────────────── */
+  /* ─── home feed ─────────────────────────────────────── */
 
   async fetchHomeShelves(args: {
     maxShelves?: number;
@@ -118,7 +142,7 @@ export const dataCommands = {
     return cached.shelves;
   },
 
-  /* ─── search ───────────────────────────────────────────────── */
+  /* ─── search ───────────────────────────────────────── */
 
   async searchSongs(args: { query: string; limit?: number }): Promise<BackendYtTrack[]> {
     if (!args.query?.trim()) return [];
@@ -217,16 +241,68 @@ export const dataCommands = {
       saavn.searchArtists(q, 5).catch(() => []),
       saavn.searchAlbums(q, 5).catch(() => []),
     ]);
+    // Smart top-result guessing — token-level typo-tolerant matching plus
+    // popularity and canonical-version preference, so "blinding ligths"
+    // still lands on a popular recording of the song you meant, instead of
+    // an obscure upload that happens to carry the same typo in its title.
+    const tokenMatch = (token: string, words: string[]): number => {
+      if (words.includes(token)) return 1;
+      if (words.some((w) => w.startsWith(token))) return 0.8;
+      if (words.some((w) => w.includes(token))) return 0.5;
+      if (token.length >= 4 && words.some((w) => w.length >= 3 && levenshteinWithin(token, w, 2))) return 0.3;
+      return 0;
+    };
+    const TOP_MARKERS = ['karaoke', 'instrumental', 'cover', 'live', 'remix', 'acoustic',
+      'mashup', 'nightcore', 'tribute', 'remaster', 'remastered', 'version', 'edit', 'mix', 'bootleg'];
+    const markerPenalty = (title: string): number => {
+      let p = 0;
+      for (const m of TOP_MARKERS) {
+        if (title.startsWith(m)) continue; // intentional title word ("Live and Let Die")
+        const re = new RegExp(`\\b${m}\\b`);
+        if (re.test(title) && !re.test(lower)) p += 0.06;
+      }
+      return Math.min(p, 0.18);
+    };
+    const candidates = saavnSongs.map((s) => {
+      const title = decodeEntities(s.name || '').toLowerCase();
+      const words = title.split(/\s+/).filter(Boolean);
+      const tokens = lower.split(/\s+/).filter(Boolean);
+      let text = 0;
+      if (title === lower) text = 2.2;
+      else if (title.startsWith(lower)) text = 1.8;
+      else if (tokens.length && words.length) {
+        let total = 0;
+        let weakest = Infinity;
+        let ok = true;
+        for (const tk of tokens) {
+          const sc = tokenMatch(tk, words);
+          if (sc <= 0) { ok = false; break; }
+          total += sc;
+          if (sc < weakest) weakest = sc;
+        }
+        text = ok ? (tokens.length === 1 ? total : 0.6 * total + 0.4 * weakest * tokens.length) : 0;
+      }
+      const plays = Number(s.playCount) || 0;
+      const popN = Math.min(1, Math.log10(plays + 1) / 9.5); // ~3B plays ≈ 1.0
+      const score = text > 0 ? text * (0.55 + 0.45 * popN) - markerPenalty(title) : 0;
+      return { s, plays, score };
+    });
+    // Top-card eligibility: an obscure upload (a handful of plays) never
+    // represents what the user meant — even with a perfect name match.
+    const eligible = candidates.filter((c) => c.plays >= 1000 && c.score > 0);
+    const pool = eligible.length ? eligible : candidates.filter((c) => c.score > 0);
+    const bestSaavnSong = pool.sort((a, b) => b.score - a.score)[0]?.s ?? null;
     // Exact artist match wins — but only when the artist is genuinely famous.
     // Cover bands name themselves after hit songs ("Shape of You" the artist
-    // has ~1.2k followers); when an exact-title song exists, only a major
-    // artist (≥50k followers) outranks it. The search listing has no follower
-    // counts, so the exact match is verified via the artist detail endpoint.
-    const exactSaavnArtist = saavnArtists.find((a) => (a.name || '').toLowerCase() === lower);
-    const exactSaavnSong = saavnSongs.find((s) => (s.name || '').toLowerCase() === lower);
+    // has ~1.2k followers); when a strong song match exists, only a major
+    // artist (≥50k followers) outranks it. The search listing has no
+    // follower counts, so the exact match is verified via the artist detail
+    // endpoint.
+    const exactSaavnArtist = saavnArtists.find((a) => decodeEntities(a.name).toLowerCase() === lower);
     let artistWins = false;
     if (exactSaavnArtist) {
-      if (!exactSaavnSong) {
+      const exactSong = decodeEntities(bestSaavnSong?.name || '').toLowerCase() === lower;
+      if (!exactSong) {
         artistWins = true;
       } else {
         const detail = await saavn.artist(exactSaavnArtist.id).catch(() => null);
@@ -236,12 +312,13 @@ export const dataCommands = {
     }
     if (exactSaavnArtist && artistWins) {
       const img = exactSaavnArtist.image?.find((i) => i.quality === '500x500')?.link ?? exactSaavnArtist.image?.[exactSaavnArtist.image.length - 1]?.link ?? '';
+      const artistName = decodeEntities(exactSaavnArtist.name || q);
       return {
         kind: 'artist',
-        name: exactSaavnArtist.name || q,
+        name: artistName,
         typeLabel: 'Artist',
         subtitle: 'Artist',
-        artist: exactSaavnArtist.name || '',
+        artist: artistName,
         artistBrowseId: exactSaavnArtist.id,
         browseId: exactSaavnArtist.id,
         videoId: '',
@@ -249,21 +326,17 @@ export const dataCommands = {
         artworkUrl: img,
       };
     }
-    const bestSaavnSong =
-      saavnSongs.find((s) => (s.name || '').toLowerCase() === lower) ??
-      saavnSongs.find((s) => (s.name || '').toLowerCase().startsWith(lower)) ??
-      saavnSongs[0];
     if (bestSaavnSong) {
       const artistStr = typeof bestSaavnSong.primaryArtists === 'string'
-        ? bestSaavnSong.primaryArtists
+        ? decodeEntities(bestSaavnSong.primaryArtists)
         : Array.isArray(bestSaavnSong.primaryArtists)
-          ? bestSaavnSong.primaryArtists.map((a) => a.name).join(', ')
+          ? bestSaavnSong.primaryArtists.map((a) => decodeEntities(a.name)).join(', ')
           : '';
       const artistId = Array.isArray(bestSaavnSong.primaryArtists) ? bestSaavnSong.primaryArtists[0]?.id ?? '' : '';
       const img = bestSaavnSong.image?.find((i) => i.quality === '500x500')?.link ?? bestSaavnSong.image?.[bestSaavnSong.image.length - 1]?.link ?? '';
       return {
         kind: 'song',
-        name: bestSaavnSong.name || q,
+        name: decodeEntities(bestSaavnSong.name || q),
         typeLabel: 'Song',
         subtitle: `Song · ${artistStr}`,
         artist: artistStr,
@@ -276,15 +349,17 @@ export const dataCommands = {
     }
     if (saavnAlbums[0]) {
       const al = saavnAlbums[0];
-      const artistStr = typeof al.primaryArtists === 'string'
-        ? al.primaryArtists
-        : Array.isArray(al.primaryArtists)
-          ? al.primaryArtists.map((a) => a.name).join(', ')
-          : (al.artists ?? []).map((a) => a.name).join(', ');
+      const artistStr = decodeEntities(
+        typeof al.primaryArtists === 'string'
+          ? al.primaryArtists
+          : Array.isArray(al.primaryArtists)
+            ? al.primaryArtists.map((a) => a.name).join(', ')
+            : (al.artists ?? []).map((a) => a.name).join(', '),
+      );
       const img = al.image?.find((i) => i.quality === '500x500')?.link ?? al.image?.[al.image.length - 1]?.link ?? '';
       return {
         kind: 'album',
-        name: al.name || q,
+        name: decodeEntities(al.name || q),
         typeLabel: 'Album',
         subtitle: `Album · ${artistStr}`,
         artist: artistStr,
@@ -405,10 +480,10 @@ export const dataCommands = {
         (v.toLowerCase().startsWith(lower) ? prefixes : contains).push(v);
       };
       for (const s of saavnSongs) {
-        add(s.name);
-        if (typeof s.primaryArtists === 'string') add(s.primaryArtists);
+        add(decodeEntities(s.name));
+        if (typeof s.primaryArtists === 'string') add(decodeEntities(s.primaryArtists));
       }
-      for (const a of saavnArtists) add(a.name);
+      for (const a of saavnArtists) add(decodeEntities(a.name));
       for (const t of audiusTracks) {
         add(t.title);
         add(t.user?.name || t.user?.handle);
@@ -423,7 +498,7 @@ export const dataCommands = {
     }
   },
 
-  /* ─── artist pages ─────────────────────────────────────────── */
+  /* ─── artist pages ─────────────────────────────────── */
 
   async fetchArtistPage(args: { browseId: string; updates?: Channel<unknown> }): Promise<{
     name?: string;
@@ -549,7 +624,7 @@ export const dataCommands = {
     }
   },
 
-  /* ─── albums & playlists ───────────────────────────────────── */
+  /* ─── albums & playlists ───────────────────────────── */
 
   async browseAlbum(args: { browseId: string; limit?: number }): Promise<{
     browseId: string;
@@ -689,7 +764,7 @@ export const dataCommands = {
     return out.slice(0, 20);
   },
 
-  /* ─── moods & genres ───────────────────────────────────────── */
+  /* ─── moods & genres ───────────────────────────────── */
 
   async moodChips(): Promise<Array<{ title: string; browseId: string; params: string }>> {
     return [
