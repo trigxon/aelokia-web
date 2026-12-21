@@ -126,7 +126,13 @@ test('nested scrollable element with overscroll-behavior contain prevents outer 
   const nestedMenu = {
     scrollTop: 0, scrollHeight: 520, clientHeight: 380, scrollLeft: 0, scrollWidth: 220, clientWidth: 220,
   };
+  // The containment branch guards on `typeof Element !== 'undefined'`, so the
+  // vm context needs a real Element class and the path members must be
+  // instances of it for the guard to run (as in a browser).
+  class FakeElement {}
+  Object.setPrototypeOf(nestedMenu, FakeElement.prototype);
   const action = runInNewContext(source + '\nwaveSmoothScroll', {
+    Element: FakeElement,
     document: { documentElement: { hasAttribute: () => false } },
     window: { devicePixelRatio: 1, matchMedia: () => ({ matches: false }),
       addEventListener() {}, removeEventListener() {}, clearTimeout() {} },

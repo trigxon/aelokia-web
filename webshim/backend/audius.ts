@@ -24,6 +24,8 @@ export interface BackendYtTrack {
   artworkUrl?: string;
   durationSeconds?: number;
   albumBrowseId?: string;
+  /** Play count on the source catalog — powers smart ranking. */
+  popularity?: number;
 }
 
 export interface BackendYtEntity {

@@ -22,11 +22,11 @@ test('external previews resolve into the plugin repo', () => {
 test('@official/ previews resolve into the registry repo only', () => {
   assert.equal(
     resolvePluginAssetUrl(external, '@official/previews/better-ui-lw.jpg'),
-    'https://raw.githubusercontent.com/Clash-Projects/lastwave-plugins/main/previews/better-ui-lw.jpg'
+    'https://raw.githubusercontent.com/trigxon/aelokia-web/main/plugins/previews/better-ui-lw.jpg'
   );
   assert.equal(
     resolvePluginAssetUrl(external, '@official/previews/better-ui-lw.jpg', true),
-    'https://cdn.jsdelivr.net/gh/Clash-Projects/lastwave-plugins@main/previews/better-ui-lw.jpg'
+    'https://cdn.jsdelivr.net/gh/trigxon/aelokia-web@main/plugins/previews/better-ui-lw.jpg'
   );
   assert.equal(resolvePluginAssetUrl(external, '@official/../secrets'), null);
   assert.equal(resolvePluginAssetUrl(external, '@official/'), null);

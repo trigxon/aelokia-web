@@ -59,11 +59,89 @@ function normAlbum(al: Album) {
   return hit;
 }
 
+/**
+ * Popularity side-channel: the backend search response carries saavn
+ * play counts (`popularity`), which the generic Track mapping drops. Stashing
+ * them by videoId here keeps smart ranking working without widening the
+ * shared Track type. Entries survive for the session, so library tracks
+ * upserted from earlier searches keep their counts too.
+ */
+const popularityByVideoId = new Map<string, number>();
+
+function rememberPopularity(raw: { videoId?: string; popularity?: number }[]): void {
+  for (const t of raw) {
+    if (t?.videoId && typeof t.popularity === 'number' && t.popularity > 0) {
+      popularityByVideoId.set(t.videoId, t.popularity);
+    }
+  }
+  if (popularityByVideoId.size > 4096) {
+    // keep the map bounded — drop the oldest insertion order entries
+    const excess = popularityByVideoId.size - 4096;
+    let dropped = 0;
+    for (const key of popularityByVideoId.keys()) {
+      popularityByVideoId.delete(key);
+      if (++dropped >= excess) break;
+    }
+  }
+}
+
 function trackScore(query: string, track: Track): number {
   const { a: title, b: artist, c: album } = normTrack(track);
   // "title artist" / "artist title" whole-string matches outrank everything.
-  if (query === `${title} ${artist}` || query === `${artist} ${title}`) return 120;
-  return rankEntity(query, { primary: title, secondary: artist, tertiary: album }, TRACK_WEIGHTS);
+  if (query === `${title} ${artist}` || query === `${artist} ${title}`) {
+    return 120 + popularityBoost(track) - versionPenalty(query, title);
+  }
+  const base = rankEntity(query, { primary: title, secondary: artist, tertiary: album }, TRACK_WEIGHTS);
+  if (base <= 0) return 0;
+  // Smart ranking: the popular original recording outranks obscure
+  // karaoke covers, and alternate versions sink unless the query asks for
+  // them by name — so the "perfect song" surfaces first.
+  return Math.max(1, base + popularityBoost(track) - versionPenalty(query, title));
+}
+
+/** Marker words that mark a non-canonical performance of a track. */
+const VERSION_MARKERS = [
+  'karaoke', 'instrumental', 'nightcore', 'tribute', 'remix', 'mashup',
+  'acoustic', 'remaster', 'remastered', 'sped up', 'slowed', 'reverb',
+  'bootleg', 'edit', 'covers', 'cover', 'live', 'version', 'mix',
+];
+
+function hasWord(haystack: string, marker: string): boolean {
+  return new RegExp(`\\b${marker.replace(/ /g, '\\s+')}\\b`).test(haystack);
+}
+
+/** Alternate versions sink unless the query itself names the variant. */
+function versionPenalty(query: string, title: string): number {
+  let penalty = 0;
+  for (const marker of VERSION_MARKERS) {
+    // A marker at the very start is likely an intentional title word
+    // ("Live and Let Die"), not a variant tag — leave those alone.
+    if (title.startsWith(marker)) continue;
+    if (hasWord(title, marker) && !hasWord(query, marker)) penalty += 6;
+  }
+  return Math.min(penalty, 18);
+}
+
+/** Popularity lift: log-scaled so it reorders near-ties, never relevance. */
+function popularityBoost(track: Track): number {
+  const plays = track.videoId ? (popularityByVideoId.get(track.videoId) ?? 0) : 0;
+  if (plays <= 0) return 0;
+  // Obscure catalog uploads (a handful of plays) are almost always covers
+  // of the thing you actually wanted — damp them hard; Audius/local tracks
+  // carry no catalog play count and stay exempt.
+  if (plays < 100) return -60;
+  return Math.min(24, Math.log10(plays + 1) * 3.5);
+}
+
+/** Canonical identity of a recording (markers stripped + primary artist). */
+function canonicalKey(track: Track): string {
+  const { a: title, b: artist } = normTrack(track);
+  let t = title;
+  for (const marker of VERSION_MARKERS) {
+    t = t.replace(new RegExp(`\\b${marker.replace(/ /g, '\\s+')}\\b`, 'g'), ' ');
+  }
+  const primaryArtist = artist.split(' ')[0] ?? artist;
+  return `${t.replace(/\s+/g, ' ').trim()}|${primaryArtist}`;
 }
 
 function artistScore(query: string, artist: Artist): number {
@@ -119,7 +197,7 @@ export function searchMatches(input: string, remote?: SearchResults): RankedMatc
   const seen = new Set<string>();
   // Local strong hits (>= exact name score) surface even when online results exist;
   // fuzzy local hits stay but rank by score alongside remote ones.
-  return [
+  const ranked = [
     ...online,
     ...local.filter((match) => !onlineKinds.has(match.kind) || match.score >= TRACK_WEIGHTS.exact),
   ].filter((match) => {
@@ -128,6 +206,58 @@ export function searchMatches(input: string, remote?: SearchResults): RankedMatc
     seen.add(key);
     return true;
   }).sort((a, b) => b.score - a.score);
+  // Near-duplicate fold: the same recording (canonical title + primary
+  // artist) shows once — karaoke/cover/alternate versions already scored
+  // lower and drop out of the shelf instead of crowding the perfect song.
+  const canonSeen = new Set<string>();
+  return ranked.filter((match) => {
+    if (match.kind !== 'track') return true;
+    const key = canonicalKey(match.item);
+    if (canonSeen.has(key)) return false;
+    canonSeen.add(key);
+    return true;
+  });
+}
+
+/**
+ * Instant best-guess top card: while the network round-trip is still in
+ * flight, the strongest local/library match (which includes every song
+ * seen in earlier searches) becomes the top result immediately, then
+ * yields to the server's top result once it lands.
+ */
+export function instantTopResult(query: string): TopResult | null {
+  const matches = searchMatches(query);
+  const best = matches[0];
+  if (!best) return null;
+  if (best.kind === 'track' && best.score >= TRACK_WEIGHTS.prefix) {
+    return {
+      kind: 'song',
+      name: best.item.title,
+      typeLabel: 'Song',
+      subtitle: `Song · ${best.item.artist}`,
+      artist: best.item.artist,
+      artistBrowseId: '',
+      browseId: best.item.albumId ?? '',
+      videoId: best.item.videoId,
+      playlistId: '',
+      artworkUrl: best.item.artworkUrl,
+    };
+  }
+  if (best.kind === 'artist' && best.score >= ARTIST_WEIGHTS.prefix) {
+    return {
+      kind: 'artist',
+      name: best.item.name,
+      typeLabel: 'Artist',
+      subtitle: 'Artist',
+      artist: best.item.name,
+      artistBrowseId: best.item.id,
+      browseId: best.item.id,
+      videoId: '',
+      playlistId: '',
+      artworkUrl: best.item.artworkUrl,
+    };
+  }
+  return null;
 }
 
 /** YouTube Music's own "Top result" for a query (backend `yt_search_top_result`). */
@@ -239,6 +369,8 @@ export async function fetchSearchResults(query: string, limits: Record<keyof Sea
     ipcInvoke<Parameters<typeof mapYtAlbum>[0][]>('yt_search_albums', { query, limit: limits.albums }),
     ipcInvoke<Parameters<typeof mapYtArtist>[0][]>('yt_search_artists', { query, limit: limits.artists }),
   ]);
+  // Stash the catalog play counts before mapping drops them.
+  if (Array.isArray(tracks)) rememberPopularity(tracks);
   const mapped: SearchResults = {
     tracks: Array.isArray(tracks) ? tracks.map(mapYtTrack) : [],
     albums: Array.isArray(albums) ? albums.map(mapYtAlbum) : [],

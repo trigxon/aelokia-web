@@ -22,8 +22,9 @@ AELOKIA is a complete, self-contained Svelte 5 + TypeScript browser application.
 
 | Area | How it works |
 |---|---|
-| **Playback** | Queue, shuffle, repeat, seek, speed (0.5–2×), sleep timer, volume, crossfade (dual audio elements), smart automix (queue extends itself from Audius artist radio), gapless-ish switching, playback failure recovery |
+| **Playback** | Queue, shuffle, repeat, seek, speed (0.5–2×), sleep timer, volume, crossfade (dual audio elements), smart automix (queue extends itself from Audius artist radio), **lagless switching** (next-track preload starts 400 ms into every track, buffer re-warms near the end, true gapless handoff fires before the current track fully ends, deterministic shuffle picks keep shuffle transitions gapless too, and a stall watchdog re-buffers frozen streams automatically), playback failure recovery |
 | **Streaming source** | [Audius](https://audius.org) public API — free, legal, artist-first, keyless and CORS-enabled. Trending, underground, mood playlists, genre radios, search, artists, albums, playlists |
+| **Smart search** | Instant best-guess top result appears while you type (the strongest library/known match becomes the top card before the network even answers), typo-tolerant queries (one or two fat-fingered letters still find the song), popularity-aware ranking (the original hit outranks obscure covers), canonical-version preference (karaoke/instrumental/remix versions sink unless you ask for them) and near-duplicate folding (one row per recording) |
 | **Lyrics** | Real-time synchronized karaoke lyrics from [LRCLIB](https://lrclib.net) with fuzzy matching, per-track sync offsets, word-level timings when available (enhanced LRC), instrumental detection, share cards |
 | **15-band EQ** | 25 Hz – 16 kHz peaking biquad chain with preamp, clarity presence lift, loudness normalization, AutoEq headphone correction profiles downloaded live from the AutoEq database, user presets |
 | **Spectrum** | Real-time analyser feeding the visualizers and plugin API |
@@ -32,7 +33,7 @@ AELOKIA is a complete, self-contained Svelte 5 + TypeScript browser application.
 | **Stats** | Full on-device listening analytics: streaks, heatmaps, top tracks/artists/albums, listening sessions, personas |
 | **Plugins** | Browser-safe plugin host: CSS themes, palettes, snippets and sandboxed widgets persist in browser storage; install from file or URL |
 | **Settings** | Every desktop setting persists in localStorage — themes (Midnight/Pearl/Artwork/Custom/AMOLED/Aelokia Volt), accent colors, glassmorphism, UI scale, language, reduced motion |
-| **Browser niceties** | Media Session (OS media keys + lock screen art), keyboard shortcuts, command palette, mini player overlay, PWA install + offline shell |
+| **Browser niceties** | Media Session (OS media keys + lock screen art), keyboard shortcuts, command palette, mini player overlay, horizontal trackpad/mouse-wheel swipe navigation (ported from the desktop client), PWA install + offline shell |
 
 ### Honestly scoped to the browser (see `docs/LIMITATIONS.md`)
 

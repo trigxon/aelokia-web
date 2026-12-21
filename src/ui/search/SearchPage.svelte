@@ -19,6 +19,7 @@
     fetchPlaylistResults,
     fetchSearchResults,
     fetchTopResult,
+    instantTopResult,
     openSearchResult,
     peekPlaylistResults,
     peekSearchResults,
@@ -183,7 +184,7 @@
   let albums = $derived(uniqueById(shown.results.albums));
   let artists = $derived(uniqueById(shown.results.artists));
   let playlists = $derived(uniqueById(shown.playlists, 'id'));
-  let top = $derived(shown.top);
+  let top = $derived(shown.top ?? (q ? instantTopResult(q) : null));
   let topEntity = $derived(top ? topResultEntity(top, shown.results) : null);
   let stale = $derived(searching && shown.query !== q);
   let empty = $derived(!top && tracks.length + albums.length + artists.length + playlists.length === 0);
