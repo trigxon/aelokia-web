@@ -30,6 +30,9 @@ let configAt = 0;
 // LRU cache: Map preserves insertion order; re-set refreshes recency.
 const searchCache = new Map<string, any[]>();
 
+const TIME_RE = /^\d{1,3}(:\d{2})+$/;
+const PLAYS_RE = /^[\d.,]+\s*[KMB]?\s*(plays|views|listeners)$/i;
+
 // ---------- deep-walk helpers (Aelokia's collectObjects approach) ----------
 function collectObjects(node: any, key: string, out: any[] = []): any[] {
   if (!node || typeof node !== 'object') return out;
@@ -55,9 +58,8 @@ function runsToText(text: any): string {
 }
 
 function toSeconds(text: string): number | null {
-  const m = /^(\d{1,2}):(\d{2})(?::(\d{2}))?$/.test(text.trim()) ? text.trim().split(':') : null;
-  if (!m) return null;
-  return m.reduce((acc, part) => acc * 60 + Number(part), 0);
+  if (!TIME_RE.test(text)) return null;
+  return text.split(':').reduce((acc, part) => acc * 60 + Number(part), 0);
 }
 
 function findWatchVideoId(node: any): string | null {
@@ -161,27 +163,38 @@ function parseSongRenderers(root: any): any[] {
     if (!videoId || videoId.length !== 11 || seen.has(videoId)) continue;
 
     const cols = (item?.flexColumns ?? []).map((c: any) =>
-      runsToText(c?.musicResponsiveListItemFlexColumnRenderer?.text),
+      runsToText(c?.musicResponsiveListItemFlexColumnRenderer?.text).trim(),
     );
-    const title = (cols[0] ?? '').trim();
+    const title = cols[0] ?? '';
     if (!title) continue;
 
-    const durationText =
-      cols.find((t: string, i: number) => i > 0 && /^\d{1,2}(:\d{2})+$/.test(t.trim())) ?? '';
-    const rest = cols
-      .slice(1)
-      .map((t: string) => t.trim())
-      .filter(
-        (t: string) =>
-          t &&
-          !/^\d{1,2}(:\d{2})+$/.test(t) &&
-          !/^song$/i.test(t) &&
-          !/^video$/i.test(t) &&
-          !/views?$/i.test(t) &&
-          !/^(\d[\d.,]*\s*k?m?\s*(views|plays))$/i.test(t),
-      );
-    const artist = rest[0] ?? '';
-    const album = rest[1] ?? '';
+    // YT Music packs the sub-line into one column as
+    // "Artist • Album • 3:22", and adds "3.7B plays" as another column.
+    // Split it back into clean artist / album / duration.
+    let artist = '';
+    let album = '';
+    let durationText = '';
+
+    const consume = (raw: string) => {
+      const text = (raw ?? '').trim();
+      if (!text) return;
+      if (TIME_RE.test(text)) {
+        if (!durationText) durationText = text;
+        return;
+      }
+      if (PLAYS_RE.test(text)) return; // play-count noise column
+      const parts = text.split('•').map((p: string) => p.trim()).filter(Boolean);
+      for (const part of parts) {
+        if (TIME_RE.test(part)) {
+          if (!durationText) durationText = part;
+        } else if (!PLAYS_RE.test(part)) {
+          if (!artist) artist = part;
+          else if (!album) album = part;
+        }
+      }
+    };
+
+    for (let i = 1; i < cols.length; i++) consume(cols[i]);
 
     // Largest available thumbnail.
     const thumbArrays = collectObjects(item, 'thumbnails').flat();
