@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aelokia — Music. No limits.</title>
+<meta name="description" content="Aelokia web player — search any song, originals first, instant playback.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2048%2048'%3E%3Cdefs%3E%3ClinearGradient%20id='g'%20x1='0'%20y1='0'%20x2='1'%20y2='1'%3E%3Cstop%20offset='0'%20stop-color='%232ee6c8'/%3E%3Cstop%20offset='1'%20stop-color='%237c5cff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20rx='12'%20width='48'%20height='48'%20fill='%230c0f14'/%3E%3Cg%20fill='url(%23g)'%3E%3Crect%20x='8'%20y='20'%20width='4'%20height='8'%20rx='2'/%3E%3Crect%20x='14'%20y='14'%20width='4'%20height='20'%20rx='2'/%3E%3Crect%20x='20'%20y='8'%20width='4'%20height='32'%20rx='2'/%3E%3Crect%20x='26'%20y='16'%20width='4'%20height='16'%20rx='2'/%3E%3Crect%20x='32'%20y='11'%20width='4'%20height='26'%20rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0e13;--panel:rgba(255,255,255,.045);--panel-hover:rgba(255,255,255,.08);
+  --line:rgba(255,255,255,.09);--text:#eef2f7;--muted:#8b95a5;
+  --teal:#2ee6c8;--violet:#7c5cff;--accent-grad:linear-gradient(96deg,#2ee6c8,#7c5cff);
+  --radius:16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scrollbar-color:#2a3040 transparent}
+body{
+  background:radial-gradient(1200px 600px at 85% -10%,rgba(124,92,255,.16),transparent 60%),
+             radial-gradient(900px 500px at -10% 10%,rgba(46,230,200,.12),transparent 55%),
+             var(--bg);
+  color:var(--text);font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,Ubuntu,sans-serif;
+  min-height:100vh;padding-bottom:132px;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px clamp(16px,4vw,32px)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:40px;height:40px;border-radius:11px;flex:none;box-shadow:0 6px 18px rgba(46,230,200,.25)}
+.brand .word{font-weight:800;font-size:20px;letter-spacing:.14em;background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .sub{display:block;font-weight:500;letter-spacing:.02em;font-size:11px;color:var(--muted)}
+nav.top a{color:var(--muted);font-size:13px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;transition:.18s}
+nav.top a:hover{color:var(--text);border-color:rgba(46,230,200,.5)}
+main{max-width:920px;margin:0 auto;padding:10px clamp(16px,4vw,32px) 40px}
+.tagline{font-size:clamp(24px,4.6vw,38px);font-weight:800;line-height:1.15;margin:18px 0 6px}
+.tagline em{font-style:normal;background:var(--accent-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hint{color:var(--muted);font-size:14px;margin-bottom:22px}
+.searchwrap{position:relative}
+#q{
+  width:100%;padding:16px 52px 16px 18px;font-size:16px;color:var(--text);
+  background:var(--panel);border:1px solid var(--line);border-radius:14px;outline:none;
+  transition:border-color .18s, box-shadow .18s;
+}
+#q:focus{border-color:rgba(46,230,200,.55);box-shadow:0 0 0 4px rgba(46,230,200,.12)}
+#q::placeholder{color:#5b6472}
+.spinner{position:absolute;right:18px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--teal);animation:spin .7s linear infinite;display:none}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+.dropdown{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:30;background:#10141c;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:none;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.dropdown .opt{display:flex;gap:10px;align-items:center;padding:11px 16px;color:var(--muted);font-size:14px;cursor:pointer}
+.dropdown .opt .mag{opacity:.7}
+.dropdown .opt:hover,.dropdown .opt.sel{background:var(--panel-hover);color:var(--text)}
+.recentwrap{display:none;align-items:center;gap:10px;margin:16px 0 0;flex-wrap:wrap}
+.recentwrap.show{display:flex}
+.recentwrap>span{color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+#recent{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:6px 12px;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:.16s}
+.chip:hover{color:var(--text);border-color:rgba(46,230,200,.45)}
+#status{margin:22px 0 10px;color:var(--muted);font-size:13px;min-height:18px}
+#results{display:flex;flex-direction:column;gap:8px}
+.card{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:14px;background:var(--panel);border:1px solid transparent;cursor:pointer;transition:background .16s,border-color .16s,transform .16s}
+.card:hover{background:var(--panel-hover);border-color:var(--line);transform:translateY(-1px)}
+.card.playing{border-color:rgba(46,230,200,.55);background:rgba(46,230,200,.07)}
+.art{width:56px;height:56px;border-radius:10px;flex:none;object-fit:cover;background:#141924;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.meta{flex:1;min-width:0}
+.title{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.artist{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.badges{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.badge{font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 8px;border-radius:999px}
+.badge.orig{color:#052;background:linear-gradient(96deg,#2ee6c8,#19d4a8)}
+.badge.album{color:var(--muted);border:1px solid var(--line)}
+.dur{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;flex:none}
+.playicon{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--muted);transition:.16s}
+.card:hover .playicon{background:linear-gradient(96deg,rgba(46,230,200,.2),rgba(124,92,255,.2));color:var(--text);border-color:rgba(46,230,200,.4)}
+.empty{color:var(--muted);text-align:center;padding:50px 0;font-size:14px}
+/* ---------- player bar ---------- */
+#playerbar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(11,14,19,.92);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid var(--line);padding:14px clamp(14px,3.5vw,28px) calc(14px + env(safe-area-inset-bottom,0));transform:translateY(110%);transition:transform .3s ease}
+#playerbar.up{transform:translateY(0)}
+.pb-inner{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.pb-row1{display:flex;align-items:center;gap:14px}
+#art{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#141924}
+#t-title{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+#t-artist{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.pb-meta{flex:1;min-width:0}
+.controls{display:flex;align-items:center;gap:6px;flex:none}
+.ctl{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);transition:.15s}
+.ctl:hover{color:var(--text);background:var(--panel-hover)}
+.ctl.main{width:46px;height:46px;color:#031;background:var(--accent-grad);color:#06231d;box-shadow:0 6px 18px rgba(46,230,200,.35)}
+.ctl:disabled{opacity:.35;cursor:default}
+.pb-row2{display:flex;align-items:center;gap:12px}
+.times{color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums;flex:none}
+.timeline{position:relative;flex:1;height:6px;border-radius:99px;background:#1a2029;overflow:hidden}
+#buf,#pos{position:absolute;inset:0;width:0;border-radius:99px}
+#buf{background:rgba(255,255,255,.12)}
+#pos{background:var(--accent-grad)}
+#seek{position:absolute;inset-inline:0;top:-9px;bottom:-9px;width:100%;opacity:0;cursor:pointer}
+.volwrap{display:flex;align-items:center;gap:8px;flex:none}
+#vol{width:86px;accent-color:#7c5cff}
+.qualchip{color:var(--muted);font-size:10px;letter-spacing:.06em;border:1px solid var(--line);border-radius:999px;padding:3px 9px;flex:none;min-width:0;white-space:nowrap}
+.buffering .ctl.main{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+@media(max-width:640px){
+  .volwrap,.qualchip{display:none}
+  #t-title,#t-artist{max-width:52vw}
+  .card{padding:8px 8px}.art{width:48px;height:48px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="/player">
+    <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c8"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs>
+      <rect rx="12" width="48" height="48" fill="#0c0f14"/>
+      <g fill="url(#lg)"><rect x="8" y="20" width="4" height="8" rx="2"/><rect x="14" y="14" width="4" height="20" rx="2"/><rect x="20" y="8" width="4" height="32" rx="2"/><rect x="26" y="16" width="4" height="16" rx="2"/><rect x="32" y="11" width="4" height="26" rx="2"/></g>
+    </svg>
+    <span><span class="word">AELOKIA</span><span class="sub">Music. No limits.</span></span>
+  </a>
+  <nav class="top"><a href="/">Home</a></nav>
+</header>
+
+<main>
+  <h1 class="tagline">Search anything. <em>Plays instantly.</em></h1>
+  <p class="hint">Originals rank first · instant stream pre-warming · gapless dual-deck playback</p>
+
+  <div class="searchwrap">
+    <input id="q" type="text" placeholder="Song, artist, album…" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <div class="spinner" id="spinner"></div>
+    <div class="dropdown" id="suggest"></div>
+  </div>
+
+  <div class="recentwrap" id="recentwrap"><span>Recent</span><div id="recent"></div></div>
+
+  <div id="status"></div>
+  <div id="results"></div>
+</main>
+
+<div id="playerbar">
+  <div class="pb-inner">
+    <div class="pb-row1">
+      <img id="art" alt="" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='52'%20height='52'%3E%3Crect%20width='52'%20height='52'%20fill='%23141924'/%3E%3C/svg%3E">
+      <div class="pb-meta">
+        <div id="t-title">Nothing playing</div>
+        <div id="t-artist">Search a song to begin</div>
+      </div>
+      <div class="controls">
+        <button class="ctl" id="btnPrev" aria-label="Previous" title="Previous">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14l-10-7z"/></svg>
+        </button>
+        <button class="ctl main" id="btnPlay" aria-label="Play/Pause" title="Play/Pause">
+          <svg id="icoPlay" width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="icoPause" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button class="ctl" id="btnNext" aria-label="Next" title="Next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l10-7z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="pb-row2">
+      <span class="times" id="cur">0:00</span>
+      <div class="timeline">
+        <div id="buf"></div><div id="pos"></div>
+        <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      </div>
+      <span class="times" id="dur">0:00</span>
+      <div class="volwrap">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#8b95a5"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
+        <input id="vol" type="range" min="0" max="100" value="85" aria-label="Volume">
+      </div>
+      <span class="qualchip" id="qualchip"></span>
+    </div>
+  </div>
+</div>
+
+<audio id="deckA" preload="auto" crossorigin="anonymous"></audio>
+<audio id="deckB" preload="auto" crossorigin="anonymous"></audio>
+
+<script>
+/* ============================================================
+ * Aelokia web player — engine ported from the Android app:
+ *  - SearchViewModel: 120ms suggestion debounce + 350ms search debounce,
+ *    stale-response guard, persistent recent searches
+ *  - MusicPlayer.warmLikelyPlays: pre-resolve streams for likely plays
+ *  - HotSwapFade: dual-deck linear crossfade (constant power sum)
+ *  - reportPlaybackFailure: provider failover with ?avoid= on stream error
+ * ============================================================ */
+'use strict';
+const $ = s => document.querySelector(s);
+
+const state = {
+  results: [], queue: [], qi: -1,
+  seq: 0, sugSeq: 0,
+  cache: new Map(),           // videoId -> resolved stream (client-side warm cache)
+  recent: [],
+};
+const decks = [$('#deckA'), $('#deckB')];
+let active = 0, volume = .85, seekDrag = false;
+
+/* ---------- utils ---------- */
+const fmtTime = s => { s = Math.max(0, Math.floor(s||0)); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60;
+  return (h ? h + ':' + String(m).padStart(2,'0') : m) + ':' + String(x).padStart(2,'0'); };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLACEHOLDER = "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='56'%20height='56'%3E%3Crect%20width='56'%20height='56'%20rx='10'%20fill='%23141924'/%3E%3C/svg%3E";
+
+/* ---------- recent searches (SearchHistoryRepository port) ---------- */
+function loadRecent(){ try { state.recent = JSON.parse(localStorage.getItem('aelokia.recent') || '[]'); } catch { state.recent = []; } renderRecent(); }
+function addRecent(q){ q = q.trim(); if(!q) return;
+  state.recent = [q, ...state.recent.filter(x => x.toLowerCase() !== q.toLowerCase())].slice(0,8);
+  try { localStorage.setItem('aelokia.recent', JSON.stringify(state.recent)); } catch {}
+  renderRecent(); }
+function renderRecent(){
+  const wrap = $('#recentwrap'), box = $('#recent');
+  wrap.classList.toggle('show', state.recent.length > 0);
+  box.innerHTML = state.recent.map(q => `<span class="chip" data-q="${esc(q)}">${esc(q)}</span>`).join('');
+  box.querySelectorAll('.chip').forEach(c => c.onclick = () => { $('#q').value = c.dataset.q; executeSearch(c.dataset.q); });
+}
+loadRecent();
+
+/* ---------- two-tier debounced search (SearchViewModel port) ----------
+ * suggestions at 120ms, full search at 350ms — exact Android timings. */
+let sugT = null, searchT = null;
+$('#q').addEventListener('input', e => {
+  const v = e.target.value;
+  clearTimeout(sugT); clearTimeout(searchT);
+  if(!v.trim()){ hideSuggest(); state.seq++; renderResults([]); $('#status').textContent = ''; return; }
+  sugT   = setTimeout(() => loadSuggest(v), 120);
+  searchT = setTimeout(() => doSearch(v), 350);
+});
+$('#q').addEventListener('keydown', e => {
+  if(e.key === 'Enter'){ if(sugSel >= 0){ const t = sugList[sugSel]; $('#q').value = t; executeSearch(t); } else executeSearch($('#q').value); }
+  else if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){ if($('#suggest').style.display === 'block'){ navSuggest(e.key === 'ArrowDown' ? 1 : -1); e.preventDefault(); } }
+  else if(e.key === 'Escape'){ hideSuggest(); }
+});
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && document.activeElement !== $('#q')){ e.preventDefault(); $('#q').focus(); }
+  if(e.key === ' ' && document.activeElement !== $('#q') && state.queue.length){ e.preventDefault(); togglePlay(); }
+});
+
+async function doSearch(q, opts = {}){
+  q = String(q).trim(); if(!q) return;
+  const mySeq = ++state.seq;
+  $('#spinner').style.display = 'block';
+  $('#status').textContent = 'Searching…';
+  try {
+    const r = await fetch('/api/search?q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if(mySeq !== state.seq) return;                 // stale-response guard
+    state.results = Array.isArray(j.tracks) ? j.tracks : [];
+    renderResults(state.results);
+    $('#status').textContent = state.results.length
+      ? state.results.length + ' results — originals first'
+      : 'No results. Try another spelling.';
+    warmLikelyPlays(state.results);                  // lagless pre-warm
+    if(opts.save) addRecent(q);
+  } catch {
+    if(mySeq === state.seq) $('#status').textContent = 'Search failed — try again.';
+  } finally {
+    if(mySeq === state.seq) $('#spinner').style.display = 'none';
+  }
+}
+function executeSearch(q){ clearTimeout(searchT); clearTimeout(sugT); hideSuggest(); doSearch(q, {save:true}); }
+
+/* ---------- suggestions (SearchRepository.getSuggestions port) ---------- */
+let sugList = [], sugSel = -1;
+async function loadSuggest(q){
+  const my = ++state.sugSeq;
+  try {
+    const r = await fetch('/api/suggest?q=' + encodeURIComponent(q));
+    const j = await r.json();
+    if(my !== state.sugSeq) return;
+    sugList = Array.isArray(j.suggestions) ? j.suggestions.slice(0, 8) : [];
+    renderSuggest();
+  } catch {}
+}
+function renderSuggest(){
+  const box = $('#suggest');
+  if(!sugList.length){ box.style.display = 'none'; return; }
+  box.innerHTML = sugList.map((s, i) =>
+    `<div class="opt${i === sugSel ? ' sel' : ''}" data-i="${i}"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" class="mag"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><span>${esc(s)}</span></div>`).join('');
+  box.style.display = 'block';
+  box.querySelectorAll('.opt').forEach(o => o.onmousedown = e => { e.preventDefault(); const t = sugList[+o.dataset.i]; $('#q').value = t; executeSearch(t); });
+}
+function navSuggest(d){ sugSel = Math.min(Math.max(sugSel + d, -1), sugList.length - 1); renderSuggest(); }
+function hideSuggest(){ sugSel = -1; sugList = []; $('#suggest').style.display = 'none'; }
+document.addEventListener('click', e => { if(!e.target.closest('.searchwrap')) hideSuggest(); });
+
+/* ---------- results ---------- */
+function renderResults(tracks){
+  const box = $('#results');
+  if(!tracks.length){ box.innerHTML = state.results.length ? '' : ''; if(!tracks.length) box.innerHTML = ''; box.innerHTML = tracks.length ? '' : ''; return; }
+  box.innerHTML = tracks.map((t, i) => `
+    <div class="card" data-i="${i}">
+      <img class="art" loading="lazy" src="${esc(t.artworkUrl || PLACEHOLDER)}" onerror="this.src='${PLACEHOLDER}'" alt="">
+      <div class="meta">
+        <div class="title">${esc(t.title)}</div>
+        <div class="artist">${esc(t.artist || '—')}</div>
+        <div class="badges">
+          ${t.officialScore === 3 ? '<span class="badge orig">ORIGINAL</span>' : ''}
+          ${t.album ? `<span class="badge album">${esc(t.album)}</span>` : ''}
+        </div>
+      </div>
+      <span class="dur">${t.durationSeconds ? fmtTime(t.durationSeconds) : ''}</span>
+      <span class="playicon"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+    </div>`).join('');
+  box.querySelectorAll('.card').forEach(c => c.onclick = () => playIndex(+c.dataset.i, true));
+}
+
+/* ---------- stream cache + pre-warm (warmLikelyPlays port) ---------- */
+async function getStream(track, opts = {}){
+  const id = track.videoId;
+  if(!opts.refresh && state.cache.has(id)){
+    const s = state.cache.get(id);
+    if(Date.now() < s.expiresAt - 60_000) return s;
+  }
+  const u = `/api/stream?videoId=${encodeURIComponent(id)}`
+    + (opts.refresh ? '&refresh=1' : '')
+    + (opts.avoid ? '&avoid=' + encodeURIComponent(opts.avoid) : '');
+  const r = await fetch(u);
+  const j = await r.json();
+  if(!j.url) throw new Error(j.error || 'no stream');
+  const s = { ...j, expiresAt: j.expiresAt || Date.now() + 30*60_000 };
+  state.cache.set(id, s);
+  return s;
+}
+function warmLikelyPlays(tracks){
+  // Pre-resolve the next few likely plays so a tap starts at 0ms (Android port).
+  tracks.slice(0, 3).forEach(t => { if(t?.videoId) getStream(t).catch(() => {}); });
+}
+
+/* ---------- lagless dual-deck player (MusicPlayer + HotSwapFade port) ---------- */
+function deck(){ return decks[active]; }
+function standbyDeck(){ return decks[1 - active]; }
+
+async function playIndex(i, fromResults){
+  const t = state.queue[i]; if(!t) return;
+  if(fromResults){ state.queue = state.results.slice(); }
+  state.qi = i;
+  setNowUI(t, 'Resolving stream…');
+  $('#playerbar').classList.add('up');
+
+  let stream, wasCached = false;
+  try { stream = await getStream(t); wasCached = !!stream.cached; }
+  catch (e) {
+    setNowUI(t, 'Stream unavailable');
+    return;
+  }
+
+  const standby = standbyDeck(), live = deck();
+  standby.src = stream.url;
+  standby.preload = 'auto';
+  const liveIsPlaying = !live.paused && !live.ended && live.src;
+
+  try { await standby.play(); } catch(e) { /* autoplay policies; will retry on user gesture */ }
+
+  if(liveIsPlaying && !standby.paused){
+    // Linear gains: both decks carry the same audio, so they sum to constant level (HotSwapFade).
+    hotSwapFade(standby, live, 320);
+  } else {
+    live.pause(); live.removeAttribute('src'); live.load();
+    standby.volume = volume;
+  }
+  active = 1 - active;  // standby becomes the live deck
+
+  const kbps = stream.bitrate ? Math.round(stream.bitrate / 1000) + ' kbps' : '';
+  const codec = (stream.mimeType || '').split(';')[0].split('/')[1] || '';
+  $('#qualchip').textContent = [wasCached ? '⚡ cached' : kbps, codec].filter(Boolean).join(' · ');
+  document.querySelectorAll('.card').forEach(c => c.classList.toggle('playing', state.queue[state.qi] && state.queue[state.qi].videoId === c.dataset.videoId));
+  updateMediaSession(stream);
+}
+
+function hotSwapFade(standby, live, ms){
+  const steps = 14, stepMs = ms / steps;
+  standby.volume = 0; live.volume = volume;
+  let n = 0;
+  const iv = setInterval(() => {
+    n++;
+    const p = Math.min(n / steps, 1);
+    standby.volume = volume * p;
+    live.volume = volume * (1 - p);
+    if(n >= steps){
+      clearInterval(iv);
+      live.pause(); live.removeAttribute('src'); live.load();
+      standby.volume = volume;
+    }
+  }, stepMs);
+}
+
+function setNowUI(t, sub){
+  $('#art').src = t.artworkUrl || PLACEHOLDER;
+  $('#t-title').textContent = t.title || 'Unknown';
+  $('#t-artist').textContent = sub || (t.artist || '') + (t.album ? ' · ' + t.album : '');
+}
+
+/* ---------- deck wiring ---------- */
+for(const d of decks){
+  d.addEventListener('playing', () => {
+    $('#icoPlay').style.display = 'none'; $('#icoPause').style.display = '';
+    $('#playerbar').classList.remove('buffering');
+    $('#dur').textContent = fmtTime(d.duration);
+    // Prefetch the NEXT track while this one plays (Android prefetchStream port).
+    const next = state.queue[state.qi + 1];
+    if(next?.videoId) getStream(next).catch(() => {});
+  });
+  d.addEventListener('pause', () => { if(deck() === d){ $('#icoPlay').style.display = ''; $('#icoPause').style.display = 'none'; } });
+  d.addEventListener('waiting', () => { if(deck() === d) $('#playerbar').classList.add('buffering'); });
+  d.addEventListener('timeupdate', () => {
+    if(deck() !== d || seekDrag) return;
+    const dur = d.duration || 0;
+    $('#pos').style.width = dur ? (d.currentTime / dur * 100) + '%' : '0';
+    $('#seek').value = dur ? Math.round(d.currentTime / dur * 1000) : 0;
+    $('#cur').textContent = fmtTime(d.currentTime);
+  });
+  d.addEventListener('progress', () => {
+    if(deck() !== d) return;
+    try { const b = d.buffered, dur = d.duration;
+      if(b.length && dur) $('#buf').style.width = (b.end(b.length-1) / dur * 100) + '%';
+    } catch {}
+  });
+  d.addEventListener('ended', () => { if(deck() === d) nextTrack(); });
+  d.addEventListener('error', () => {
+    // reportPlaybackFailure port: drop the stream, cooldown that provider, re-resolve elsewhere.
+    if(deck() !== d || !d.src) return;
+    const t = state.queue[state.qi]; if(!t?.videoId) return;
+    const prev = state.cache.get(t.videoId);
+    const avoid = prev?.provider || '';
+    state.cache.delete(t.videoId);
+    setNowUI(t, 'Switching source…');
+    getStream(t, {refresh: true, avoid}).then(stream => {
+      d.src = stream.url; d.play().catch(() => {});
+      const kbps = stream.bitrate ? Math.round(stream.bitrate/1000) + ' kbps' : '';
+      $('#qualchip').textContent = [kbps, (stream.mimeType || '').split(';')[0].split('/')[1] || ''].filter(Boolean).join(' · ');
+    }).catch(() => setNowUI(t, 'Playback failed — pick another result'));
+  });
+}
+
+/* ---------- controls ---------- */
+function togglePlay(){
+  const d = deck();
+  if(!d.src) { if(state.queue.length) playIndex(Math.max(state.qi,0), false); return; }
+  if(d.paused) d.play().catch(() => {}); else d.pause();
+}
+function nextTrack(){ if(state.queue.length) playIndex((state.qi + 1) % state.queue.length, false); }
+function prevTrack(){ if(state.queue.length) playIndex((state.qi > 0 ? state.qi - 1 : state.queue.length - 1), false); }
+$('#btnPlay').onclick = togglePlay;
+$('#btnNext').onclick = nextTrack;
+$('#btnPrev').onclick = prevTrack;
+
+$('#seek').addEventListener('input', e => { seekDrag = true; $('#pos').style.width = (e.target.value/10) + '%'; });
+$('#seek').addEventListener('change', e => {
+  const d = deck(), dur = d.duration || 0;
+  if(dur && d.src) d.currentTime = dur * e.target.value / 1000;
+  seekDrag = false;
+});
+$('#vol').addEventListener('input', e => { volume = e.target.value / 100; deck().volume = volume; decks.forEach(x => x.volume = volume); });
+
+/* ---------- Media Session (lockscreen/hardware keys) ---------- */
+function updateMediaSession(stream){
+  if(!('mediaSession' in navigator)) return;
+  const t = state.queue[state.qi] || {};
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: t.title || stream.title || 'Aelokia',
+      artist: t.artist || stream.artist || '',
+      album: t.album || '',
+      artwork: [{ src: t.artworkUrl || stream.artworkUrl || PLACEHOLDER, sizes: '544x544', type: 'image/jpeg' }],
+    });
+    navigator.mediaSession.setActionHandler('play', () => deck().play().catch(()=>{}));
+    navigator.mediaSession.setActionHandler('pause', () => deck().pause());
+    navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+    navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
+  } catch {}
+}
+
+/* deep link: /player#q=... */
+const h = new URLSearchParams(location.hash.slice(1)).get('q');
+if(h){ $('#q').value = h; executeSearch(h); }
+$('#q').focus();
+</script>
+</body>
+</html>
