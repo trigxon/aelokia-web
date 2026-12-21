@@ -12,7 +12,7 @@ import { eventBus } from './bus';
 import { idbGet, idbPut, STORE } from './idb';
 import { prefs } from './prefs';
 import { audius, streamUrl, streamUrlOn, healthyHostNames } from './audius';
-import { isSaavnSong, saavn } from './saavn';
+import { decodeEntities, isSaavnSong, saavn } from './saavn';
 import { stats } from './stats';
 import { library } from './library';
 
@@ -103,6 +103,8 @@ class PlayerEngine {
   private streamRetries = 0;
   private preloadTimer: ReturnType<typeof setTimeout> | null = null;
   private preloadedKey: string | null = null;
+  private waitingSince: number | null = null;
+  private pendingShuffleNext: number | null = null;
   private tickCount = 0;
 
   constructor() {
@@ -116,12 +118,14 @@ class PlayerEngine {
       el.addEventListener('waiting', () => {
         if (el === this.active) {
           this.isBuffering = true;
+          if (this.waitingSince === null) this.waitingSince = Date.now();
           this.emitSnapshot();
         }
       });
       el.addEventListener('playing', () => {
         if (el === this.active) {
           this.isBuffering = false;
+          this.waitingSince = null;
           this.error = null;
           this.streamRetries = 0;
           this.emitSnapshot();
@@ -230,7 +234,7 @@ class PlayerEngine {
     return this.gainMap.get(el)!;
   }
 
-  /* ─── source resolution ─────────────────────────────────────── */
+  /* ─── source resolution ─────────────────────────────────── */
 
   /**
    * Resolve the best playable URL for a track.
@@ -294,19 +298,40 @@ class PlayerEngine {
     throw new Error('Track has no playable source');
   }
 
-  /* ─── playback core ─────────────────────────────────────────── */
+  /* ─── playback core ─────────────────────────────────────── */
 
-  private async load(el: HTMLAudioElement, track: BackendPlayableTrack): Promise<void> {
+  private async load(el: HTMLAudioElement, track: BackendPlayableTrack, force = false): Promise<void> {
     const src = await this.resolveSource(track);
-    if (el.src !== src) {
+    if (force || el.src !== src) {
       el.src = src;
       el.load();
     }
   }
 
+  /** Seconds of playable runway an element currently holds. */
+  private bufferedAhead(el: HTMLAudioElement): number {
+    try {
+      const t = el.currentTime;
+      for (let i = 0; i < el.buffered.length; i++) {
+        if (el.buffered.start(i) <= t + 0.5 && el.buffered.end(i) > t) {
+          return el.buffered.end(i) - t;
+        }
+      }
+      return 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  /** True when the standby element already holds a healthy buffer. */
+  private standbyIsWarm(): boolean {
+    return this.standby.readyState >= 2 && this.bufferedAhead(this.standby) > 10;
+  }
+
   private async playTrackAt(index: number): Promise<void> {
     if (index < 0 || index >= this.queue.length) return;
     this.currentIndex = index;
+    this.pendingShuffleNext = null;
     const track = this.queue[index];
     this.ensureGains();
     audioGraph.resume();
@@ -371,11 +396,13 @@ class PlayerEngine {
   /**
    * Warm the standby element with the next track's stream so switches are
    * instant (the browser has already negotiated the range request). saavn
-   * tracks warm almost immediately (direct CDN URLs, ~60 ms TTFB), so the
-   * first warm fires at 1.5 s; a second sweep near the track's end catches
-   * buffer evictions on long plays.
+   * tracks resolve to direct CDN links within ~60 ms, so the first warm
+   * fires early (400 ms after track start). Near the track's end the sweep
+   * re-warms a buffer the browser evicted during a long play, and the track
+   * after next gets its stream URL pre-resolved so the following swap skips
+   * the API round-trip entirely.
    */
-  private scheduleNextPreload(): void {
+  private scheduleNextPreload(delayMs = 400): void {
     if (this.preloadTimer) clearTimeout(this.preloadTimer);
     this.preloadTimer = setTimeout(() => {
       this.preloadTimer = null;
@@ -383,25 +410,44 @@ class PlayerEngine {
         const nextIdx = this.nextIndex(false);
         if (nextIdx < 0) return;
         const next = this.queue[nextIdx];
-        const key = `${nextIdx}:${next?.videoId ?? next?.playbackUrl ?? ''}`;
-        if (!next || key === this.preloadedKey) return;
-        this.preloadedKey = key;
-        void this.load(this.standby, next).catch(() => {
-          /* preload is best-effort */
-        });
+        if (!next) return;
+        const key = `${nextIdx}:${next.videoId ?? next.playbackUrl ?? ''}`;
+        const cold = !this.standbyIsWarm();
+        if (key !== this.preloadedKey || cold) {
+          this.preloadedKey = key;
+          // `force` matters when the src string is unchanged but the buffer
+          // went cold — load() alone would skip the request entirely.
+          void this.load(this.standby, next, cold).catch(() => {
+            /* preload is best-effort */
+          });
+        }
+        // Deep warm (linear queues): pre-resolve the track after next so the
+        // next swap's resolveSource() is a cache hit.
+        if (!this.shuffle && nextIdx + 1 < this.queue.length) {
+          const after = this.queue[nextIdx + 1];
+          if (after?.videoId && isSaavnSong(after.videoId)) {
+            void this.resolveSaavnSource(after.videoId).catch(() => undefined);
+          }
+        }
       } catch {
         /* preload is best-effort */
       }
-    }, 1500);
+    }, delayMs);
   }
 
   /** The index advance() would move to, or -1 when playback would stop. */
   private nextIndex(allowAutomix: boolean): number {
     if (this.queue.length === 0) return -1;
     if (this.shuffle && this.queue.length > 1) {
-      let n = this.currentIndex;
-      while (n === this.currentIndex) n = Math.floor(Math.random() * this.queue.length);
-      return n;
+      // Pre-commit the shuffle pick so the standby preload and the actual
+      // transition agree — otherwise the warmed track and the played track
+      // would differ and shuffle handoffs could never be gapless.
+      if (this.pendingShuffleNext === null || this.pendingShuffleNext >= this.queue.length) {
+        let n = this.currentIndex;
+        while (n === this.currentIndex) n = Math.floor(Math.random() * this.queue.length);
+        this.pendingShuffleNext = n;
+      }
+      return this.pendingShuffleNext;
     }
     if (this.currentIndex + 1 < this.queue.length) return this.currentIndex + 1;
     if (this.repeat === 'all') return 0;
@@ -449,47 +495,42 @@ class PlayerEngine {
 
   private async advance(userInitiated: boolean, forceSkip: boolean): Promise<void> {
     if (this.queue.length === 0) return;
-    let nextIndex: number;
-    if (this.shuffle && this.queue.length > 1) {
-      do {
-        nextIndex = Math.floor(Math.random() * this.queue.length);
-      } while (nextIndex === this.currentIndex);
-    } else if (this.currentIndex + 1 < this.queue.length) {
-      nextIndex = this.currentIndex + 1;
-    } else if (this.repeat === 'all') {
-      nextIndex = 0;
-    } else if (this.automix && this.queue.length > 0) {
-      // Smart Automix: queue ran dry — extend with a radio of the last track.
-      const last = this.queue[this.queue.length - 1];
-      try {
-        const radio = await this.radioFor(last, 8);
-        if (radio.length > 0) {
-          this.queue = [...this.queue, ...radio];
-          nextIndex = this.currentIndex + 1;
-          this.emitSnapshot();
-          return this.playTrackAt(nextIndex);
-        }
-      } catch {
-        /* fall through */
-      }
-      this.isPlaying = false;
-      this.emitSnapshot();
-      return;
-    } else {
+    const idx = this.nextIndex(true);
+    if (idx < 0) {
       this.isPlaying = false;
       this.active.pause();
       this.emitSnapshot();
       return;
     }
+    // Smart Automix: nextIndex() returns currentIndex+1 when the queue ran
+    // dry and automix is on — grow the queue first so the index is valid.
+    if (idx >= this.queue.length) {
+      const last = this.queue[this.queue.length - 1];
+      try {
+        const radio = await this.radioFor(last, 8);
+        if (radio.length > 0) {
+          this.queue = [...this.queue, ...radio];
+          this.emitSnapshot();
+        } else {
+          this.isPlaying = false;
+          this.emitSnapshot();
+          return;
+        }
+      } catch {
+        this.isPlaying = false;
+        this.emitSnapshot();
+        return;
+      }
+    }
 
     if (this.crossfadeSec > 0 && !forceSkip && this.isPlaying) {
-      return this.crossfadeTo(nextIndex);
+      return this.crossfadeTo(idx);
     }
     // Manual skip: quick 350 ms fade, then switch.
     if (userInitiated && this.isPlaying && this.crossfadeSec >= 0) {
-      return this.crossfadeTo(nextIndex, Math.min(0.35, Math.max(0.2, this.crossfadeSec)));
+      return this.crossfadeTo(idx, Math.min(0.35, Math.max(0.2, this.crossfadeSec)));
     }
-    return this.playTrackAt(nextIndex);
+    return this.playTrackAt(idx);
   }
 
   private async crossfadeTo(nextIndex: number, durationSec = this.crossfadeSec): Promise<void> {
@@ -497,12 +538,16 @@ class PlayerEngine {
       return this.playTrackAt(nextIndex);
     }
     this.crossfading = true;
+    // Natural transition — count the finishing track as played (only tracks
+    // under 30 s are still unlogged at this point).
+    this.logCurrentPlay(true);
     const from = this.active;
     const fromGain = this.gainOf(from);
     const to = this.standby;
     const toGain = this.gainOf(to);
     const track = this.queue[nextIndex];
     this.currentIndex = nextIndex;
+    this.pendingShuffleNext = null;
     this.ensureGains();
     audioGraph.resume();
     this.isBuffering = true;
@@ -551,7 +596,7 @@ class PlayerEngine {
     void this.advance(false, false);
   }
 
-  /* ─── queue commands ─────────────────────────────────────────── */
+  /* ─── queue commands ─────────────────────────────────── */
 
   async play(args: { track: BackendPlayableTrack; startRadio?: boolean }): Promise<void> {
     this.applyAudioPrefs();
@@ -573,11 +618,14 @@ class PlayerEngine {
   async playNext(args: { track: BackendPlayableTrack }): Promise<void> {
     this.queue.splice(this.currentIndex + 1, 0, args.track);
     this.emitSnapshot();
+    // Warm the newly inserted next track right away.
+    this.scheduleNextPreload();
   }
 
   async playNextAll(args: { tracks: BackendPlayableTrack[] }): Promise<void> {
     this.queue.splice(this.currentIndex + 1, 0, ...(args.tracks ?? []));
     this.emitSnapshot();
+    this.scheduleNextPreload();
   }
 
   async addToQueue(args: { track: BackendPlayableTrack }): Promise<void> {
@@ -625,7 +673,9 @@ class PlayerEngine {
 
   async toggleShuffle(): Promise<void> {
     this.shuffle = !this.shuffle;
+    this.pendingShuffleNext = null;
     this.emitSnapshot();
+    this.scheduleNextPreload();
   }
 
   async cycleRepeat(): Promise<void> {
@@ -695,7 +745,7 @@ class PlayerEngine {
     }
   }
 
-  /* ─── radio (Audius artist radio) ───────────────────────────── */
+  /* ─── radio (Audius artist radio) ───────────────────── */
 
   private async radioFor(track: BackendPlayableTrack, limit: number): Promise<BackendPlayableTrack[]> {
     const out: BackendPlayableTrack[] = [];
@@ -754,7 +804,7 @@ class PlayerEngine {
     return out;
   }
 
-  /* ─── snapshots ─────────────────────────────────────────────── */
+  /* ─── snapshots ───────────────────────────────────── */
 
   get positionMs(): number {
     return this.active.currentTime * 1000;
@@ -843,6 +893,14 @@ class PlayerEngine {
       this.sleepDeadline = null;
       return;
     }
+    // Stall watchdog: a 'waiting' state that never resolves is healed by
+    // reloading at the same position — quicker than waiting for the error
+    // event, and the listener recovers from real failures either way.
+    if (this.isBuffering && this.waitingSince !== null && Date.now() - this.waitingSince > 4000) {
+      this.waitingSince = null;
+      void this.healStall();
+      return;
+    }
     // Crossfade trigger near track end.
     if (
       this.crossfadeSec > 0 &&
@@ -850,32 +908,50 @@ class PlayerEngine {
       this.active.duration > 0 &&
       this.active.currentTime >= this.active.duration - this.crossfadeSec - 0.25
     ) {
-      let nextIndex = -1;
-      if (this.shuffle && this.queue.length > 1) {
-        do {
-          nextIndex = Math.floor(Math.random() * this.queue.length);
-        } while (nextIndex === this.currentIndex);
-      } else if (this.currentIndex + 1 < this.queue.length) {
-        nextIndex = this.currentIndex + 1;
-      } else if (this.repeat === 'all') {
-        nextIndex = 0;
-      } else if (this.automix) {
+      const idx = this.nextIndex(false);
+      if (idx >= 0) {
+        void this.crossfadeTo(idx);
+        return;
+      }
+      if (this.automix) {
         void this.advance(false, false);
         return;
       }
-      if (nextIndex >= 0) {
-        void this.crossfadeTo(nextIndex);
-        return;
-      }
     }
-    // No-crossfade gapless: make sure the next stream is warm before the end.
+    // No-crossfade gapless: keep the next stream warm near the end; the
+    // preload sweep re-loads cold buffers by itself.
     if (
       this.crossfadeSec <= 0 &&
       this.active.duration > 0 &&
-      this.active.currentTime >= this.active.duration - 20 &&
-      !this.preloadTimer
+      this.active.currentTime >= this.active.duration - 20
     ) {
       this.scheduleNextPreload();
+    }
+    // True gapless handoff: with no crossfade configured and the standby
+    // fully warmed, start the next track a beat before the active element
+    // fires 'ended' — the audible gap between tracks disappears.
+    if (
+      this.crossfadeSec <= 0 &&
+      this.active.duration > 0 &&
+      !this.crossfading &&
+      this.repeat !== 'one' &&
+      !this.isBuffering
+    ) {
+      const remaining = this.active.duration - this.active.currentTime;
+      if (remaining <= 0.35) {
+        const idx = this.nextIndex(false);
+        if (
+          idx >= 0 &&
+          idx < this.queue.length &&
+          this.standby.readyState >= 3 &&
+          this.bufferedAhead(this.standby) > 4 &&
+          this.preloadedKey === `${idx}:${this.queue[idx]?.videoId ?? this.queue[idx]?.playbackUrl ?? ''}`
+        ) {
+          this.logCurrentPlay(true); // the 'ended' event will never fire now
+          void this.playTrackAt(idx); // instant swap onto the warm element
+          return;
+        }
+      }
     }
     // Skip silence.
     if (this.skipSilence && audioGraph.analyser && !this.isBuffering) {
@@ -909,6 +985,25 @@ class PlayerEngine {
     this.emitSnapshot();
   }
 
+  /** Reload the current position after a prolonged stall (same source). */
+  private async healStall(): Promise<void> {
+    const track = this.queue[this.currentIndex];
+    if (!track || !this.isPlaying) return;
+    const at = this.active.currentTime;
+    try {
+      this.error = 'Rebuffering…';
+      this.emitSnapshot();
+      await this.load(this.active, track, true);
+      this.active.playbackRate = this.speed;
+      if (at > 1) this.active.currentTime = Math.max(0, at - 1);
+      await this.active.play();
+      this.error = null;
+      this.emitSnapshot();
+    } catch {
+      void this.recoverStreamError();
+    }
+  }
+
   private logCurrentPlay(completed: boolean): void {
     const track = this.queue[this.currentIndex];
     if (!track || this.currentLogged) return;
@@ -923,7 +1018,7 @@ class PlayerEngine {
     });
   }
 
-  /* ─── persistence ───────────────────────────────────────────── */
+  /* ─── persistence ─────────────────────────────────── */
 
   async persistNow(): Promise<void> {
     const snap: SessionSnapshot = {
@@ -956,12 +1051,13 @@ class PlayerEngine {
       this.active.currentTime = (snap.positionMs ?? 0) / 1000;
       this.isPlaying = false;
       this.updateMediaSession(track);
+      this.scheduleNextPreload(1500);
     } catch {
       /* source no longer available — leave paused */
     }
   }
 
-  /* ─── media session ──────────────────────────────────────────── */
+  /* ─── media session ──────────────────────────────────── */
 
   private updateMediaSession(track: BackendPlayableTrack): void {
     if (!('mediaSession' in navigator)) return;
@@ -1020,7 +1116,8 @@ export function toPlayable(t: {
     artworkUrl: art,
     videoId: t.id,
     playbackUrl: '',
-    playbackMimeType: 'audio/mpeg',    durationMs: Math.round((t.duration || 0) * 1000),
+    playbackMimeType: 'audio/mpeg',
+    durationMs: Math.round((t.duration || 0) * 1000),
   };
 }
 
@@ -1041,9 +1138,9 @@ function toPlayableSaavn(s: {
       : 'Unknown Artist';
   const art = s.image?.find((i) => i.quality === '500x500')?.link ?? s.image?.[s.image.length - 1]?.link ?? '';
   return {
-    title: s.name || 'Unknown Title',
-    artist: artists,
-    album: s.album?.name || '',
+    title: decodeEntities(s.name || 'Unknown Title'),
+    artist: decodeEntities(artists),
+    album: decodeEntities(s.album?.name || ''),
     artworkUrl: art,
     videoId: `S_${s.id}`,
     playbackUrl: '',
