@@ -3,3 +3,6 @@ dist
 .vercel
 .git
 *.log
+
+# Brand icons: generated at dev/build time from scripts/brand/*.b64
+public/*.png

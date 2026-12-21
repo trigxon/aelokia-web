@@ -11,6 +11,14 @@ upstream was used strictly read-only and never modified. The browser backend in 
 same command surface with Web Audio, IndexedDB, localStorage, the Audius API
 and LRCLIB. All branding is AELOKIA's own.
 
+**Modification notice (GPL §5a):** 2026-12-21 — synced the frontend to the
+upstream desktop client's current release, ported its swipe-navigation module
+(`src/ui/app_shell/swipeNavigation.ts`, ported verbatim), and reworked the
+player engine (gapless handoff, stall recovery, deterministic shuffle
+preloads) and the search ranking (typo-tolerant top result, popularity- and
+canonical-version-aware scoring). This fork remains GPL-3.0 with the upstream
+notice preserved here.
+
 ## Bundled third-party notices
 
 See `public/licenses/` for the licenses of bundled third-party assets:
