@@ -1,7 +1,7 @@
 {
   "name": "aelokia",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "AELOKIA \u2014 Music, unbounded. A fully independent, production-ready browser-native music app by Developer Pathan.",
   "scripts": {
