@@ -2,8 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
   "functions": {
-    "api/yt.ts": { "maxDuration": 30 },
-    "api/yt-audio.ts": { "maxDuration": 30 }
+    "api/yt.ts": { "maxDuration": 30, "region": "iad1" },
+    "api/yt-audio.ts": { "maxDuration": 30, "region": "iad1" }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/" }],
   "headers": [
