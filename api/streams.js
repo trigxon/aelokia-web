@@ -1,17 +1,22 @@
 // ============================================================
-// Aelokia — Stream resolver v2.1
+// Aelokia — Stream resolver v3 (LastWave-Native engine port)
 // ------------------------------------------------------------
 // Resolves a playable, ORDERED audio chain for a track. All legs
 // race IN PARALLEL (a slow/dead upstream can never stall playback):
 //
-//   1. innertube /player (IOS 20.26.4 + ANDROID_VR via the
-//      music.youtube.com endpoint — the production-proven pair)
-//   2. Piped instance /streams
-//   3. JioSaavn catalog match — DES-ECB decrypted 320 kbps AAC
-//      (node:crypto des-ecb with a pure-JS fallback)
-//   4. Invidious /api/v1/videos?local=true via the live
-//      api.invidious.io health registry (cached 10 min)
+//   1. innertube /player VISIONOS — the Android client's token-free
+//      fast path (visitorData-bound, cipher-free direct URLs)
+//   2. innertube /player IOS 20.26.4 + ANDROID_VR (music.youtube.com)
+//   3. innertube WEB_REMIX + BotGuard po_token — the token minted
+//      server-side with bgutils-js (the same headless attestation the
+//      Android app runs in a WebView), cached 6 of its ~12 h TTL
+//   4. Piped /streams — five instances raced with Promise.any
+//   5. JioSaavn mirror catalog match (320 kbps AAC) with the direct
+//      DES flow as the sub-fallback
+//   6. Invidious /api/v1/videos via the live health registry
 //
+// Successful resolutions are cached 45 min per warm instance, so the
+// second listener pays ~0 ms and every URL is hours-fresh.
 // ?debug=1 returns per-leg diagnostics.
 // ============================================================
 'use strict';
@@ -23,13 +28,26 @@ try { CryptoJS = require('crypto-js'); } catch (e) { /* optional */ }
 const UA_FIREFOX = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const UA_IOS_YT = 'com.google.ios.youtube/20.26.4 (iPhone16,2; U; CPU iOS 18_3 like Mac OS X)';
 const UA_ANDROID_VR = 'com.google.android.vr.apps.youtube.music/1.70.25 (Linux; U; Android 34; eureka_vr Build/OTAT4.240325.024.E1) en_US';
+const UA_VISIONOS = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_6) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Safari/605.1.15';
 const MUSIC_KEY = 'AIzaSyC9XL3ZjWddXya6X74dJoCTL-WEYFDNX30';
-const PLAYER_URL = `https://music.youtube.com/youtubei/v1/player?key=${MUSIC_KEY}&prettyPrint=false`;
+const VISIONOS_KEY = 'AIzaSyB-63vPrdThhKuerbB2N_l7Kwwcxj6yUAc';
+const WEB_V = '1.20260707.12.00';
+const MUSIC_API = 'https://music.youtube.com/youtubei/v1';
+const PLAYER_URL = `${MUSIC_API}/player?key=${MUSIC_KEY}&prettyPrint=false`;
+const VISIONOS_PLAYER_URL = `${MUSIC_API}/player?key=${VISIONOS_KEY}&prettyPrint=false`;
+const CONSENT = 'CONSENT=YES+cb.20210328-17-p0.en+FX+100; SOCS=CAISEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg';
 
-const PIPED = ['https://api.piped.private.coffee', 'https://pipedapi.drgns.space'];
-const INVIDIOUS_FALLBACKS = ['https://yewtu.be', 'https://yt.chocolatemoo53.com', 'https://invidious.nerdvpn.de'];
+const PIPED = [
+  'https://pipedapi.kavin.rocks',
+  'https://pipedapi.adminforge.de',
+  'https://pipedapi.reallyaweso.me',
+  'https://api.piped.private.coffee',
+  'https://pipedapi.drgns.space',
+];
+const SAAVN_MIRRORS = ['https://saavn.dev/api', 'https://saavnapi.me/api'];
 const SAAVN_SEARCH = 'https://www.jiosaavn.com/api.php?__call=search.getResults';
 const INV_REGISTRY = 'https://api.invidious.io/instances.json?sort_by=health';
+const INVIDIOUS_FALLBACKS = ['https://yewtu.be', 'https://yt.chocolatemoo53.com', 'https://invidious.nerdvpn.de'];
 
 /* per-instance cooldown so warm lambdas skip known-dead legs for 60s */
 const cooldown = new Map();
@@ -54,6 +72,93 @@ async function invidiousBases() {
   return INVIDIOUS_FALLBACKS;
 }
 
+/* ---------- visitorData + BotGuard po_token (cached per instance) ---------- */
+
+let visitorDataCache = { value: '', at: 0 };
+let poTokenCache = { token: '', visitor: '', at: 0 };
+const resolvedCache = new Map(); // id -> { at, out }
+const RESOLVED_TTL = 45 * 60 * 1000;
+const RESOLVED_MAX = 128;
+
+async function ensureVisitorData() {
+  if (visitorDataCache.value && Date.now() - visitorDataCache.at < 24 * 3600 * 1000) return visitorDataCache.value;
+  try {
+    const r = await fetch(`${MUSIC_API}/visitor_id?key=${MUSIC_KEY}&prettyPrint=false`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'User-Agent': UA_FIREFOX, Origin: 'https://music.youtube.com', Referer: 'https://music.youtube.com/', Cookie: CONSENT },
+      body: JSON.stringify({ context: { client: { clientName: 'WEB_REMIX', clientVersion: WEB_V, hl: 'en', gl: 'US' } } }),
+      signal: AbortSignal.timeout(6000),
+    });
+    const d = await r.json().catch(() => null);
+    const v = d && d.responseContext && d.responseContext.visitorData;
+    if (typeof v === 'string' && v.length >= 15) {
+      visitorDataCache = { value: v, at: Date.now() };
+      return v;
+    }
+  } catch (e) {}
+  return visitorDataCache.value;
+}
+
+/**
+ * BotGuard po_token mint — the exact attestation LastWave-Native runs in a
+ * headless WebView, here as bgutils-js + jsdom in the serverless function.
+ * Only invoked when the token-free clients fail; cached 6 of its ~12 h TTL.
+ */
+async function ensurePoToken(visitorData) {
+  if (poTokenCache.token && poTokenCache.visitor === visitorData && Date.now() - poTokenCache.at < 6 * 3600 * 1000) {
+    return poTokenCache.token;
+  }
+  try {
+    const [{ JSDOM }, bgutils, webpo] = await Promise.all([
+      import('jsdom'),
+      import('bgutils-js/botguard'),
+      import('bgutils-js/webpo'),
+    ]);
+    const REQUEST_KEY = 'O43z0dpjhgX20SCx4KAo';
+    const GOOG_API_KEY = 'AIzaSyDyT5W0Jh49F30Pqqtyfdf7pDLFKLJoAnw';
+    const dom = new JSDOM('<body></body>', { url: 'https://www.youtube.com/', referrer: 'https://www.youtube.com/', userAgent: UA_FIREFOX });
+    globalThis.window = dom.window;
+    globalThis.document = dom.window.document;
+    globalThis.location = dom.window.location;
+    const challenge = await bgutils.getChallenge({ requestKey: REQUEST_KEY, fetchFunction: fetch });
+    let interpreterJs = challenge.interpreterJavascript && challenge.interpreterJavascript.privateDoNotAccessOrElseSafeScriptWrappedValue;
+    if (!interpreterJs) {
+      const u = challenge.interpreterUrl && challenge.interpreterUrl.privateDoNotAccessOrElseTrustedResourceUrlWrappedValue;
+      if (u) interpreterJs = await fetch(u.startsWith('//') ? 'https:' + u : u).then((r) => r.text());
+    }
+    if (!interpreterJs) return null;
+    // The interpreter attaches its VM entry point to the eval'ing realm's
+    // globalThis — global-evaluate it and bind the client to globalThis.
+    (0, eval)(interpreterJs);
+    const bg = await bgutils.BotGuardClient.create({
+      program: challenge.program,
+      globalName: challenge.globalName,
+      globalObject: globalThis,
+      userInteractionElement: dom.window.document.body,
+    });
+    const webPoSignalOutput = [];
+    const botguardResponse = await bg.snapshot({ webPoSignalOutput });
+    const res = await fetch('https://jnn-pa.googleapis.com/$rpc/google.internal.waa.v1.Waa/GenerateIT', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json+protobuf', 'x-goog-api-key': GOOG_API_KEY, 'x-user-agent': 'grpc-web-javascript/0.1' },
+      body: JSON.stringify([REQUEST_KEY, botguardResponse]),
+    });
+    const data = await res.json().catch(() => null);
+    if (!data || !data[0]) return null;
+    const minter = await webpo.WebPoMinter.create(
+      { integrityToken: data[0], estimatedTtlSecs: data[1], mintRefreshThreshold: data[2] },
+      webPoSignalOutput
+    );
+    const token = await minter.mintAsWebsafeString(visitorData);
+    poTokenCache = { token, visitor: visitorData, at: Date.now() };
+    return token;
+  } catch (e) {
+    return null;
+  }
+}
+
+/* ---------------- shared helpers ---------------- */
+
 function norm(s) {
   return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
@@ -63,12 +168,6 @@ function stripTitleTags(title) {
     .replace(/\b(official|video|audio|lyrics?|lyric|hd|4k|mv|visualizer?|remaster(?:ed)?|version|audio|from)\b/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
-}
-function overlap(aToks, bToks) {
-  if (!aToks.length || !bToks.length) return 0;
-  let hit = 0;
-  for (const t of aToks) if (bToks.includes(t)) hit++;
-  return hit / aToks.length;
 }
 function decodeEnt(s) {
   return String(s || '')
@@ -80,34 +179,27 @@ const bestOf = (thumbs) => {
   return [...thumbs].sort((a, b) => (b.width || 0) - (a.width || 0))[0].url || '';
 };
 
-/* ---------------- leg 1: innertube player (raced clients) ---------------- */
-
-async function innertubePlayer(client, ua, id) {
-  const r = await fetch(PLAYER_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'User-Agent': ua },
-    body: JSON.stringify({ context: { client }, videoId: id, contentCheckOk: true, racyCheckOk: true }),
-    signal: AbortSignal.timeout(4500),
-  });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const d = await r.json();
-  const status = (d.playabilityStatus || {}).status;
-  if (status !== 'OK' && status !== 'LIVE_STREAMABLE') throw new Error('playability ' + status);
-  const fmts = (d.streamingData && d.streamingData.adaptiveFormats) || [];
+/* InnerTube formats -> ordered audio sources (opus before aac, drc last —
+ * the Android engine's own ranking). */
+function audioFromInnertube(d, label) {
+  const fmts = (d.streamingData && (d.streamingData.adaptiveFormats || d.streamingData.formats)) || [];
   const audio = fmts
-    .filter((f) => String(f.mimeType || '').startsWith('audio/') && (f.url || f.baseUrl))
+    .filter((f) => String(f.mimeType || '').startsWith('audio/') && (f.url || f.baseUrl) && !String(f.url || f.baseUrl || '').startsWith('sabr:'))
     .map((f) => ({
       url: f.url || f.baseUrl,
       mime: String(f.mimeType || '').split(';')[0],
       bitrate: f.bitrate ? Math.round(f.bitrate / 1000) : 128,
-      label: `YouTube ${f.itag}`,
+      label: `${label} ${f.itag}`,
       host: 'googlevideo',
+      drc: f.isDrc === 'true' || String(f.url || '').includes('drc=1'),
     }))
-    .sort((a, b) => b.bitrate - a.bitrate);
+    .sort((a, b) => (a.drc - b.drc) ||
+      ((a.mime.includes('opus') ? 0 : 1) - (b.mime.includes('opus') ? 0 : 1)) ||
+      (b.bitrate - a.bitrate));
   if (!audio.length) throw new Error('no audio formats');
   const vd = d.videoDetails || {};
   return {
-    sources: audio.slice(0, 4),
+    sources: audio.slice(0, 4).map(({ drc, ...s }) => s),
     title: decodeEnt(vd.title),
     artist: decodeEnt(vd.author),
     duration: Number(vd.lengthSeconds) || 0,
@@ -115,54 +207,168 @@ async function innertubePlayer(client, ua, id) {
   };
 }
 
+/* ---------------- leg 1: innertube player (raced clients) ---------------- */
+
+async function innertubePlayer(url, client, ua, id, extraBody) {
+  const body = Object.assign(
+    { context: { client }, videoId: id, contentCheckOk: true, racyCheckOk: true },
+    extraBody || {}
+  );
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': ua,
+      Origin: 'https://music.youtube.com',
+      Referer: 'https://music.youtube.com/',
+      Cookie: CONSENT,
+    },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const d = await r.json();
+  const status = (d.playabilityStatus || {}).status;
+  if (status !== 'OK' && status !== 'LIVE_STREAMABLE') throw new Error('playability ' + status + (d.playabilityStatus && d.playabilityStatus.reason ? ' (' + String(d.playabilityStatus.reason).slice(0, 40) + ')' : ''));
+  return audioFromInnertube(d, 'YouTube');
+}
+
+/* VISIONOS — the Android engine's token-free fast path (visitorData-bound). */
+async function visionosLeg(id) {
+  const visitor = await ensureVisitorData();
+  if (!visitor) throw new Error('no visitorData');
+  return innertubePlayer(
+    VISIONOS_PLAYER_URL,
+    { clientName: 'VISIONOS', clientVersion: '0.1', hl: 'en', gl: 'US', visitorData: visitor, osName: 'VISION_OS', osVersion: '1.3', deviceMake: 'Apple', deviceModel: 'RealityDevice14,1', platform: 'MOBILE' },
+    UA_VISIONOS,
+    id
+  );
+}
+
+/* WEB_REMIX + po_token — the bot-wall breaker (mint first, then player). */
+async function webRemixPoTokenLeg(id) {
+  const visitor = await ensureVisitorData();
+  if (!visitor) throw new Error('no visitorData');
+  const poToken = await ensurePoToken(visitor);
+  if (!poToken) throw new Error('po_token mint failed');
+  return innertubePlayer(
+    PLAYER_URL,
+    { clientName: 'WEB_REMIX', clientVersion: WEB_V, hl: 'en', gl: 'US', visitorData: visitor },
+    UA_FIREFOX,
+    id,
+    { serviceIntegrityDimensions: { poToken } }
+  );
+}
+
 const IT_CLIENTS = [
   ['innertube-ios', { clientName: 'IOS', clientVersion: '20.26.4', deviceMake: 'Apple', deviceModel: 'iPhone16,2', osName: 'iPhone', osVersion: '18.3.22D15', hl: 'en', gl: 'US' }, UA_IOS_YT],
   ['innertube-androidvr', { clientName: 'ANDROID_VR', clientVersion: '1.70.25', androidSdkVersion: 34, osName: 'Android', osVersion: '14', hl: 'en', gl: 'US' }, UA_ANDROID_VR],
 ];
 
-/* ---------------- leg 2: Piped ---------------- */
+/* ---------------- leg 4: Piped (five instances raced) ---------------- */
 
 async function pipedStreams(id) {
-  for (const base of PIPED) {
-    if (cooling('piped:' + base)) continue;
-    try {
-      const r = await fetch(`${base}/streams/${id}`, {
-        headers: { 'User-Agent': UA_FIREFOX },
-        signal: AbortSignal.timeout(3500),
-      });
-      if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json();
-      const audio = (d.audioStreams || [])
-        .filter((s) => s.url)
-        .map((s) => ({
-          url: s.url,
-          mime: String(s.mimeType || '').split(';')[0],
-          bitrate: s.bitrate ? Math.round(s.bitrate / 1000) : 128,
-          label: `Piped ${s.itag || ''}`,
-          host: /googlevideo/.test(s.url) ? 'googlevideo' : 'pipedproxy',
-        }))
-        .sort((a, b) => b.bitrate - a.bitrate);
-      if (audio.length) {
-        return {
-          sources: audio.slice(0, 3),
-          title: d.title,
-          artist: d.uploader,
-          duration: d.duration || 0,
-          thumbnail: d.thumbnailUrl,
-        };
-      }
-      throw new Error('no audio');
-    } catch (e) {
-      markDead('piped:' + base);
-    }
+  const one = async (base) => {
+    if (cooling('piped:' + base)) throw new Error('cooling');
+    const r = await fetch(`${base}/streams/${id}`, {
+      headers: { 'User-Agent': UA_FIREFOX },
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    const audio = (d.audioStreams || [])
+      .filter((s) => s.url)
+      .map((s) => ({
+        url: s.url,
+        mime: String(s.mimeType || '').split(';')[0],
+        bitrate: s.bitrate ? Math.round(s.bitrate / 1000) : 128,
+        label: `Piped ${s.itag || ''}`,
+        host: /googlevideo/.test(s.url) ? 'googlevideo' : 'pipedproxy',
+      }))
+      .sort((a, b) => ((a.mime.includes('opus') ? 0 : 1) - (b.mime.includes('opus') ? 0 : 1)) || (b.bitrate - a.bitrate));
+    if (!audio.length) throw new Error('no audio');
+    return {
+      sources: audio.slice(0, 3),
+      title: d.title,
+      artist: d.uploader,
+      duration: d.duration || 0,
+      thumbnail: d.thumbnailUrl,
+    };
+  };
+  try {
+    return await Promise.any(PIPED.map(one));
+  } catch (e) {
+    for (const base of PIPED) markDead('piped:' + base);
+    throw new Error('piped failed');
   }
-  throw new Error('piped failed');
 }
 
-/* ---------------- leg 3: JioSaavn direct + DES decryption ---------------- */
+/* ---------------- leg 5a: JioSaavn mirror catalog ---------------- */
+
+async function saavnMirrorMatch(title, artist) {
+  const cleanTitle = stripTitleTags(title);
+  if (!cleanTitle) throw new Error('no title');
+  const primaryArtist = (artist || '').split(/[,;&]/)[0].trim().replace(/\s*-\s*Topic$/i, '');
+  const query = primaryArtist ? `${cleanTitle} ${primaryArtist}` : cleanTitle;
+  for (const base of SAAVN_MIRRORS) {
+    if (cooling('saavnmirror:' + base)) continue;
+    try {
+      const r = await fetch(`${base}/search/songs?query=${encodeURIComponent(query)}&limit=8`, {
+        headers: { 'User-Agent': UA_FIREFOX, Accept: 'application/json' },
+        signal: AbortSignal.timeout(4500),
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const d = await r.json().catch(() => { throw new Error('non-json'); });
+      const results = (d && (d.data || d.results)) || [];
+      if (!results.length) throw new Error('0 results');
+      const want = cleanTitle.toLowerCase();
+      const scored = results
+        .map((s) => {
+          const name = norm(stripTitleTags(s.name || s.title));
+          const artistText = norm([
+            s.primaryArtists || (s.artist && s.artist.map && s.artist.map((a) => a.name).join(' ')) || s.singer || '',
+          ].join(' '));
+          let score = 0;
+          if (name === want) score += 100;
+          else if (name.includes(want) || want.includes(name)) score += 50;
+          if (primaryArtist && artistText.includes(norm(primaryArtist))) score += 40;
+          return { s, score };
+        })
+        .sort((a, b) => b.score - a.score);
+      const best = scored[0];
+      if (!best || best.score < 50) throw new Error('no confident match');
+      const ladder = (best.s.downloadUrl || []).map((u) => u.link || u.url).filter(Boolean);
+      if (!ladder.length) throw new Error('no download urls');
+      // Prefer 320 -> 160 -> 96.
+      const byKbps = ladder.slice().sort((a, b) => {
+        const k = (u) => Number((u.match(/_(\d+)kbps/) || [])[1] || (u.match(/_(\d+)\.mp4/) || [])[1] || 0);
+        return k(b) - k(a);
+      });
+      const url = byKbps[0];
+      const dur = best.s.duration || best.s.durationSeconds || 0;
+      return {
+        sources: byKbps.slice(0, 3).map((u) => ({
+          url: u,
+          mime: 'audio/mp4',
+          bitrate: 320,
+          label: 'JioSaavn 320 kbps',
+          host: 'saavncdn',
+        })),
+        title: decodeEnt(best.s.name || best.s.title || ''),
+        artist: decodeEnt(best.s.primaryArtists || best.s.singer || ''),
+        duration: Number(dur) || 0,
+        thumbnail: String(best.s.image && (best.s.image.find ? (best.s.image.find((i) => /500x500/.test(i.quality)) || {}).link : best.s.image[best.s.image.length - 1]) || ''),
+      };
+    } catch (e) {
+      markDead('saavnmirror:' + base);
+    }
+  }
+  throw new Error('saavn mirrors failed');
+}
+
+/* ---------------- leg 5b: JioSaavn direct + DES decryption ---------------- */
 
 function desDecrypt(encrypted) {
-  // node:crypto des-ecb first (fast), pure-JS crypto-js fallback
   try {
     const decipher = createDecipheriv('des-ecb', Buffer.from('38346591'), Buffer.alloc(0));
     const dec = Buffer.concat([decipher.update(Buffer.from(encrypted, 'base64')), decipher.final()]);
@@ -184,7 +390,7 @@ function desDecrypt(encrypted) {
   return '';
 }
 
-async function saavnMatch(title, artist) {
+async function saavnDirectMatch(title, artist) {
   const cleanTitle = stripTitleTags(title);
   if (!cleanTitle) throw new Error('no title');
   const primaryArtist = (artist || '').split(/[,;&]/)[0].trim().replace(/\s*-\s*Topic$/i, '');
@@ -231,7 +437,7 @@ async function saavnMatch(title, artist) {
   throw new Error('no confident match');
 }
 
-/* ---------------- leg 4: Invidious (live registry) ---------------- */
+/* ---------------- leg 6: Invidious (live registry) ---------------- */
 
 async function invidiousVideos(id) {
   const bases = await invidiousBases();
@@ -278,14 +484,24 @@ module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Cache-Control', 'public, max-age=180, stale-while-revalidate=600');
 
-  const id = String(req.query.id || '').trim();
+  const id = String((req.query && req.query.id) || '').trim();
   if (!/^[a-zA-Z0-9_-]{11}$/.test(id)) {
     return res.status(400).json({ error: 'bad id' });
   }
-  const t = String(req.query.t || '').slice(0, 200);
-  const a = String(req.query.a || '').slice(0, 200);
-  const debugMode = req.query.debug === '1';
+  const t = String((req.query && req.query.t) || '').slice(0, 200);
+  const a = String((req.query && req.query.a) || '').slice(0, 200);
+  const bust = String((req.query && req.query.bust) || '') === '1';
+  const debugMode = req.query && req.query.debug === '1';
   const dbg = {};
+
+  if (!bust) {
+    const hit = resolvedCache.get(id);
+    if (hit && Date.now() - hit.at < RESOLVED_TTL) {
+      return res.status(200).json(Object.assign({ cached: true, took: Date.now() - started }, hit.out));
+    }
+  } else {
+    resolvedCache.delete(id);
+  }
 
   const leg = async (name, fn) => {
     try {
@@ -298,13 +514,25 @@ module.exports = async (req, res) => {
     }
   };
 
-  const [ytIos, ytVr, piped, saavn, inv] = await Promise.all([
-    leg('innertube-ios', () => innertubePlayer(IT_CLIENTS[0][1], IT_CLIENTS[0][2], id)),
-    leg('innertube-androidvr', () => innertubePlayer(IT_CLIENTS[1][1], IT_CLIENTS[1][2], id)),
+  // Warm the visitorData + po_token pipeline in parallel with the cheap legs:
+  // the token is only paid for when the token-free clients fail.
+  const [visionos, ytIos, ytVr, saavnM, piped, inv] = await Promise.all([
+    leg('innertube-visionos', () => visionosLeg(id)),
+    leg('innertube-ios', () => innertubePlayer(PLAYER_URL, IT_CLIENTS[0][1], IT_CLIENTS[0][2], id)),
+    leg('innertube-androidvr', () => innertubePlayer(PLAYER_URL, IT_CLIENTS[1][1], IT_CLIENTS[1][2], id)),
+    leg('saavn-mirror', () => (t ? saavnMirrorMatch(t, a) : Promise.reject(new Error('no title given')))),
     leg('piped', () => pipedStreams(id)),
-    leg('saavn', () => (t ? saavnMatch(t, a) : Promise.reject(new Error('no title given')))),
     leg('invidious', () => invidiousVideos(id)),
   ]);
+
+  // The po_token leg runs only when the token-free InnerTube legs failed —
+  // minting costs a BotGuard challenge round-trip.
+  let webremix = null;
+  if (!visionos && !ytIos && !ytVr) {
+    webremix = await leg('innertube-webremix-potoken', () => webRemixPoTokenLeg(id));
+  } else {
+    dbg['innertube-webremix-potoken'] = 'skipped (token-free client passed)';
+  }
 
   const sources = [];
   const meta = { title: '', artist: '', duration: 0, thumbnail: '' };
@@ -320,11 +548,19 @@ module.exports = async (req, res) => {
       meta.thumbnail = legOut.thumbnail || meta.thumbnail;
     }
   };
-  addSources(ytIos);   // googlevideo direct (best CDN)
+  addSources(visionos); // googlevideo direct (token-free fast path)
+  addSources(ytIos);
   addSources(ytVr);
-  addSources(saavn);   // 320 kbps AAC on saavncdn
+  addSources(webremix);
+  addSources(saavnM);  // 320 kbps AAC on saavncdn
   addSources(piped);
   addSources(inv);
+
+  if (!sources.length) {
+    // Legacy DES flow as the last saavn attempt before giving up.
+    const saavnD = await leg('saavn-des', () => (t ? saavnDirectMatch(t, a) : Promise.reject(new Error('no title given'))));
+    addSources(saavnD, 2);
+  }
 
   if (!sources.length) {
     return res.status(404).json({
@@ -335,14 +571,20 @@ module.exports = async (req, res) => {
     });
   }
 
-  res.status(200).json({
+  const out = {
     id,
-    title: meta.title || (saavn && saavn.title) || '',
-    artist: meta.artist || (saavn && saavn.artist) || '',
+    title: meta.title || (saavnM && saavnM.title) || '',
+    artist: meta.artist || (saavnM && saavnM.artist) || '',
     duration: meta.duration || 0,
     thumbnail: meta.thumbnail || '',
     sources: sources.slice(0, 8),
     took: Date.now() - started,
-    ...(debugMode ? { debug: dbg } : {}),
-  });
+  };
+  resolvedCache.delete(id);
+  if (resolvedCache.size >= RESOLVED_MAX) {
+    const oldest = resolvedCache.keys().next().value;
+    if (oldest !== undefined) resolvedCache.delete(oldest);
+  }
+  resolvedCache.set(id, { at: Date.now(), out });
+  return res.status(200).json(Object.assign({}, out, debugMode ? { debug: dbg } : {}));
 };

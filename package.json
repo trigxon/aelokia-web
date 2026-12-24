@@ -2,7 +2,7 @@
   "name": "aelokia-web",
   "version": "2.0.0",
   "private": true,
-  "description": "Aelokia — Lagless Music · Originals First. Global search, instant playback, persistent player.",
+  "description": "Aelokia \u2014 Lagless Music \u00b7 Originals First. Global search, instant playback, persistent player.",
   "engines": {
     "node": ">=18"
   },
@@ -12,6 +12,8 @@
     "build": "node build.js"
   },
   "dependencies": {
-    "crypto-js": "^4.2.0"
+    "bgutils-js": "^4.0.3",
+    "crypto-js": "^4.2.0",
+    "jsdom": "^24.0.0"
   }
 }
