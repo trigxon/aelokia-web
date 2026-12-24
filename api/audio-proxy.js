@@ -24,6 +24,9 @@ const ALLOWED = [
   /^yewtu\.be$/i,
   /(^|\.)invidious\.[a-z.]+$/i,
   /(^|\.)protokolla\.fi$/i,
+  /(^|\.)chocolatemoo53\.com$/i,
+  /(^|\.)nadeko\.net$/i,
+  /(^|\.)nerdvpn\.de$/i,
 ];
 
 function hostAllowed(rawUrl) {
@@ -31,7 +34,7 @@ function hostAllowed(rawUrl) {
     const u = new URL(rawUrl);
     if (u.protocol !== 'https:') return false;
     const host = u.hostname;
-    if (/invidious|protokolla/i.test(host) || /^yewtu\.be$/i.test(host)) {
+    if (/invidious|protokolla|chocolatemoo53|nadeko/i.test(host) || /^yewtu\.be$/i.test(host)) {
       return /^\/(videoplayback|latest_version)/.test(u.pathname);
     }
     return ALLOWED.some((re) => re.test(host));
