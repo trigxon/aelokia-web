@@ -86,9 +86,13 @@ function persist(entry: YtStreamEntry): void {
   }
 }
 
-/** Decide the URL the audio element should load: direct when CORS-capable, proxied otherwise. */
+/** Decide the URL the audio element should load: direct when CORS-capable
+ * (googlevideo w/ ACAO:* or a browser-side Invidious instance URL), proxied
+ * otherwise. */
 function playableUrl(cand: YtCandidate): string {
   if (cand.acao === '*') return cand.url;
+  // Invidious `local=true` candidate URLs point at the instance itself.
+  if (cand.acao && /^https?:\/\//i.test(cand.acao) && cand.url.startsWith(cand.acao)) return cand.url;
   return `${PROXY}?u=${encodeURIComponent(cand.url)}`;
 }
 
@@ -101,8 +105,13 @@ async function fetchStreamEntry(videoId: string, refresh = false): Promise<YtStr
     const res = await apiGet<{ videoId: string; candidates: YtCandidate[] }>(refresh
       ? { action: 'player', id: videoId, refresh: '1' }
       : { action: 'player', id: videoId });
-    if (!res || !Array.isArray(res.candidates) || !res.candidates.length) return null;
-    const entry: YtStreamEntry = { videoId, at: Date.now(), candidates: res.candidates, cursor: 0 };
+    const candidates = res && Array.isArray(res.candidates) ? res.candidates : [];
+    // Server resolver bot-walled or dead? The user's residential browser can
+    // reach instances that 403 our datacenter function — race the browser-side
+    // legs before giving up (Invidious → Cobalt → saavn mirrors).
+    const resolved = candidates.length ? candidates : await clientResolveLadder(videoId);
+    if (!resolved.length) return null;
+    const entry: YtStreamEntry = { videoId, at: Date.now(), candidates: resolved, cursor: 0 };
     streamMem.set(videoId, entry);
     persist(entry);
     return entry;
@@ -111,6 +120,106 @@ async function fetchStreamEntry(videoId: string, refresh = false): Promise<YtStr
   });
   inflight.set(videoId, task);
   return task;
+}
+
+/* ─── browser-side fallback legs (residential IP) ──────────────────────── */
+
+const INV_TIMEOUT = 5000;
+const CLIENT_INV = [
+  'https://yewtu.be',
+  'https://inv.nadeko.net',
+  'https://yt.chocolatemoo53.com',
+  'https://invidious.tiekoetter.com',
+  'https://invidious.nerdvpn.de',
+  'https://invidious.f5.si',
+];
+let invReg = { at: 0, list: [] as string[] };
+
+async function clientInvBases(): Promise<string[]> {
+  if (Date.now() - invReg.at < 10 * 60 * 1000) return invReg.list;
+  try {
+    const r = await fetch('https://api.invidious.io/instances.json?sort_by=health', { signal: AbortSignal.timeout(INV_TIMEOUT) });
+    if (r.ok) {
+      const d = (await r.json().catch(() => [])) as Array<[string, { type?: string; api?: boolean }]>;
+      const list = d.filter((x) => Array.isArray(x) && x[1]?.type === 'https' && x[1]?.api)
+        .map((x) => `https://${x[0]}`).slice(0, 4);
+      if (list.length) { invReg = { at: Date.now(), list }; return list; }
+    }
+  } catch { /* registry down — hardcoded pool only */ }
+  return [];
+}
+
+async function clientInvidiousStreams(videoId: string): Promise<YtCandidate[]> {
+  const bases = [...CLIENT_INV.slice(0, 4), ...(await clientInvBases()).slice(0, 3)];
+  for (const base of bases) {
+    try {
+      const r = await fetch(`${base}/api/v1/videos/${videoId}?local=true`, { signal: AbortSignal.timeout(INV_TIMEOUT) });
+      if (!r.ok) continue;
+      const d = (await r.json().catch(() => null)) as {
+        adaptiveFormats?: Array<{ type?: string; url?: string; bitrate?: number; itag?: string | number; clen?: string | number }>;
+      } | null;
+      const audio = (d?.adaptiveFormats ?? [])
+        .filter((f) => String(f.type ?? '').startsWith('audio/') && f.url)
+        .sort((x, y) => (y.bitrate ?? 0) - (x.bitrate ?? 0));
+      if (audio.length) {
+        return audio.slice(0, 4).map((f) => ({
+          url: f.url as string,
+          mime: String(f.type ?? 'audio/mp4').split(';')[0],
+          itag: Number(f.itag ?? 0),
+          kbps: Math.round((f.bitrate ?? 128000) / 1000),
+          clen: f.clen ? Number(f.clen) : undefined,
+          // Invidious `local=true` URLs are the instance's own CORS-open proxy.
+          acao: base,
+        }));
+      }
+    } catch { /* CORS/network — try the next instance */ }
+  }
+  return [];
+}
+
+let cobaltReg = { at: 0, list: [] as string[] };
+
+async function clientCobaltBases(): Promise<string[]> {
+  if (Date.now() - cobaltReg.at < 10 * 60 * 1000) return cobaltReg.list;
+  try {
+    const r = await fetch('https://instances.cobalt.best/instances.json', { signal: AbortSignal.timeout(INV_TIMEOUT) });
+    if (r.ok) {
+      const d = (await r.json().catch(() => [])) as Array<{ online?: boolean; api?: string; services?: Array<{ turnstile?: boolean; key?: string }> }>;
+      const list = d
+        .filter((i) => i && i.online !== false && i.api &&
+          (!i.services?.[0]?.turnstile) && (!i.services?.[0]?.key || i.services[0].key === 'none'))
+        .map((i) => i.api as string).slice(0, 5);
+      if (list.length) { cobaltReg = { at: Date.now(), list }; return list; }
+    }
+  } catch { /* registry down — no cobalt leg */ }
+  return [];
+}
+
+async function clientCobaltStreams(videoId: string): Promise<YtCandidate[]> {
+  const bases = await clientCobaltBases();
+  for (const base of bases) {
+    try {
+      const r = await fetch(base, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ url: `https://www.youtube.com/watch?v=${videoId}`, downloadMode: 'audio', audioFormat: 'best' }),
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!r.ok) continue;
+      const d = (await r.json().catch(() => null)) as { status?: string; url?: string } | null;
+      if (d?.status && (d.status === 'redirect' || d.status === 'tunnel') && d.url) {
+        return [{ url: d.url, mime: 'audio/ogg', itag: 0, kbps: 160, acao: d.status === 'tunnel' ? '*' : null }];
+      }
+    } catch { /* try next instance */ }
+  }
+  return [];
+}
+
+/** Ordered: Invidious first (catalog-quality streams), Cobalt second. */
+async function clientResolveLadder(videoId: string): Promise<YtCandidate[]> {
+  const inv = await clientInvidiousStreams(videoId).catch(() => [] as YtCandidate[]);
+  if (inv.length) return inv;
+  return clientCobaltStreams(videoId).catch(() => [] as YtCandidate[]);
 }
 
 /* ─── public API ───────────────────────────────────────────────────────── */
