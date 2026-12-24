@@ -129,11 +129,61 @@
   }
 
   async function streamsFor(track, bust) {
-    const id = track.id || (track.direct ? null : null);
+    const id = track.id;
     if (!bust && id && streamsCache.has(id)) return streamsCache.get(id);
-    const d = await api('/api/streams?id=' + encodeURIComponent(track.id) + '&t=' + encodeURIComponent(track.title || '') + '&a=' + encodeURIComponent(track.artist || ''));
-    if (id) { streamsCache.set(id, d); lru(streamsCache, 60); }
-    return d;
+    let data = null;
+    // 1) server-side resolver (races innertube/Piped/Saavn/Invidious upstreams)
+    try {
+      const r = await fetch('/api/streams?id=' + encodeURIComponent(track.id) +
+        '&t=' + encodeURIComponent(track.title || '') + '&a=' + encodeURIComponent(track.artist || ''));
+      if (r.ok) {
+        const d = await r.json();
+        if (d && Array.isArray(d.sources) && d.sources.length) data = d;
+      }
+    } catch (e) { /* fall through */ }
+    // 2) browser-side resolver — the USER's residential IP can reach Invidious
+    //    instances that bot-wall our datacenter functions. CORS-open APIs.
+    if (!data) data = await clientInvidiousStreams(track.id);
+    if (id) { streamsCache.set(id, data); lru(streamsCache, 60); }
+    return data;
+  }
+
+  const CLIENT_INV = [
+    'https://yewtu.be',
+    'https://inv.nadeko.net',
+    'https://yt.chocolatemoo53.com',
+    'https://invidious.tiekoetter.com',
+    'https://invidious.nerdvpn.de',
+  ];
+
+  async function clientInvidiousStreams(id) {
+    for (const base of CLIENT_INV) {
+      try {
+        const r = await fetch(`${base}/api/v1/videos/${id}?local=true`, { signal: AbortSignal.timeout(5000) });
+        if (!r.ok) continue;
+        const d = await r.json();
+        const audio = (d.adaptiveFormats || [])
+          .filter((f) => String(f.type || '').startsWith('audio/') && f.url)
+          .sort((x, y) => (y.bitrate || 0) - (x.bitrate || 0));
+        if (audio.length) {
+          return {
+            id,
+            title: d.title || '',
+            artist: d.author || '',
+            duration: d.lengthSeconds || 0,
+            thumbnail: (d.videoThumbnails && d.videoThumbnails[0] && d.videoThumbnails[0].url) || '',
+            sources: audio.slice(0, 3).map((f) => ({
+              url: f.url,
+              mime: String(f.type || '').split(';')[0],
+              bitrate: Math.round((f.bitrate || 128000) / 1000),
+              label: 'Invidious (browser)',
+              host: 'invidious',
+            })),
+          };
+        }
+      } catch (e) { /* CORS/network — try the next instance */ }
+    }
+    throw new Error('client resolution failed');
   }
 
   /* ===================== audio engine ===================== */
