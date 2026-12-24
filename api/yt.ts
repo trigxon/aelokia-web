@@ -86,8 +86,9 @@ const PLAYER_CLIENTS: PlayerClientConfig[] = [
   },
 ];
 
-/** Piped instances used as the last resolver of the player ladder. */
-const PIPED_INSTANCES = ['https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://pipedapi.reallyaweso.me'];
+/** Piped instances used as the last resolver of the player ladder.
+ * private.coffee first — the only one verified resolving from datacenter IPs. */
+const PIPED_INSTANCES = ['https://api.piped.private.coffee', 'https://pipedapi.kavin.rocks', 'https://pipedapi.adminforge.de', 'https://pipedapi.reallyaweso.me'];
 
 /* ─── response helpers ────────────────────────────────────────────────── */
 

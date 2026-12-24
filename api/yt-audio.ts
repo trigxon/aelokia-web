@@ -82,15 +82,30 @@ export default async function handler(req: UrlReq, res: WriteRes): Promise<void>
   }
 
   try {
-    const upstream = await fetch(target, {
-      headers: {
-        ...(outboundRange ? { Range: outboundRange } : {}),
+    // googlevideo 302-redirects to the nearest edge node. Follow it MANUALLY:
+    // fetch()'s automatic redirect follow drops Range on cross-origin hops
+    // (undici treats it as a restricted header re-origin), which turns range
+    // requests into full-file reads that stall and time out.
+    let hopUrl: URL = target;
+    let upstream: Response | null = null;
+    for (let i = 0; i < 3; i++) {
+      const headers: Record<string, string> = {
         Accept: 'audio/*,*/*;q=0.8',
         'User-Agent': WEB_UA,
         'Accept-Encoding': 'identity',
-      },
-      redirect: 'follow',
-    });
+      };
+      if (outboundRange) headers.Range = outboundRange;
+      upstream = await fetch(hopUrl, { headers, redirect: 'manual', signal: AbortSignal.timeout(12_000) });
+      if (upstream.status >= 300 && upstream.status < 400) {
+        const loc = upstream.headers.get('location');
+        if (!loc) break;
+        hopUrl = new URL(loc, hopUrl);
+        continue;
+      }
+      break;
+    }
+    if (!upstream) throw new Error('no upstream response');
+    // Report the upstream status verbatim (206 partial, 200 full, or 403 expiry).
     res.status(upstream.status);
     cors(res);
     const ct = upstream.headers.get('content-type');
