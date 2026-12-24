@@ -215,11 +215,53 @@ async function clientCobaltStreams(videoId: string): Promise<YtCandidate[]> {
   return [];
 }
 
-/** Ordered: Invidious first (catalog-quality streams), Cobalt second. */
+/** Ordered: Invidious first (catalog-quality streams), Cobalt second, the
+ * allorigins CORS relay as the last-chance leg (verified working even from
+ * bot-walled datacenter IPs — it resolves Invidious API data from its own
+ * clean network, and the googlevideo URLs it returns route through our
+ * server-side /api/yt-audio proxy so browser CORS never matters). */
 async function clientResolveLadder(videoId: string): Promise<YtCandidate[]> {
   const inv = await clientInvidiousStreams(videoId).catch(() => [] as YtCandidate[]);
   if (inv.length) return inv;
-  return clientCobaltStreams(videoId).catch(() => [] as YtCandidate[]);
+  const cobalt = await clientCobaltStreams(videoId).catch(() => [] as YtCandidate[]);
+  if (cobalt.length) return cobalt;
+  return clientAllOriginsStreams(videoId).catch(() => [] as YtCandidate[]);
+}
+
+/* Final leg: allorigins.win relay over an Invidious API call. The URLs it
+ * returns are plain googlevideo links — no CORS for the browser — so they
+ * always play through our own /api/yt-audio proxy (acao left null). */
+async function clientAllOriginsStreams(videoId: string): Promise<YtCandidate[]> {
+  const targets = [
+    `https://yewtu.be/api/v1/videos/${videoId}`,
+    `https://yt.chocolatemoo53.com/api/v1/videos/${videoId}`,
+    `https://invidious.f5.si/api/v1/videos/${videoId}`,
+  ];
+  for (const target of targets) {
+    try {
+      const r = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(target)}`, {
+        signal: AbortSignal.timeout(12000),
+        headers: { Accept: 'application/json' },
+      });
+      if (!r.ok) continue;
+      const d = (await r.json().catch(() => null)) as {
+        adaptiveFormats?: Array<{ type?: string; url?: string; bitrate?: number; itag?: string | number; clen?: string | number }>;
+      } | null;
+      const audio = (d?.adaptiveFormats ?? [])
+        .filter((f) => String(f.type ?? '').startsWith('audio/') && f.url)
+        .sort((x, y) => (y.bitrate ?? 0) - (x.bitrate ?? 0));
+      if (audio.length) {
+        return audio.slice(0, 4).map((f) => ({
+          url: f.url as string,
+          mime: String(f.type ?? 'audio/mp4').split(';')[0],
+          itag: Number(f.itag ?? 0),
+          kbps: Math.round((f.bitrate ?? 128000) / 1000),
+          clen: f.clen ? Number(f.clen) : undefined,
+        }));
+      }
+    } catch { /* next target */ }
+  }
+  return [];
 }
 
 /* ─── public API ───────────────────────────────────────────────────────── */
