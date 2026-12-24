@@ -299,9 +299,15 @@ function officialness(title, artist, kind, verified, qNorm) {
   if (kind === 'song' && verified) o = Math.max(o, 0.8);
 
   const wants = (w) => qNorm.includes(w);
-  if (!wants('cover') && /(^|\s)covers?(\s|$)|cover by/.test(t)) o -= 0.5;
-  if (!wants('karaoke') && t.includes('karaoke')) o -= 0.55;
-  if (!wants('instrumental') && t.includes('instrumental')) o -= 0.5;
+  if (!wants('cover') && !wants('カバー') && /(^|\s)covers?(\s|$)|cover by|covered by|full covered/.test(t)) o -= 0.5;
+  if (!wants('karaoke') && !wants('カラオケ') && !wants('卡拉ok') && (t.includes('karaoke') || t.includes('カラオケ') || t.includes('卡拉OK'))) o -= 0.55;
+  if (!wants('instrumental') && !wants('インスト') && (t.includes('instrumental') || t.includes('インストル'))) o -= 0.5;
+  // CJK derivative uploads: 歌ってみた (cover performance), 弾いてみた (play-through),
+  // 【女性が歌う】/【男性が歌う】 (gendered cover) — never the studio original.
+  if (!wants('歌ってみた') && t.includes('歌ってみた')) o -= 0.5;
+  if (t.includes('弾いてみた') || /【[^】]*が歌う/.test(title)) o -= 0.45;
+  // Japanese official-marker 【公式】 is the studio's own upload.
+  if (t.includes('公式')) o = Math.max(o, 0.6);
   if (!wants('remix') && /(^|\s)remix(es)?(\s|$)|dance mix/.test(t)) o -= 0.35;
   if (!wants('live') && /(^|\s)live(\s|$)|live at|live in|concert|tonight show|performance/.test(t)) {
     o -= 0.5;
@@ -314,6 +320,28 @@ function officialness(title, artist, kind, verified, qNorm) {
   if (!wants('parody') && t.includes('parody')) o -= 0.4;
   if (/chipmunk|minecraft sounds|shrek|goat|funny/.test(t)) o -= 0.5;
   return Math.max(-2, Math.min(1, o));
+}
+
+/**
+ * Derivative-upload detector: each marker hit costs 0.18 of the FINAL
+ * score — a karaoke/cover performance never outranks the studio original
+ * even with a perfect text match (the "user's song must be #1" rule).
+ * Queries naming the variant keep it unpenalised.
+ */
+function derivativeHits(title, qNorm) {
+  const t = norm(title);
+  const wants = (w) => qNorm.includes(w);
+  let hits = 0;
+  if (!wants('karaoke') && !wants('カラオケ') && !wants('卡拉ok') && (t.includes('karaoke') || t.includes('カラオケ') || t.includes('卡拉ok'))) hits++;
+  if (!wants('cover') && !wants('カバー') && /(^|\s)covers?(\s|$)|cover(ed)? by|full covered/.test(t)) hits++;
+  if (t.includes('歌ってみた') || t.includes('弾いてみた') || /【[^】]*が歌う/.test(title)) hits++;
+  if (!wants('live') && /(^|\s)live(\s|$)|live at|live in|concert/.test(t)) hits++;
+  if (!/(slowed|sped|nightcore|reverb)/.test(qNorm) && /slowed|sped up|nightcore|8d|reverb|bass boosted|1\.5x|1\.25x/.test(t)) hits++;
+  if (!/(reaction|tutorial)/.test(qNorm) && /(reaction|tutorial|how to)/.test(t)) hits++;
+  if (!wants('lyric') && /(^|\s)lyrics?(\s|$)/.test(t)) hits += 0.5;
+  // Fan subtitle/romanisation uploads are not the original either.
+  if (/字幕|羅馬字幕|中日字幕|subtitles?|romaji/.test(t)) hits += 0.5;
+  return hits;
 }
 
 function scoreItem(item, qTokens, qNorm) {
@@ -344,8 +372,9 @@ function scoreItem(item, qTokens, qNorm) {
     else if (item.duration > 1800) durAdj = -0.05;
     else if (item.duration < 30) durAdj = -0.15;
   }
-  const score = 0.52 * simNorm + 0.12 * coverage + 0.22 * off + 0.14 * pop + subBonus + durAdj;
-  return { score, coverage, simNorm, off, pop, durAdj, subBonus };
+  const dHits = derivativeHits(item.title, qNorm);
+  const score = 0.52 * simNorm + 0.12 * coverage + 0.22 * off + 0.14 * pop + subBonus + durAdj - 0.18 * dHits;
+  return { score, coverage, simNorm, off, pop, durAdj, subBonus, dHits };
 }
 
 function dedupe(items) {
