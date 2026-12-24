@@ -27,6 +27,7 @@ import {
   saavn,
   saavnHomeShelves,
 } from './saavn';
+import { ytmusic } from './ytmusic';
 import { lsGet, lsSet } from './idb';
 import { stats } from './stats';
 
@@ -147,15 +148,18 @@ export const dataCommands = {
   async searchSongs(args: { query: string; limit?: number }): Promise<BackendYtTrack[]> {
     if (!args.query?.trim()) return [];
     const limit = args.limit ?? 20;
-    // saavn = the real recordings (The Weeknd, Arijit Singh, …); Audius adds
-    // independent music the big catalog may lack. Both run in parallel and
-    // merge, saavn first.
-    const [saavnTracks, audiusTracks] = await Promise.all([
+    // saavn = the real recordings (The Weeknd, Arijit Singh, …); YouTube = the
+    // global catalog (every song in the world, any language); Audius adds
+    // independent music. All three run in parallel and merge — saavn first
+    // (its 320 kbps masters win duplicate folds), YouTube next, Audius last.
+    const [saavnTracks, audiusTracks, ytTracks] = await Promise.all([
       saavn.searchSongs(args.query, limit).catch(() => []),
       audius.searchTracks(args.query, Math.ceil(limit / 2)).catch(() => []),
+      ytmusic.searchSongs(args.query, Math.ceil(limit * 0.75)).catch(() => []),
     ]);
     return dedupeTracks([
       ...saavnTracks.map(mapSaavnSong),
+      ...ytTracks,
       ...audiusTracks.map(mapTrack),
     ]).slice(0, limit);
   },
@@ -163,15 +167,17 @@ export const dataCommands = {
   async searchArtists(args: { query: string; limit?: number }) {
     if (!args.query?.trim()) return [];
     const limit = args.limit ?? 8;
-    const [saavnArtists, audiusArtists] = await Promise.all([
+    const [saavnArtists, audiusArtists, ytArtists] = await Promise.all([
       saavn.searchArtists(args.query, limit).catch(() => []),
       audius.searchUsers(args.query, Math.ceil(limit / 2)).catch(() => []),
+      ytmusic.searchArtists(args.query, Math.ceil(limit / 2)).catch(() => []),
     ]);
-    // Ids from the two catalogs can collide (both plain strings); the first
+    // Ids from the catalogs can collide (plain strings); the first
     // (saavn — the real artist) wins, and keyed {#each} never sees a dup.
     const seen = new Set<string>();
     const merged = [
       ...saavnArtists.map(mapSaavnArtist),
+      ...ytArtists,
       ...audiusArtists.map(mapArtistEntity),
     ].filter((a) => {
       const key = a.browseId ?? a.playlistId ?? a.name;
@@ -185,14 +191,16 @@ export const dataCommands = {
   async searchAlbums(args: { query: string; limit?: number }) {
     if (!args.query?.trim()) return [];
     const limit = args.limit ?? 8;
-    const [saavnAlbums, audiusAlbums] = await Promise.all([
+    const [saavnAlbums, audiusAlbums, ytAlbums] = await Promise.all([
       saavn.searchAlbums(args.query, limit).catch(() => []),
       audius.searchPlaylists(args.query, Math.ceil(limit / 2)).catch(() => []),
+      ytmusic.searchAlbums(args.query, Math.ceil(limit / 2)).catch(() => []),
     ]);
     const audiusEntities = audiusAlbums.filter((p) => p.is_album).map(mapPlaylistEntity);
     const seen = new Set<string>();
     const merged = [
       ...saavnAlbums.map(mapSaavnAlbum),
+      ...ytAlbums,
       ...audiusEntities,
     ].filter((a) => {
       const key = a.browseId ?? a.playlistId ?? a.name;
@@ -206,9 +214,10 @@ export const dataCommands = {
   async searchPlaylists(args: { query: string; limit?: number }): Promise<PlaylistResult[]> {
     if (!args.query?.trim()) return [];
     const limit = args.limit ?? 8;
-    const [saavnPls, audiusPls] = await Promise.all([
+    const [saavnPls, audiusPls, ytPls] = await Promise.all([
       saavn.searchPlaylists(args.query, limit).catch(() => []),
       audius.searchPlaylists(args.query, Math.ceil(limit / 2)).catch(() => []),
+      ytmusic.searchPlaylists(args.query, Math.ceil(limit / 2)).catch(() => []),
     ]);
     const out: PlaylistResult[] = saavnPls.map((p) => ({
       id: p.id,
@@ -217,6 +226,16 @@ export const dataCommands = {
       trackCountText: `${p.songCount ?? p.songs?.length ?? 0} songs`,
       artworkUrl: (p.image && p.image.length ? (p.image.find((i) => i.quality === '500x500') ?? p.image[p.image.length - 1]).link : ''),
     }));
+    for (const p of ytPls) {
+      if (out.length >= limit) break;
+      out.push({
+        id: p.id,
+        title: p.title || 'Playlist',
+        author: p.author || 'YouTube Music',
+        trackCountText: p.trackCountText || 'YouTube playlist',
+        artworkUrl: p.artworkUrl ?? '',
+      });
+    }
     for (const p of audiusPls) {
       if (p.is_album) continue;
       if (out.length >= limit) break;
@@ -235,12 +254,25 @@ export const dataCommands = {
     const q = (args.query ?? '').trim();
     if (!q) return null;
     const lower = q.toLowerCase();
-    // saavn first — the real artists and recordings live there.
-    const [saavnSongs, saavnArtists, saavnAlbums] = await Promise.all([
+    // saavn first — the real artists and recordings live there; the YouTube
+    // engine blends in so every song in the world can win the top card.
+    const [saavnSongs, saavnArtists, saavnAlbums, ytSongs] = await Promise.all([
       saavn.searchSongs(q, 10).catch(() => []),
       saavn.searchArtists(q, 5).catch(() => []),
       saavn.searchAlbums(q, 5).catch(() => []),
+      ytmusic.searchSongs(q, 10).catch(() => []),
     ]);
+    // YouTube results join the candidate pool in the saavn shape (no play
+    // counts on the YT search rows — text matching carries them).
+    const ytPseudo = ytSongs.map((s) => ({
+      id: '',
+      ytVideoId: s.videoId,
+      name: s.title,
+      duration: String(s.durationSeconds ?? 0),
+      primaryArtists: s.artist,
+      playCount: 0,
+      image: s.artworkUrl ? [{ quality: '500x500', link: s.artworkUrl }] : [],
+    }));
     // Smart top-result guessing — token-level typo-tolerant matching plus
     // popularity and canonical-version preference, so "blinding ligths"
     // still lands on a popular recording of the song you meant, instead of
@@ -263,7 +295,7 @@ export const dataCommands = {
       }
       return Math.min(p, 0.18);
     };
-    const candidates = saavnSongs.map((s) => {
+    const candidates = [...saavnSongs, ...ytPseudo].map((s) => {
       const title = decodeEntities(s.name || '').toLowerCase();
       const words = title.split(/\s+/).filter(Boolean);
       const tokens = lower.split(/\s+/).filter(Boolean);
@@ -287,10 +319,7 @@ export const dataCommands = {
       const score = text > 0 ? text * (0.55 + 0.45 * popN) - markerPenalty(title) : 0;
       return { s, plays, score };
     });
-    // Top-card eligibility: an obscure upload (a handful of plays) never
-    // represents what the user meant — even with a perfect name match.
-    const eligible = candidates.filter((c) => c.plays >= 1000 && c.score > 0);
-    const pool = eligible.length ? eligible : candidates.filter((c) => c.score > 0);
+    const pool = candidates.filter((c) => c.score > 0);
     const bestSaavnSong = pool.sort((a, b) => b.score - a.score)[0]?.s ?? null;
     // Exact artist match wins — but only when the artist is genuinely famous.
     // Cover bands name themselves after hit songs ("Shape of You" the artist
@@ -326,7 +355,31 @@ export const dataCommands = {
         artworkUrl: img,
       };
     }
+    // YouTube artist: when the query is an artist the regional catalogs
+    // missed, the global catalog's exact artist wins the top card.
+    if (!exactSaavnArtist) {
+      const ytArtists = await ytmusic.searchArtists(q, 5).catch(() => []);
+      const exactYt = ytArtists.find((a) => (a.name || '').toLowerCase() === lower);
+      if (exactYt) {
+        const exactSong = decodeEntities(bestSaavnSong?.name || '').toLowerCase() === lower;
+        if (!exactSong) {
+          return {
+            kind: 'artist',
+            name: exactYt.name,
+            typeLabel: 'Artist',
+            subtitle: 'Artist',
+            artist: exactYt.name,
+            artistBrowseId: exactYt.browseId,
+            browseId: exactYt.browseId,
+            videoId: '',
+            playlistId: '',
+            artworkUrl: exactYt.artworkUrl ?? '',
+          };
+        }
+      }
+    }
     if (bestSaavnSong) {
+      const isYt = Boolean((bestSaavnSong as { ytVideoId?: string }).ytVideoId);
       const artistStr = typeof bestSaavnSong.primaryArtists === 'string'
         ? decodeEntities(bestSaavnSong.primaryArtists)
         : Array.isArray(bestSaavnSong.primaryArtists)
@@ -342,7 +395,7 @@ export const dataCommands = {
         artist: artistStr,
         artistBrowseId: artistId,
         browseId: bestSaavnSong.album?.id ?? '',
-        videoId: `S_${bestSaavnSong.id}`,
+        videoId: isYt ? (bestSaavnSong as { ytVideoId?: string }).ytVideoId : `S_${bestSaavnSong.id}`,
         playlistId: '',
         artworkUrl: img,
       };
@@ -453,14 +506,16 @@ export const dataCommands = {
   async getSuggestions(args: { query: string }): Promise<string[]> {
     const q = (args.query ?? '').trim();
     if (q.length < 2) return [];
-    // Suggestions blend saavn song titles + artist names (the real hits) with
-    // Audius titles, prefix-ranked, deduped, capped at 8 like YTM autocomplete.
+    // Suggestions blend YouTube's own autocomplete (typo-correcting), saavn
+    // song titles + artist names (the real hits) and Audius titles, prefix-
+    // ranked, deduped, capped at 8 like YTM autocomplete.
     const lower = q.toLowerCase();
     try {
-      const [saavnSongs, saavnArtists, audiusTracks] = await Promise.all([
+      const [saavnSongs, saavnArtists, audiusTracks, ytSuggest] = await Promise.all([
         saavn.searchSongs(q, 8).catch(() => []),
         saavn.searchArtists(q, 4).catch(() => []),
         audius.searchTracks(q, 6).catch(() => []),
+        ytmusic.suggest(q).catch(() => []),
       ]);
       const seen = new Set<string>([lower]);
       const out: string[] = [];
@@ -479,6 +534,7 @@ export const dataCommands = {
         if (!v) return;
         (v.toLowerCase().startsWith(lower) ? prefixes : contains).push(v);
       };
+      for (const s of ytSuggest) add(s);
       for (const s of saavnSongs) {
         add(decodeEntities(s.name));
         if (typeof s.primaryArtists === 'string') add(decodeEntities(s.primaryArtists));
@@ -519,6 +575,26 @@ export const dataCommands = {
         /* channel closed */
       }
     };
+    // YouTube artist (UC…): the global catalog's artist page.
+    if (/^UC[A-Za-z0-9_-]{10,}$/.test(id)) {
+      const page = await ytmusic.browse(id).catch(() => null);
+      if (page && page.tracks.length) {
+        const tracks = dedupeTracks(page.tracks);
+        send({ kind: 'preview', data: { name: page.title, songs: tracks.slice(0, 5) } });
+        send({ kind: 'songs', data: tracks });
+        return {
+          name: page.title,
+          description: page.description || '',
+          monthlyListeners: 'YouTube Artist',
+          bannerUrl: tracks[0]?.artworkUrl ?? '',
+          songs: tracks,
+          shelves: [{ title: 'Songs', tracks: tracks.slice(0, 24), entities: [] }],
+          channelId: id,
+          subscribed: false,
+        };
+      }
+      return null;
+    }
     // saavn artist: real top songs, follower count, bio. Audius is the
     // fallback when the id is not a saavn artist.
     const saavnArtist = await saavn.artist(id).catch(() => null);
@@ -634,6 +710,22 @@ export const dataCommands = {
     year: string;
     tracks: BackendYtTrack[];
   } | null> {
+    // YouTube album (MP…): the global catalog's release tracklist.
+    if (/^MP/.test(args.browseId)) {
+      const album = await ytmusic.browse(args.browseId).catch(() => null);
+      if (album && album.tracks.length) {
+        const tracks = dedupeTracks(album.tracks).map((t) => ({ ...t, albumBrowseId: args.browseId }));
+        return {
+          browseId: args.browseId,
+          title: album.title || 'Album',
+          artist: album.author || '',
+          artworkUrl: tracks[0]?.artworkUrl ?? '',
+          year: '',
+          tracks: tracks.slice(0, args.limit ?? 100),
+        };
+      }
+      return null;
+    }
     // saavn album (real tracklists with year + label).
     const saavnAlbum = await saavn.album(args.browseId).catch(() => null);
     if (saavnAlbum?.album?.id) {
@@ -677,6 +769,20 @@ export const dataCommands = {
     artworkUrl: string;
     tracks: BackendYtTrack[];
   } | null> {
+    // YouTube playlist (VL/PL/RD/OL ids) — the global catalog.
+    if (/^(VL|PL|RD|OL)/.test(args.id)) {
+      const pl = await ytmusic.browse(args.id).catch(() => null);
+      if (pl && pl.tracks.length) {
+        return {
+          id: args.id,
+          title: pl.title || 'Playlist',
+          author: pl.author || 'YouTube Music',
+          artworkUrl: (pl.tracks[0] as { artworkUrl?: string })?.artworkUrl ?? '',
+          tracks: dedupeTracks(pl.tracks),
+        };
+      }
+      return null;
+    }
     // saavn playlist first.
     const spl = await saavn.playlist(args.id).catch(() => null);
     if (spl?.id) {
@@ -702,6 +808,14 @@ export const dataCommands = {
   },
 
   async fetchPlaylist(args: { playlistId: string }): Promise<BackendYtHomeShelf[]> {
+    // YouTube playlist (VL/PL/RD/OL ids) — the global catalog.
+    if (/^(VL|PL|RD|OL)/.test(args.playlistId)) {
+      const pl = await ytmusic.browse(args.playlistId).catch(() => null);
+      if (pl && pl.tracks.length) {
+        return [{ title: pl.title || 'Playlist', tracks: dedupeTracks(pl.tracks) }];
+      }
+      return [];
+    }
     // saavn playlist first.
     const spl = await saavn.playlist(args.playlistId).catch(() => null);
     if (spl?.id && spl.songs?.length) {
@@ -744,6 +858,18 @@ export const dataCommands = {
         if (seen.has(mapped.videoId)) continue;
         seen.add(mapped.videoId);
         out.push(mapped);
+      }
+    } catch {
+      /* fall through */
+    }
+    // YouTube: the global catalog's artist songs fill radios for music the
+    // regional catalogs lack.
+    try {
+      const ytSongs = await ytmusic.searchSongs(`${args.track?.artist ?? ''}`.trim(), 20);
+      for (const s of ytSongs) {
+        if (seen.has(s.videoId)) continue;
+        seen.add(s.videoId);
+        out.push(s);
       }
     } catch {
       /* fall through */

@@ -11,8 +11,9 @@ import { audioGraph } from './audio';
 import { eventBus } from './bus';
 import { idbGet, idbPut, STORE } from './idb';
 import { prefs } from './prefs';
-import { audius, streamUrl, streamUrlOn, healthyHostNames } from './audius';
+import { audius, streamUrl, streamUrlOn, healthyHostNames, type BackendYtTrack } from './audius';
 import { decodeEntities, isSaavnSong, saavn } from './saavn';
+import { ytmusic, isYouTubeId } from './ytmusic';
 import { stats } from './stats';
 import { library } from './library';
 
@@ -142,13 +143,62 @@ class PlayerEngine {
    * A stream failed mid-playback. Recovery ladder:
    *   1. saavn tracks: step down the cached quality ladder (320→160→96…) —
    *      instant, no API round-trip.
-   *   2. retry the same track on the next healthy Audius host (keeping
-   *      the position) for Audius-sourced tracks.
-   *   3. only after every option failed, skip to the next track.
+   *   2. YouTube tracks: step down the engine's candidate ladder (instant),
+   *      then a fresh ladder run, then the re-release search — the same
+   *      recording found on saavn keeps the song playing (Native's
+   *      resolveCatalogTrackId behaviour).
+   *   3. Audius tracks: retry on the next healthy host (keeping the position).
+   *   4. only after every option failed, skip to the next track.
    */
   private async recoverStreamError(): Promise<void> {
     const track = this.queue[this.currentIndex];
     const at = this.active.currentTime;
+    if (track?.videoId && isYouTubeId(track.videoId)) {
+      const swap = async (url: string): Promise<boolean> => {
+        try {
+          this.active.src = url;
+          this.active.load();
+          if (at > 1) this.active.currentTime = Math.max(0, at - 1);
+          await this.active.play();
+          this.error = null;
+          this.isBuffering = false;
+          this.streamRetries = 0;
+          this.emitSnapshot();
+          return true;
+        } catch {
+          return false;
+        }
+      };
+      // 1. Next candidate in the ladder — same instant quality as saavn demotion.
+      const demoted = ytmusic.demote(track.videoId);
+      if (demoted) {
+        this.error = 'Stream hiccup — switching source';
+        this.isBuffering = true;
+        this.emitSnapshot();
+        if (await swap(demoted)) return;
+      }
+      // 2. Fresh engine run (cache-busted) — the ladder may pick another client.
+      this.error = 'Stream hiccup — re-resolving';
+      this.isBuffering = true;
+      this.emitSnapshot();
+      const fresh = await ytmusic.reResolve(track.videoId).catch(() => null);
+      if (fresh && (await swap(fresh))) return;
+      // 3. Re-release: same recording on saavn keeps the song playing in place.
+      const rerelease = await this.resolveSaavnReRelease(track).catch(() => null);
+      if (rerelease) {
+        this.sourceOverrides.set(track.videoId, rerelease);
+        this.error = 'Stream hiccup — alternate source';
+        this.isBuffering = true;
+        this.emitSnapshot();
+        if (await swap(rerelease)) return;
+        this.sourceOverrides.delete(track.videoId);
+      }
+      ytmusic.invalidate(track.videoId);
+      this.error = 'Playback failed — trying the next track';
+      this.emitSnapshot();
+      setTimeout(() => void this.advance(true, true), 900);
+      return;
+    }
     if (track?.videoId && isSaavnSong(track.videoId)) {
       const demoted = this.demoteSaavnSource(track.videoId);
       if (demoted) {
@@ -200,6 +250,30 @@ class PlayerEngine {
     }
   }
 
+  /**
+   * Re-release fallback (Native: resolveCatalogTrackId): the same recording
+   * found on the saavn catalog, duration-checked within ±30 s.
+   */
+  private async resolveSaavnReRelease(track: BackendPlayableTrack): Promise<string | null> {
+    try {
+      const query = `${track.title} ${track.artist}`.trim();
+      if (!query) return null;
+      const results = await saavn.searchSongs(query, 5);
+      if (!results.length) return null;
+      const expectedSec = (track.durationMs || 0) / 1000;
+      const best = results.find((s) => expectedSec > 0 && Math.abs((Number(s.duration) || 0) - expectedSec) <= 30) ?? results[0];
+      if (!best?.id) return null;
+      const song = await saavn.song(best.id).catch(() => null);
+      if (!song) return null;
+      const ladder = saavnDownloadLadder(song as { downloadUrl?: Array<{ quality: string; link: string }> });
+      const url = ladder[0] ?? '';
+      if (url) this.streamCache.set(`S_${best.id}`, { url, ladder });
+      return url || null;
+    } catch {
+      return null;
+    }
+  }
+
   private makeElement(): HTMLAudioElement {
     const el = new Audio();
     el.crossOrigin = 'anonymous';
@@ -245,6 +319,8 @@ class PlayerEngine {
    * next-track preload can warm the exact same URL.
    */
   private streamCache = new Map<string, { url: string; ladder: string[] }>();
+  /** Re-released sources per videoId — a working stream after mid-song failures. */
+  private sourceOverrides = new Map<string, string>();
 
   private async resolveSaavnSource(videoId: string): Promise<string> {
     const hit = this.streamCache.get(videoId);
@@ -284,6 +360,7 @@ class PlayerEngine {
         const entry = await library.downloadByKey(key).catch(() => undefined);
         const videoId = track.videoId || entry?.videoId;
         if (videoId && isSaavnSong(videoId)) return this.resolveSaavnSource(videoId);
+        if (videoId && isYouTubeId(videoId)) return ytmusic.resolveStream(videoId).then((s) => s.url);
         if (videoId) return streamUrl(videoId);
         throw new Error('Downloaded copy is no longer available');
       }
@@ -293,6 +370,16 @@ class PlayerEngine {
       const url = await this.resolveSaavnSource(track.videoId);
       if (url) return url;
       throw new Error('Could not resolve stream');
+    }
+    // YouTube (the global catalog): the engine's candidate ladder with the
+    // direct-vs-proxy decision is resolved inside ytmusic.resolveStream.
+    if (track.videoId && isYouTubeId(track.videoId)) {
+      // A source override holds a re-released copy (same recording found on
+      // another catalog) after the original resolution failed mid-song.
+      const override = this.sourceOverrides.get(track.videoId);
+      if (override) return override;
+      const s = await ytmusic.resolveStream(track.videoId);
+      return s.url;
     }
     if (track.videoId) return streamUrl(track.videoId);
     throw new Error('Track has no playable source');
@@ -427,6 +514,9 @@ class PlayerEngine {
           const after = this.queue[nextIdx + 1];
           if (after?.videoId && isSaavnSong(after.videoId)) {
             void this.resolveSaavnSource(after.videoId).catch(() => undefined);
+          }
+          if (after?.videoId && isYouTubeId(after.videoId)) {
+            void ytmusic.resolveStream(after.videoId).then((s) => s.url).catch(() => undefined);
           }
         }
       } catch {
@@ -765,6 +855,20 @@ class PlayerEngine {
         }
       }
     } catch {
+      /* continue with the global catalog */
+    }
+    // YouTube radio: the global catalog fills artist radios for music the
+    // regional catalogs lack.
+    try {
+      const ytSongs = await ytmusic.searchSongs(`${track.artist}`.trim(), 24);
+      for (const s of ytSongs) {
+        const playable = toPlayableYt(s);
+        if (seen.has(playable.videoId)) continue;
+        seen.add(playable.videoId);
+        out.push(playable);
+        if (out.length >= limit) return out;
+      }
+    } catch {
       /* continue with audius */
     }
     try {
@@ -823,11 +927,20 @@ class PlayerEngine {
   snapshot(): Record<string, unknown> {
     const track = this.queue[this.currentIndex] ?? null;
     // Quality reporting matches the source: saavn streams are AAC up to
-    // 320 kbps; Audius serves MP3 320.
+    // 320 kbps; Audius serves MP3 320; YouTube reports the engine's chosen
+    // candidate (Opus ~160 kbps by default).
     const isSaavn = Boolean(track?.videoId && isSaavnSong(track.videoId));
+    const ytCand = track?.videoId && isYouTubeId(track.videoId) ? ytmusic.currentCandidate(track.videoId) : null;
     const q = isSaavn
       ? { ...QUALITY, codec: 'AAC', bitrateKbps: 320 }
-      : { ...QUALITY };
+      : ytCand
+        ? {
+            ...QUALITY,
+            codec: (ytCand.mime || '').includes('opus') ? 'OPUS' : 'AAC',
+            bitrateKbps: ytCand.kbps || 130,
+            sampleRateKhz: (ytCand.mime || '').includes('opus') ? 48 : 44.1,
+          }
+        : { ...QUALITY };
     return {
       current: track,
       queue: this.queue,
@@ -1118,6 +1231,20 @@ export function toPlayable(t: {
     playbackUrl: '',
     playbackMimeType: 'audio/mpeg',
     durationMs: Math.round((t.duration || 0) * 1000),
+  };
+}
+
+/** YouTube track (engine shape) → playable queue item. */
+export function toPlayableYt(t: BackendYtTrack): BackendPlayableTrack {
+  return {
+    title: t.title || 'Unknown Title',
+    artist: t.artist || 'YouTube Music',
+    album: t.album || '',
+    artworkUrl: t.artworkUrl || '',
+    videoId: t.videoId,
+    playbackUrl: '',
+    playbackMimeType: '',
+    durationMs: Math.round((t.durationSeconds ?? 0) * 1000),
   };
 }
 

@@ -32,3 +32,14 @@ See `public/licenses/` for the licenses of bundled third-party assets:
 - LRCLIB (https://lrclib.net) — synced lyrics.
 - AutoEq (https://github.com/jaakkopasanen/AutoEq) — headphone correction
   profiles, fetched live from the project's public results index.
+
+**Modification notice (GPL §5a):** 2026-12-24 — ported the YouTube/InnerTube
+music engine (search, autocomplete, browse) and the lagless playback method
+(client-raced stream resolution with a BotGuard po_token mint, per-URL range
+probing, candidate ladders, range-chunked media proxy, mid-song recovery with
+cross-catalog re-release) from the open-source Android client
+https://github.com/Clash-Projects/LastWave-Native (read-only reference, never
+modified) into the original serverless functions `api/yt.ts`,
+`api/yt-audio.ts` and the `webshim/` browser backend. bgutils-js (MIT,
+https://github.com/LuanRT/BgUtils) powers the BotGuard attestation. This fork
+remains GPL-3.0 with the upstream notices preserved.

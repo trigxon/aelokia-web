@@ -4,7 +4,7 @@
 
 **Music, unbounded.** A premium, fully independent, browser-native music app by Developer Pathan.
 
-A premium, browser-native music client built on Svelte 5, Web Audio and the Audius public API: 15-band parametric equalizer, millisecond-synced karaoke lyrics, crossfades & smart automix, an offline library in IndexedDB and a complete Fluent/WinUI interface — no installation required.
+A premium, browser-native music client built on Svelte 5, Web Audio and a multi-catalog streaming engine (YouTube/InnerTube + JioSaavn + Audius): 15-band parametric equalizer, millisecond-synced karaoke lyrics, crossfades & smart automix, an offline library in IndexedDB and a complete Fluent/WinUI interface — no installation required.
 
 </div>
 
@@ -22,9 +22,9 @@ AELOKIA is a complete, self-contained Svelte 5 + TypeScript browser application.
 
 | Area | How it works |
 |---|---|
-| **Playback** | Queue, shuffle, repeat, seek, speed (0.5–2×), sleep timer, volume, crossfade (dual audio elements), smart automix (queue extends itself from Audius artist radio), **lagless switching** (next-track preload starts 400 ms into every track, buffer re-warms near the end, true gapless handoff fires before the current track fully ends, deterministic shuffle picks keep shuffle transitions gapless too, and a stall watchdog re-buffers frozen streams automatically), playback failure recovery |
-| **Streaming source** | [Audius](https://audius.org) public API — free, legal, artist-first, keyless and CORS-enabled. Trending, underground, mood playlists, genre radios, search, artists, albums, playlists |
-| **Smart search** | Instant best-guess top result appears while you type (the strongest library/known match becomes the top card before the network even answers), typo-tolerant queries (one or two fat-fingered letters still find the song), popularity-aware ranking (the original hit outranks obscure covers), canonical-version preference (karaoke/instrumental/remix versions sink unless you ask for them) and near-duplicate folding (one row per recording) |
+| **Playback** | Queue, shuffle, repeat, seek, speed (0.5–2×), sleep timer, volume, crossfade (dual audio elements), smart automix (queue extends itself from artist radios), **lagless switching** (next-track preload starts 400 ms into every track, buffer re-warms near the end, true gapless handoff fires before the current track fully ends, deterministic shuffle picks keep shuffle transitions gapless too, and a stall watchdog re-buffers frozen streams automatically), playback failure recovery with a multi-step ladder (candidate demotion → fresh re-resolve → cross-catalog re-release → skip) |
+| **Streaming source** | Three catalogs merged: **YouTube/InnerTube** (the global catalog — every song in the world, any language, via the `api/yt.ts` engine: WEB_REMIX search, client-raced stream resolution with a BotGuard po_token mint, per-URL Range probing, candidate ladders, and a range-chunked media proxy `api/yt-audio.ts`), [JioSaavn](https://saavn.dev) (320 kbps AAC masters) and [Audius](https://audius.org) (independent music) |
+| **Smart search** | Instant best-guess top result appears while you type (the strongest library/known match becomes the top card before the network even answers), typo-tolerant queries (one or two fat-fingered letters still find the song — Google's own autocomplete fixes the rest), popularity-aware ranking (the original hit outranks obscure covers), canonical-version preference (karaoke/instrumental/remix versions sink unless you ask for them) and near-duplicate folding (one row per recording), across all three catalogs |
 | **Lyrics** | Real-time synchronized karaoke lyrics from [LRCLIB](https://lrclib.net) with fuzzy matching, per-track sync offsets, word-level timings when available (enhanced LRC), instrumental detection, share cards |
 | **15-band EQ** | 25 Hz – 16 kHz peaking biquad chain with preamp, clarity presence lift, loudness normalization, AutoEq headphone correction profiles downloaded live from the AutoEq database, user presets |
 | **Spectrum** | Real-time analyser feeding the visualizers and plugin API |
