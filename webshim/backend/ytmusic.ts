@@ -239,14 +239,16 @@ async function clientResolveLadder(videoId: string): Promise<YtCandidate[]> {
   return clientAllOriginsStreams(videoId).catch(() => [] as YtCandidate[]);
 }
 
-/* Final leg: allorigins.win relay over an Invidious API call. The URLs it
- * returns are plain googlevideo links — no CORS for the browser — so they
- * always play through our own /api/yt-audio proxy (acao left null). */
+/* Final leg: allorigins.win relay over an Invidious API call. Targets use
+ * `local=true` so the returned URLs point at the INSTANCE's own CORS-open
+ * proxy (not IP-bound googlevideo links): raw googlevideo URLs resolved on
+ * the instance's server carry `pot=` tokens bound to the INSTANCE's IP and
+ * 403 for every other client (browser or our proxy). */
 async function clientAllOriginsStreams(videoId: string): Promise<YtCandidate[]> {
   const targets = [
-    `https://yewtu.be/api/v1/videos/${videoId}`,
-    `https://yt.chocolatemoo53.com/api/v1/videos/${videoId}`,
-    `https://invidious.f5.si/api/v1/videos/${videoId}`,
+    `https://yewtu.be/api/v1/videos/${videoId}?local=true`,
+    `https://yt.chocolatemoo53.com/api/v1/videos/${videoId}?local=true`,
+    `https://invidious.f5.si/api/v1/videos/${videoId}?local=true`,
   ];
   for (const target of targets) {
     try {
@@ -262,12 +264,17 @@ async function clientAllOriginsStreams(videoId: string): Promise<YtCandidate[]> 
         .filter((f) => String(f.type ?? '').startsWith('audio/') && f.url)
         .sort((x, y) => (y.bitrate ?? 0) - (x.bitrate ?? 0));
       if (audio.length) {
+        // Mark candidates with the instance origin so playableUrl() plays
+        // them direct (instance-local URLs, CORS-open, not IP-bound).
+        let origin = '';
+        try { origin = new URL(target).origin; } catch { /* keep '' */ }
         return audio.slice(0, 4).map((f) => ({
           url: f.url as string,
           mime: String(f.type ?? 'audio/mp4').split(';')[0],
           itag: Number(f.itag ?? 0),
           kbps: Math.round((f.bitrate ?? 128000) / 1000),
           clen: f.clen ? Number(f.clen) : undefined,
+          acao: origin || undefined,
         }));
       }
     } catch { /* next target */ }
