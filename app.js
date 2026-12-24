@@ -141,23 +141,47 @@
         if (d && Array.isArray(d.sources) && d.sources.length) data = d;
       }
     } catch (e) { /* fall through */ }
-    // 2) browser-side resolver — the USER's residential IP can reach Invidious
-    //    instances that bot-wall our datacenter functions. CORS-open APIs.
+    // 2) browser-side resolvers — the USER's residential IP can reach
+    //    instances that bot-wall our datacenter functions. All CORS-open.
     if (!data) data = await clientInvidiousStreams(track.id);
+    if (!data) data = await clientCobaltStreams(track.id);
+    if (!data) data = await clientSaavnStreams(track);
+    if (!data) throw new Error('no playable stream found');
     if (id) { streamsCache.set(id, data); lru(streamsCache, 60); }
     return data;
   }
 
+  /* Browser-side fallback leg 1: Invidious (hardcoded + live registry). */
   const CLIENT_INV = [
     'https://yewtu.be',
     'https://inv.nadeko.net',
     'https://yt.chocolatemoo53.com',
     'https://invidious.tiekoetter.com',
     'https://invidious.nerdvpn.de',
+    'https://invidious.f5.si',
+    'https://invidious.jing.rocks',
+    'https://iv.melmac.space',
   ];
+  let invReg = { at: 0, list: [] };
+  async function clientInvBases() {
+    if (Date.now() - invReg.at < 10 * 60 * 1000) return invReg.list;
+    try {
+      const r = await fetch('https://api.invidious.io/instances.json?sort_by=health', { signal: AbortSignal.timeout(5000) });
+      if (r.ok) {
+        const d = await r.json();
+        const list = (Array.isArray(d) ? d : [])
+          .filter((x) => Array.isArray(x) && x[1] && x[1].type === 'https' && x[1].api)
+          .map((x) => 'https://' + x[0])
+          .slice(0, 6);
+        if (list.length) { invReg = { at: Date.now(), list }; return list; }
+      }
+    } catch (e) { /* registry down — hardcoded pool only */ }
+    return [];
+  }
 
   async function clientInvidiousStreams(id) {
-    for (const base of CLIENT_INV) {
+    const bases = [...CLIENT_INV.slice(0, 4), ...(await clientInvBases()).slice(0, 3)];
+    for (const base of bases) {
       try {
         const r = await fetch(`${base}/api/v1/videos/${id}?local=true`, { signal: AbortSignal.timeout(5000) });
         if (!r.ok) continue;
@@ -183,7 +207,94 @@
         }
       } catch (e) { /* CORS/network — try the next instance */ }
     }
-    throw new Error('client resolution failed');
+    return null;
+  }
+
+  /* Browser-side fallback leg 2: Cobalt community instances (live registry,
+     keyless only). POST {url, downloadMode:'audio'} -> {status, url}. */
+  let cobaltReg = { at: 0, list: [] };
+  async function clientCobaltBases() {
+    if (Date.now() - cobaltReg.at < 10 * 60 * 1000) return cobaltReg.list;
+    try {
+      const r = await fetch('https://instances.cobalt.best/instances.json', { signal: AbortSignal.timeout(5000) });
+      if (r.ok) {
+        const d = await r.json();
+        const list = (Array.isArray(d) ? d : [])
+          .filter((i) => i && i.online !== false && i.api &&
+            (!i.services || !i.services[0] || !i.services[0].turnstile) &&
+            (!i.services || !i.services[0] || !i.services[0].key || i.services[0].key === 'none'))
+          .map((i) => i.api)
+          .slice(0, 6);
+        if (list.length) { cobaltReg = { at: Date.now(), list }; return list; }
+      }
+    } catch (e) { /* registry down — no cobalt leg */ }
+    return [];
+  }
+
+  async function clientCobaltStreams(id) {
+    const bases = await clientCobaltBases();
+    for (const base of bases) {
+      try {
+        const r = await fetch(base, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ url: 'https://www.youtube.com/watch?v=' + id, downloadMode: 'audio', audioFormat: 'best' }),
+          signal: AbortSignal.timeout(8000),
+        });
+        if (!r.ok) continue;
+        const d = await r.json();
+        if (d && d.status && (d.status === 'redirect' || d.status === 'tunnel') && d.url) {
+          return {
+            id,
+            sources: [{
+              url: d.url,
+              mime: 'audio/ogg',
+              bitrate: 160,
+              label: 'Cobalt (browser)',
+              host: d.status === 'tunnel' ? 'cobalt' : 'googlevideo',
+            }],
+          };
+        }
+      } catch (e) { /* try next instance */ }
+    }
+    return null;
+  }
+
+  /* Browser-side fallback leg 3: JioSaavn mirrors by title match (the mirrors
+     are CORS-open when their deployments are up). */
+  const CLIENT_SAAVN = ['https://saavn.dev/api', 'https://saavnapi.me/api', 'https://jiosaavn-api-privatecvc2.vercel.app'];
+  async function clientSaavnStreams(track) {
+    const title = String(track.title || '').replace(/\([^(]*\)|\[[^\]]*\]/g, ' ').trim();
+    const artist = String(track.artist || '').split(/[,;&]/)[0].trim().replace(/\s*-\s*Topic$/i, '');
+    if (!title) return null;
+    const query = artist ? `${title} ${artist}` : title;
+    for (const base of CLIENT_SAAVN) {
+      try {
+        const r = await fetch(`${base}/search/songs?query=${encodeURIComponent(query)}&limit=6`, { signal: AbortSignal.timeout(5000) });
+        if (!r.ok) continue;
+        const d = await r.json().catch(() => null);
+        const results = d && (d.data || d.results);
+        if (!Array.isArray(results) || !results.length) continue;
+        const want = title.toLowerCase();
+        let best = null;
+        for (const s of results) {
+          const name = String(s.name || s.title || '').toLowerCase();
+          if (name === want) { best = s; break; }
+          if (!best && (name.includes(want) || want.includes(name))) best = s;
+        }
+        if (!best) continue;
+        const ladder = (best.downloadUrl || []).map((u) => u.link || u.url).filter(Boolean);
+        if (!ladder.length) continue;
+        return {
+          id: track.id,
+          sources: ladder.slice(0, 3).map((u) => ({
+            url: u, mime: 'audio/mp4', bitrate: 320, label: 'JioSaavn 320 kbps (browser)', host: 'saavncdn',
+          })),
+          duration: best.duration || best.durationSeconds || 0,
+        };
+      } catch (e) { /* next mirror */ }
+    }
+    return null;
   }
 
   /* ===================== audio engine ===================== */
