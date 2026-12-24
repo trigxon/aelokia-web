@@ -1,92 +1,53 @@
-<div align="center">
+# Aelokia — Lagless Music · Originals First
 
-# AELOKIA
+A globally-searchable music streaming web app. Search any song on Earth (any language, with typo tolerance), get the song you actually meant as result #1, and play it with a lagless preload engine that keeps the next track warm.
 
-**Music, unbounded.** A premium, fully independent, browser-native music app by Developer Pathan.
+## Architecture
 
-A premium, browser-native music client built on Svelte 5, Web Audio and the Audius public API: 15-band parametric equalizer, millisecond-synced karaoke lyrics, crossfades & smart automix, an offline library in IndexedDB and a complete Fluent/WinUI interface — no installation required.
+| Path | Role |
+| --- | --- |
+| `index.html` / `style.css` / `app.js` | Static SPA: hash router, persistent bottom player, fullscreen player, queue drawer, library (favorites / recent / playlists), settings, dynamic tab titles, keyboard shortcuts, Media Session API |
+| `api/search.js` | Global search. Races YouTube innertube (WEB + WEB_REMIX/Music) **in parallel**, falls back to Piped/Invidious mirrors if innertube refuses. Merges + relevance-ranks (similarity w/ fuzzy typo tolerance, officialness, popularity, cover/live penalties), dedupes, supports `nextpage` for infinite scroll |
+| `api/suggest.js` | Autocomplete: YouTube Music suggestions endpoint (~0.1 s) with a Piped fallback |
+| `api/streams.js` | Playback resolver. Five legs raced in parallel: innertube player (ANDROID + IOS), Piped, **JioSaavn catalog match** (320 kbps AAC), Invidious. Returns an ordered source chain |
+| `api/audio-proxy.js` | Range-forwarding audio proxy (whitelisted hosts) — the final fallback leg when a direct URL is blocked in the user's browser |
+| `build.js` | Copies the static app into `dist/` (the Vercel project uses the Vite output preset; `/api` functions are auto-detected at the repo root) |
 
-</div>
+## Search relevance ("the song you actually meant")
 
----
+Every result is scored on:
+- **Similarity** — token overlap between query and title/artist, with fuzzy (Levenshtein) typo tolerance, so `beliver` still finds *Believer*.
+- **Officialness** — YouTube Music "Song" cards, `- Topic`, VEVO, verified channels, *Official Music Video/Audio* boost; covers/karaoke/live/remix/slowed/nightcore/reactions are demoted **unless your query asks for them**.
+- **Popularity** — log-scaled view/play counts break ties toward the original upload.
 
-## Live
+The top result carries a `BEST MATCH` badge when the match is exact.
 
-**https://aelokia.vercel.app**
+## Playback chain
 
-## What is this?
+`direct CDN URL → same URL via /api/audio-proxy → next source → cache-busted re-resolve → skip`. While a track plays, the next queue track's streams are resolved **and pre-buffered on a warm audio element**, so Next/Prev are gapless (crossfade toggleable in Settings). One audio-element pair is reused forever — no duplicate playback, no leaks.
 
-AELOKIA is a complete, self-contained Svelte 5 + TypeScript browser application. A browser-native engine (the `webshim/`) implements the full command surface with Web Audio, IndexedDB, localStorage, LRCLIB and the Audius public API — the entire experience runs client-side, no installation required.
-
-### Fully working in the browser
-
-| Area | How it works |
-|---|---|
-| **Playback** | Queue, shuffle, repeat, seek, speed (0.5–2×), sleep timer, volume, crossfade (dual audio elements), smart automix (queue extends itself from Audius artist radio), gapless-ish switching, playback failure recovery |
-| **Streaming source** | [Audius](https://audius.org) public API — free, legal, artist-first, keyless and CORS-enabled. Trending, underground, mood playlists, genre radios, search, artists, albums, playlists |
-| **Lyrics** | Real-time synchronized karaoke lyrics from [LRCLIB](https://lrclib.net) with fuzzy matching, per-track sync offsets, word-level timings when available (enhanced LRC), instrumental detection, share cards |
-| **15-band EQ** | 25 Hz – 16 kHz peaking biquad chain with preamp, clarity presence lift, loudness normalization, AutoEq headphone correction profiles downloaded live from the AutoEq database, user presets |
-| **Spectrum** | Real-time analyser feeding the visualizers and plugin API |
-| **Library** | Liked songs, playlists (create/rename/pin/cover/reorder), listening history, search history, exclusions — all in IndexedDB |
-| **Downloads** | Real offline copies: the stream is fetched into a Blob, stored in IndexedDB and played back offline |
-| **Stats** | Full on-device listening analytics: streaks, heatmaps, top tracks/artists/albums, listening sessions, personas |
-| **Plugins** | Browser-safe plugin host: CSS themes, palettes, snippets and sandboxed widgets persist in browser storage; install from file or URL |
-| **Settings** | Every desktop setting persists in localStorage — themes (Midnight/Pearl/Artwork/Custom/AMOLED/Aelokia Volt), accent colors, glassmorphism, UI scale, language, reduced motion |
-| **Browser niceties** | Media Session (OS media keys + lock screen art), keyboard shortcuts, command palette, mini player overlay, PWA install + offline shell |
-
-### Honestly scoped to the browser (see `docs/LIMITATIONS.md`)
-
-- YouTube Music account sync, Spotify integration, Last.fm scrobbling, Discord Rich Presence, Jam (listen-together) and the LAN companion require the native desktop runtime; the web app keeps their settings pages in truthful signed-out states.
-- Podcasts and lyric translation/romanization are desktop-only features.
-- Audio output is the browser audio pipeline (MP3 320 kbps from Audius), not the desktop's bit-perfect WASAPI/FLAC path.
-
-## Project layout
-
-```
-Aelokia-Web/
-├── src/               The complete AELOKIA frontend (Svelte 5 + TS)
-│   ├── ui/            Screens: home, search, library, collections, now playing, queue,
-│   │                  stats, equalizer, store, jam, podcasts, settings, mini player…
-│   ├── state/         Reactive stores (player, library, settings, features)
-│   ├── design_system/ Fluent design tokens & materials
-│   └── core/l10n/     Localizations
-├── webshim/           THE BROWSER BACKEND (replaces Rust/Tauri)
-│   ├── tauri/         Aliased @tauri-apps modules: core (invoke), event, window, app,
-│   │                  opener, Channel
-│   └── backend/       Command registry + engines: player, audio graph (EQ/spectrum),
-│                       Audius client, LRCLIB client, library (IndexedDB), stats,
-│                       lyrics, discovery data, integrations, plugins
-├── public/            PWA manifest, service worker, icons
-├── docs/              Architecture, limitations, providers
-├── plugins/           The AELOKIA plugin registry (community plugins)
-├── index.html         SPA entry
-├── vercel.json        Deployment configuration
-└── vite.config.ts     Build with the Tauri→webshim aliases
-```
-
-## Develop
+## Run locally
 
 ```bash
-bun install        # or npm install
-bun run dev        # http://localhost:5173
-bun run build      # production build in dist/
-bun run check      # svelte-check
+npm install        # only crypto-js (for the JioSaavn DES decrypt)
+npm run dev        # http://localhost:3000
 ```
 
-No environment variables are required — the app is fully client-side. See `.env.example` for the optional overrides.
+Note: from residential IPs everything above works; from some datacenter IPs YouTube may throttle `/player` — the app degrades gracefully through the source chain.
 
-## Credits
+## Deploy
 
-- Design inspiration: the open-source desktop client ecosystem (see NOTICE.md for full third-party license details).
-- Music by the artists of [Audius](https://audius.org) via its public API.
-- Lyrics by [LRCLIB](https://lrclib.net) and headphone corrections by [AutoEq](https://github.com/jaakkopasanen/AutoEq).
+```bash
+npm run build      # fills dist/
+npx vercel deploy --prod   # or just push to main — Vercel auto-deploys
+```
 
-Made by Developer Pathan.
+No environment variables required — all upstreams are keyless public APIs. No secrets exist in the client code.
 
-## Support
+## Keyboard shortcuts
 
-- Buy Me a Coffee: https://buymeacoffee.com/5073340abdw
-- JEE ADV OSINT: https://jee-adv-osint.vercel.app/
-- USDT (TRC-20): `0x0594c6816E35E71E51bFc4322565e8D94A2ae406`
+`/` search · `Space` play/pause · `N`/`P` next/previous · `L` favorite · `F` fullscreen player · `Q` queue · `M` mute · `←/→` seek ±10 s · `Esc` close overlays
 
-The AELOKIA desktop application is currently under development. Stay tuned for future updates.
+## Data storage
+
+Favorites, playlists, recents, volume and the session snapshot (restores the playing track + position after a refresh) live in the browser's localStorage/sessionStorage only.

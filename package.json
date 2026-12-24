@@ -1,29 +1,17 @@
 {
-  "name": "aelokia",
+  "name": "aelokia-web",
+  "version": "2.0.0",
   "private": true,
-  "version": "1.0.0",
-  "type": "module",
-  "description": "AELOKIA — Music, unbounded. A fully independent, production-ready browser-native music app by Developer Pathan.",
+  "description": "Aelokia — Lagless Music · Originals First. Global search, instant playback, persistent player.",
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
-    "dev": "node scripts/generate-brand-icons.mjs && vite",
-    "build": "node scripts/generate-brand-icons.mjs && vite build",
-    "preview": "vite preview",
-    "check": "svelte-check --tsconfig ./tsconfig.json"
+    "dev": "node serve.js",
+    "start": "node serve.js",
+    "build": "node build.js"
   },
   "dependencies": {
-    "@tanstack/svelte-virtual": "^3.13.6",
-    "crypto-js": "^4.2.0",
-    "lucide-svelte": "^0.511.0",
-    "markdown-it": "^15.0.3"
-  },
-  "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^5.0.3",
-    "@tailwindcss/vite": "^4.1.7",
-    "svelte": "^5.28.1",
-    "svelte-check": "^4.1.6",
-    "tailwindcss": "^4.1.7",
-    "tslib": "^2.8.1",
-    "typescript": "^5.8.3",
-    "vite": "^6.3.2"
+    "crypto-js": "^4.2.0"
   }
 }

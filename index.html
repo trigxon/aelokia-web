@@ -1,30 +1,140 @@
-<!doctype html>
-<html lang="en" data-theme="dark">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="color-scheme" content="dark light" />
-    <title>AELOKIA</title>
-    <meta name="description" content="AELOKIA — Music, unbounded. Premium browser-native music streaming with 15-band equalizer, synced lyrics and offline library." />
-    <meta name="theme-color" content="#0a0a12" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="AELOKIA" />
-    <meta property="og:title" content="AELOKIA — Music, unbounded" />
-    <meta property="og:description" content="Premium browser-native music streaming with 15-band equalizer, synced lyrics and offline library. No installation required." />
-    <meta property="og:image" content="/icon-192.png" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="AELOKIA — Music, unbounded" />
-    <meta name="twitter:description" content="Premium browser-native music streaming with 15-band equalizer, synced lyrics and offline library." />
-    <meta name="twitter:image" content="/icon-192.png" />
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0b0b12" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0b12" media="(prefers-color-scheme: light)">
+<meta name="description" content="Aelokia — Lagless Music · Originals First. Search any song on Earth and play it instantly.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Home | Aelokia</title>
+<!-- Brand favicon set (Aelokia gradient A-mark) -->
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="icon" href="/assets/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#/home" aria-label="Aelokia home">
+    <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#22d3ee"/>
+      </linearGradient></defs>
+      <path d="M32 6 L56 58 H46 L32 27 L18 58 H8 Z" fill="url(#lg)"/>
+      <rect x="26" y="38" width="3" height="14" rx="1.5" fill="url(#lg)"/>
+      <rect x="35" y="34" width="3" height="18" rx="1.5" fill="url(#lg)"/>
+    </svg>
+    <div class="wordmark">AELOKIA<span class="tag">Lagless Music · Originals First</span></div>
+  </a>
+
+  <nav class="nav" id="nav" aria-label="Sections">
+    <a href="#/home" data-view="home">Home</a>
+    <a href="#/library" data-view="library">Library</a>
+    <a href="#/settings" data-view="settings">Settings</a>
+  </nav>
+
+  <div class="searchWrap">
+    <svg class="sIcon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <input id="search" type="search" placeholder="Search any song, artist, album…" autocomplete="off" spellcheck="false" aria-label="Search songs">
+    <div id="suggests" class="suggests" hidden></div>
+  </div>
+</header>
+
+<main id="view" class="view"><!-- views rendered by app.js --></main>
+
+<!-- ============ persistent player bar ============ -->
+<div id="player" class="player" hidden>
+  <div class="now">
+    <button id="likeBtn" class="pbtn like" title="Favorite (L)" aria-label="Favorite">
+      <svg viewBox="0 0 24 24" id="likeIco"><path d="M12 21s-7.5-4.6-9.7-9.1C.9 8.7 2.7 5 6.3 5c2.2 0 3.6 1.2 4.7 2.7C12.1 6.2 13.5 5 15.7 5c3.6 0 5.4 3.7 4 6.9C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>
+    </button>
+    <img id="pArt" alt="" src="">
+    <div class="meta">
+      <div id="pTitle" class="pTitle">—</div>
+      <div id="pArtist" class="pArtist">—</div>
+    </div>
+    <div id="eq" class="eq"><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="controls">
+    <div class="btns">
+      <button id="shuffleBtn" class="pbtn small" title="Shuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-3.2 3.9-1.5-1.8L13.2 6H17V3zM3 6h4.5l2.1 2.5-1.5 1.8L6 8H3V6zm14 9v-3l4 4-4 4v-3h-3.8l-2.2-2.6 1.5-1.8L14 15h3zM3 16h3l5.9-7H17v3l4-4-4-4v3h-1.8L9 15H3v1z" fill="currentColor"/></svg></button>
+      <button id="prevBtn" class="pbtn" title="Previous (P)" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-10-7z" fill="currentColor"/></svg></button>
+      <button id="playBtn" class="pbtn play" title="Play/Pause (Space)" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="playIco"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+      <button id="nextBtn" class="pbtn" title="Next (N)" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10-7z" fill="currentColor"/></svg></button>
+      <button id="repeatBtn" class="pbtn small" title="Repeat" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="seekRow">
+      <span id="cur">0:00</span>
+      <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="dur">0:00</span>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="volume">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8a5 5 0 010 8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume">
+    </div>
+    <div class="rightRow">
+      <div id="lagless" class="lagless">LAGLESS · <b id="lagState">IDLE</b></div>
+      <button id="queueBtn" class="pbtn small" title="Queue (Q)" aria-label="Queue"><svg viewBox="0 0 24 24"><path d="M4 6h12v2H4V6zm0 5h12v2H4v-2zm0 5h8v2H4v-2zm14-2l4 3-4 3v-6z" fill="currentColor"/></svg></button>
+      <button id="fsBtn" class="pbtn small" title="Full player (F)" aria-label="Open full player"><svg viewBox="0 0 24 24"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z" fill="currentColor"/></svg></button>
+    </div>
+    <div class="nextUp" id="nextUpWrap" hidden>
+      <img id="nextArt" alt="">
+      <div><small>UP NEXT · PRELOADED</small><div id="nextTitle"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ fullscreen player ============ -->
+<div id="fs" class="fs" hidden aria-label="Full screen player">
+  <div class="fsBackdrop" id="fsBackdrop"></div>
+  <button id="fsClose" class="fsClose" aria-label="Close">&#10005;</button>
+  <div class="fsBody">
+    <div class="fsArtWrap"><img id="fsArt" alt=""><div id="fsEq" class="eq big"><i></i><i></i><i></i><i></i></div></div>
+    <div class="fsMeta">
+      <div id="fsTitle" class="fsTitle">—</div>
+      <div id="fsArtist" class="fsArtist">—</div>
+      <button id="fsLike" class="fsLike" title="Favorite (L)" aria-label="Favorite">
+        <svg viewBox="0 0 24 24"><path d="M12 21s-7.5-4.6-9.7-9.1C.9 8.7 2.7 5 6.3 5c2.2 0 3.6 1.2 4.7 2.7C12.1 6.2 13.5 5 15.7 5c3.6 0 5.4 3.7 4 6.9C19.5 16.4 12 21 12 21z" fill="currentColor"/></svg>
+      </button>
+    </div>
+    <div class="seekRow fsSeek">
+      <span id="fsCur">0:00</span>
+      <input id="fsSeek" type="range" min="0" max="1000" value="0" aria-label="Seek">
+      <span id="fsDur">0:00</span>
+    </div>
+    <div class="btns fsBtns">
+      <button id="fsShuffle" class="pbtn small" title="Shuffle" aria-label="Shuffle"><svg viewBox="0 0 24 24"><path d="M17 3l4 4-4 4V8h-2.6l-3.2 3.9-1.5-1.8L13.2 6H17V3zM3 6h4.5l2.1 2.5-1.5 1.8L6 8H3V6zm14 9v-3l4 4-4 4v-3h-3.8l-2.2-2.6 1.5-1.8L14 15h3zM3 16h3l5.9-7H17v3l4-4-4-4v3h-1.8L9 15H3v1z" fill="currentColor"/></svg></button>
+      <button id="fsPrev" class="pbtn" title="Previous (P)" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-10-7z" fill="currentColor"/></svg></button>
+      <button id="fsPlay" class="pbtn play" title="Play/Pause (Space)" aria-label="Play or pause"><svg viewBox="0 0 24 24" id="fsPlayIco"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button>
+      <button id="fsNext" class="pbtn" title="Next (N)" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l10-7z" fill="currentColor"/></svg></button>
+      <button id="fsRepeat" class="pbtn small" title="Repeat" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z" fill="currentColor"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ queue drawer ============ -->
+<aside id="queueDrawer" class="queueDrawer" hidden aria-label="Play queue">
+  <div class="qHead">
+    <b>Queue</b>
+    <span id="qCount" class="qCount"></span>
+    <button id="qClose" class="pbtn small" title="Close" aria-label="Close queue">&#10005;</button>
+  </div>
+  <div id="qList" class="qList"></div>
+  <div class="qFoot"><button id="qClear" class="ghostBtn">Clear queue</button></div>
+</aside>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="app.js"></script>
+</body>
 </html>

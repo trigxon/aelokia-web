@@ -1,8 +1,5 @@
-node_modules
-dist
+node_modules/
+dist/
 .vercel
-.git
 *.log
-
-# Brand icons: generated at dev/build time from scripts/brand/*.b64
-public/*.png
+.DS_Store
