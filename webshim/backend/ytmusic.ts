@@ -86,13 +86,24 @@ function persist(entry: YtStreamEntry): void {
   }
 }
 
-/** Decide the URL the audio element should load: direct when CORS-capable
- * (googlevideo w/ ACAO:* or a browser-side Invidious instance URL), proxied
- * otherwise. */
+/** Decide the URL the audio element should load.
+ *
+ * The <audio> element does NOT need CORS to play a media URL (media playback
+ * is not a CORS-gated fetch), so the DIRECT googlevideo URL is always the
+ * first choice — the user's browser IP fetches it, exactly like the YouTube
+ * site itself does, and no server bandwidth is spent. The /api/yt-audio proxy
+ * is only the fallback (server datacenter IPs are flow-blocked by
+ * googlevideo, so the proxy is a last resort, not the primary path).
+ *
+ * Invidious `local=true` candidate URLs point at the instance's own
+ * CORS-open proxy — always direct. */
 function playableUrl(cand: YtCandidate): string {
-  if (cand.acao === '*') return cand.url;
-  // Invidious `local=true` candidate URLs point at the instance itself.
+  // Invidious instance-local URLs: direct (CORS-open for Web Audio too).
   if (cand.acao && /^https?:\/\//i.test(cand.acao) && cand.url.startsWith(cand.acao)) return cand.url;
+  // googlevideo from the server resolver: play DIRECT — <audio> media
+  // playback needs no CORS, and the user's IP is not bot-walled.
+  if (/(^|\.)googlevideo\.com$/i.test(new URL(cand.url).hostname)) return cand.url;
+  if (cand.acao === '*') return cand.url;
   return `${PROXY}?u=${encodeURIComponent(cand.url)}`;
 }
 

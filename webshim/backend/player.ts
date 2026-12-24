@@ -156,8 +156,7 @@ class PlayerEngine {
     if (track?.videoId && isYouTubeId(track.videoId)) {
       const swap = async (url: string): Promise<boolean> => {
         try {
-          this.active.src = url;
-          this.active.load();
+          this.setSrc(this.active, url);
           if (at > 1) this.active.currentTime = Math.max(0, at - 1);
           await this.active.play();
           this.error = null;
@@ -206,8 +205,7 @@ class PlayerEngine {
         this.isBuffering = true;
         this.emitSnapshot();
         try {
-          this.active.src = demoted;
-          this.active.load();
+          this.setSrc(this.active, demoted);
           if (at > 1) this.active.currentTime = Math.max(0, at - 1);
           await this.active.play();
           this.error = null;
@@ -237,8 +235,7 @@ class PlayerEngine {
     this.isBuffering = true;
     this.emitSnapshot();
     try {
-      this.active.src = streamUrlOn(nextHost, track.videoId);
-      this.active.load();
+      this.setSrc(this.active, streamUrlOn(nextHost, track.videoId));
       if (at > 1) this.active.currentTime = Math.max(0, at - 1);
       await this.active.play();
       this.error = null;
@@ -275,9 +272,23 @@ class PlayerEngine {
   }
 
   private makeElement(): HTMLAudioElement {
+    // NO crossOrigin here: googlevideo serves media without ACAO and
+    // <audio> playback itself needs no CORS — a blanket 'anonymous' makes
+    // every direct URL fail to load. CORS mode is chosen per source instead
+    // (setSrc below) so the Web Audio analyser only gets fed CORS-clean
+    // sources (proxy / instance-local URLs).
     const el = new Audio();
-    el.crossOrigin = 'anonymous';
     return el;
+  }
+
+  /** Assign a source with the right CORS mode per URL class. */
+  private setSrc(el: HTMLAudioElement, src: string): void {
+    const proxied = src.includes('/api/yt-audio?') || src.includes('/api/audio-proxy?');
+    const instanceLocal = /^https?:\/\/[^/]*(invidious|inv\.|yewtu\.|nadeko|chocolatemoo|tiekoetter|f5\.si)/i.test(src);
+    if (proxied || instanceLocal) el.crossOrigin = 'anonymous';
+    else el.crossOrigin = null;
+    el.src = src;
+    el.load();
   }
 
   private makeGain(el: HTMLAudioElement): GainNode {
@@ -390,8 +401,7 @@ class PlayerEngine {
   private async load(el: HTMLAudioElement, track: BackendPlayableTrack, force = false): Promise<void> {
     const src = await this.resolveSource(track);
     if (force || el.src !== src) {
-      el.src = src;
-      el.load();
+      this.setSrc(el, src);
     }
   }
 
