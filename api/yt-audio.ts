@@ -21,7 +21,12 @@ const MAX_HOP_BYTES = 2 * 1024 * 1024;
 const WEB_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:140.0) Gecko/20100101 Firefox/140.0';
 
 type UrlReq = Req & { url?: string };
-type WriteRes = Res & { write?: (chunk: unknown) => boolean };
+type WriteRes = Res & {
+  write?: (chunk: unknown) => boolean;
+  flushHeaders?: () => void;
+  writableEnded?: boolean;
+  destroyed?: boolean;
+};
 
 function cors(res: Res): void {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -127,7 +132,14 @@ export default async function handler(req: UrlReq, res: WriteRes): Promise<void>
     if (upstream.body) {
       const writer = (res as WriteRes).write;
       if (typeof writer === 'function') {
-        for await (const chunk of upstream.body) writer(chunk);
+        // Send headers early so the edge opens the response path before the
+        // body arrives — cross-region (iad1 fn → hkg1 edge) body streaming
+        // stalls when headers wait for the first chunk.
+        res.flushHeaders?.();
+        for await (const chunk of upstream.body) {
+          if (res.writableEnded || res.destroyed) return;
+          writer(chunk);
+        }
       } else {
         const buf = new Uint8Array(await upstream.arrayBuffer());
         res.end(Buffer.from(buf).toString('binary'));
