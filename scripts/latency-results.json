@@ -48,5 +48,30 @@
       }
     ],
     "detSpreadMs": 0
+  },
+  {
+    "ts": "2026-12-25T05:48:20.318Z",
+    "base": "http://localhost:3111",
+    "results": [
+      {
+        "name": "search_latency",
+        "p50": 1,
+        "p95": 343,
+        "verdict": "PASS"
+      },
+      {
+        "name": "suggest_latency",
+        "p50": 36,
+        "p95": 100,
+        "verdict": "PASS"
+      },
+      {
+        "name": "resolve_latency",
+        "p50": 642,
+        "p95": 1130,
+        "verdict": "OVER BUDGET"
+      }
+    ],
+    "detSpreadMs": 1
   }
 ]

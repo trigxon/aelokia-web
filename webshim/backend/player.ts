@@ -12,10 +12,29 @@ import { eventBus } from './bus';
 import { idbGet, idbPut, STORE } from './idb';
 import { prefs } from './prefs';
 import { audius, streamUrl, streamUrlOn, healthyHostNames, type BackendYtTrack } from './audius';
-import { decodeEntities, isSaavnSong, saavn } from './saavn';
+import { decodeEntities, isSaavnSong, saavn, saavnDownloadLadder } from './saavn';
 import { ytmusic, isYouTubeId } from './ytmusic';
 import { stats } from './stats';
 import { library } from './library';
+import { resolvePlayability, type PlayabilityEntry } from './playability';
+
+/**
+ * §2.4/2.5: record a play outcome against the playability service so the
+ * search UI can gate Play buttons on real outcomes and the metrics report
+ * `play_success_rate` from actual clicks, not guesses.
+ */
+async function notePlayOutcome(track: BackendPlayableTrack, state: 'playable' | 'preview' | 'unavailable', stage: string, reason?: string): Promise<void> {
+  const key = track.videoId ?? track.playbackUrl ?? '';
+  if (!key) return;
+  try {
+    await resolvePlayability(key, async () => ({ state, stage, reason }));
+  } catch { /* metrics only — never block playback */ }
+}
+
+/** Consult the playability service from UI-side code (gate Top results). */
+export async function probePlayability(key: string, probe: () => Promise<{ state: 'playable' | 'preview' | 'unavailable'; stage: string; reason?: string }>): Promise<PlayabilityEntry> {
+  return resolvePlayability(key, probe);
+}
 
 /** Resolve a saavn song record for stream URL extraction (raw saavn shape). */
 async function saavnSongLookup(videoId: string) {
@@ -24,14 +43,8 @@ async function saavnSongLookup(videoId: string) {
   return song as { id: string; downloadUrl?: Array<{ quality: string; link: string }> } | null;
 }
 
-/** Quality ladder: best → worst direct CDN URLs for a saavn song. */
-function saavnDownloadLadder(song: { downloadUrl?: Array<{ quality: string; link: string }> }): string[] {
-  const ladder = song.downloadUrl ?? [];
-  const byKbps = (k: number) => ladder.find((d) => d.quality === `${k}kbps`)?.link;
-  const urls = [byKbps(320), byKbps(160), byKbps(96), byKbps(48), byKbps(12)].filter(Boolean) as string[];
-  if (!urls.length && ladder.length) urls.push(ladder[ladder.length - 1].link);
-  return urls;
-}
+// saavnDownloadLadder moved to saavn.ts (shared with the search-side
+// playability gate) — imported above with the other saavn exports.
 
 export interface BackendPlayableTrack {
   title: string;
@@ -389,11 +402,66 @@ class PlayerEngine {
       // another catalog) after the original resolution failed mid-song.
       const override = this.sourceOverrides.get(track.videoId);
       if (override) return override;
-      const s = await ytmusic.resolveStream(track.videoId);
-      return s.url;
+      // §2.2 stage 5 — query-variant expansion: when the canonical InnerTube
+      // ladder yields nothing (embed-restricted, DRM-flagged, deleted), retry
+      // the same song as a normalized text search before giving up. The
+      // sanity gate (§2.3) is applied by the search-side matcher; the player
+      // only retries and plays what the catalog itself returned for the query.
+      const s = await ytmusic.resolveStream(track.videoId).catch(() => null);
+      if (s?.url) return s.url;
+      const alt = await this.resolveViaQueryVariants(track);
+      if (alt) return alt;
+      throw new Error('Could not resolve stream');
     }
     if (track.videoId) return streamUrl(track.videoId);
     throw new Error('Track has no playable source');
+  }
+
+  /**
+   * §2.2 stage 5: alternate query expansion for resolution. Strips
+   * parenthetical noise ("(Official Video)", "(Audio)", "(Lyrics)") and
+   * version markers, tries `title + artist`, `title + "official audio"`,
+   * `title + "topic"` on the global catalog, and accepts the first hit that
+   * passes the §2.3 metadata sanity check (title ≥ 0.75 trigram, primary
+   * artist, duration ±3–5s). Returns null when nothing sane matches —
+   * better to fail than play the wrong song.
+   */
+  private async resolveViaQueryVariants(track: BackendPlayableTrack): Promise<string | null> {
+    const { metadataSanity } = await import('./playability');
+    const rawTitle = track.title || '';
+    const stripped = rawTitle
+      .replace(/\((official\s+(video|audio|music\s*video|lyric[s]?\s*video)|audio|lyrics|lyric|hd|hq)\)/gi, ' ')
+      .replace(/\[(official\s+(video|audio)|audio|lyrics)\]/gi, ' ')
+      .replace(/\b(official\s+(video|audio))\b/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    const primaryArtist = (track.artist || '').split(/,\s*/)[0]?.split(/\s*•\s*/)[0] ?? '';
+    const queries = [
+      `${stripped} ${primaryArtist}`.trim(),
+      `${stripped} official audio`,
+      `${stripped} topic`,
+      stripped,
+    ].filter((q) => q.length > 2);
+    const seen = new Set<string>([track.videoId ?? '']);
+    for (const query of [...new Set(queries)]) {
+      try {
+        const results = await ytmusic.searchSongs(query, 5);
+        const best = results
+          .filter((r) => r.videoId && !seen.has(r.videoId))
+          .find((r) => metadataSanity(
+            { title: stripped, artist: primaryArtist, durationSec: (track.durationMs || 0) / 1000 || undefined },
+            { title: r.title, artist: r.artist, durationSec: r.durationSeconds || undefined },
+            { remix: /remix|slowed|sped|edit|acoustic/i.test(rawTitle) },
+          ));
+        if (best) {
+          const s = await ytmusic.resolveStream(best.videoId);
+          if (track.videoId) this.sourceOverrides.set(track.videoId, s.url);
+          return s.url;
+        }
+        for (const r of results) if (r.videoId) seen.add(r.videoId);
+      } catch { /* variant exhausted — try the next */ }
+    }
+    return null;
   }
 
   /* ─── playback core ─────────────────────────────────────── */
@@ -518,6 +586,7 @@ class PlayerEngine {
       this.error = null;
       this.streamRetries = 0;
       this.preloadedKey = null;
+      void notePlayOutcome(track, 'playable', 'primary');
       this.updateMediaSession(track);
       this.startSnapshotLoop();
       this.schedulePersist();
@@ -526,6 +595,7 @@ class PlayerEngine {
       this.isPlaying = false;
       this.isBuffering = false;
       this.error = err instanceof Error ? err.message : 'Playback failed';
+      void notePlayOutcome(track, 'unavailable', 'primary', this.error);
     }
     this.emitSnapshot();
   }

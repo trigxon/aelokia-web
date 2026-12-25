@@ -19,15 +19,18 @@ import {
   type GenreItem,
 } from './audius';
 import {
+  artistNames,
   decodeEntities,
   mapSaavnAlbum,
   mapSaavnArtist,
   mapSaavnPlaylist,
   mapSaavnSong,
   saavn,
+  saavnDownloadLadder,
   saavnHomeShelves,
 } from './saavn';
 import { ytmusic } from './ytmusic';
+import { resolvePlayability } from './playability';
 import { lsGet, lsSet } from './idb';
 import { stats } from './stats';
 
@@ -319,8 +322,36 @@ export const dataCommands = {
       const score = text > 0 ? text * (0.55 + 0.45 * popN) - markerPenalty(title) : 0;
       return { s, plays, score };
     });
-    const pool = candidates.filter((c) => c.score > 0);
-    const bestSaavnSong = pool.sort((a, b) => b.score - a.score)[0]?.s ?? null;
+    const pool = candidates.filter((c) => c.score > 0).sort((a, b) => b.score - a.score);
+    // §1.1 playability gate: the Top result must be the highest-popularity
+    // candidate that can actually START. Probe the top 3 (bounded, so the
+    // search latency budget survives): each probe resolves the candidate's
+    // stream URL with a hard timeout. saavn/Audius ids resolve natively;
+    // YouTube ids go through the resolve ladder. The first candidate that
+    // produces a URL wins; if none of the top 3 resolve we still show the
+    // best-scored one (the player's full chain with query-variant expansion
+    // gets a final chance at click time — the card is not marked dead).
+    const playableOf = (s: typeof pool[number]['s']): Promise<boolean> => {
+      const vid = (s as { ytVideoId?: string }).ytVideoId ?? (s.id ? `S_${s.id}` : '');
+      if (!vid) return Promise.resolve(false);
+      return resolvePlayability(vid, async () => {
+        if (vid.startsWith('S_')) {
+          const song = await saavn.song(vid.slice(2)).catch(() => null);
+          const ladder = song ? saavnDownloadLadder(song as { downloadUrl?: Array<{ quality: string; link: string }> }) : [];
+          return { state: ladder.length ? 'playable' : 'unavailable', stage: 'saavn-ladder', reason: ladder.length ? undefined : 'no saavn url' };
+        }
+        const st = await ytmusic.resolveStream(vid).then(() => true, () => false);
+        return { state: st ? 'playable' : 'unavailable', stage: 'yt-ladder', reason: st ? undefined : 'yt ladder empty' };
+      }).then((e) => e.state === 'playable' || e.state === 'preview');
+    };
+    let bestSaavnSong: typeof pool[number]['s'] | null = pool[0]?.s ?? null;
+    for (const cand of pool.slice(0, 3)) {
+      const ok = await Promise.race([
+        playableOf(cand.s),
+        new Promise<boolean>((r) => setTimeout(() => r(false), 400)),
+      ]).catch(() => false);
+      if (ok) { bestSaavnSong = cand.s; break; }
+    }
     // Exact artist match wins — but only when the artist is genuinely famous.
     // Cover bands name themselves after hit songs ("Shape of You" the artist
     // has ~1.2k followers); when a strong song match exists, only a major
@@ -340,13 +371,46 @@ export const dataCommands = {
       }
     }
     if (exactSaavnArtist && artistWins) {
-      const img = exactSaavnArtist.image?.find((i) => i.quality === '500x500')?.link ?? exactSaavnArtist.image?.[exactSaavnArtist.image.length - 1]?.link ?? '';
       const artistName = decodeEntities(exactSaavnArtist.name || q);
+      // §1.1 intent detection: an artist query surfaces that artist's
+      // MOST POPULAR PLAYABLE SONG as the Top result (not an artist card).
+      // artistSongs returns popularity-sorted songs; the gate below picks
+      // the first one that resolves, mirroring the song-candidate gate.
+      const artistTop = await saavn.artistSongs(exactSaavnArtist.id).catch(() => []);
+      const ranked = artistTop
+        .map((s) => ({ s, plays: Number(s.playCount) || 0 }))
+        .sort((a, b) => b.plays - a.plays);
+      for (const { s } of ranked.slice(0, 3)) {
+        const ok = await resolvePlayability(`S_${s.id}`, async () => {
+          const song = await saavn.song(s.id).catch(() => null);
+          const ladder = song ? saavnDownloadLadder(song as { downloadUrl?: Array<{ quality: string; link: string }> }) : [];
+          return { state: ladder.length ? 'playable' : 'unavailable', stage: 'saavn-ladder', reason: ladder.length ? undefined : 'no url' };
+        }).then((e) => e.state === 'playable').catch(() => false);
+        if (ok) {
+          const artistStr = decodeEntities(artistNames(s.primaryArtists, s.featuredArtists) || artistName);
+          const img = s.image?.find((i) => i.quality === '500x500')?.link ?? s.image?.[s.image.length - 1]?.link ?? '';
+          return {
+            kind: 'song',
+            name: decodeEntities(s.name || q),
+            typeLabel: 'Song',
+            subtitle: artistStr,
+            artist: artistStr,
+            artistBrowseId: exactSaavnArtist.id,
+            browseId: s.album?.id ?? '',
+            videoId: `S_${s.id}`,
+            playlistId: '',
+            artworkUrl: img,
+          };
+        }
+      }
+      // Artist's songs unresolvable (rare): the artist card is the honest
+      // fallback — still a real, working navigation target.
+      const img = exactSaavnArtist.image?.find((i) => i.quality === '500x500')?.link ?? exactSaavnArtist.image?.[exactSaavnArtist.image.length - 1]?.link ?? '';
       return {
         kind: 'artist',
         name: artistName,
         typeLabel: 'Artist',
-        subtitle: 'Artist',
+        subtitle: '',
         artist: artistName,
         artistBrowseId: exactSaavnArtist.id,
         browseId: exactSaavnArtist.id,
@@ -367,7 +431,7 @@ export const dataCommands = {
             kind: 'artist',
             name: exactYt.name,
             typeLabel: 'Artist',
-            subtitle: 'Artist',
+            subtitle: '',
             artist: exactYt.name,
             artistBrowseId: exactYt.browseId,
             browseId: exactYt.browseId,
@@ -391,7 +455,9 @@ export const dataCommands = {
         kind: 'song',
         name: decodeEntities(bestSaavnSong.name || q),
         typeLabel: 'Song',
-        subtitle: `Song · ${artistStr}`,
+        // Metadata line renders "{typeLabel} • {subtitle}": subtitle must
+        // carry artist/duration only — a type word here duplicates the label.
+        subtitle: artistStr,
         artist: artistStr,
         artistBrowseId: artistId,
         browseId: bestSaavnSong.album?.id ?? '',
@@ -414,7 +480,8 @@ export const dataCommands = {
         kind: 'album',
         name: decodeEntities(al.name || q),
         typeLabel: 'Album',
-        subtitle: `Album · ${artistStr}`,
+        // "{typeLabel} • {subtitle}" render: artist only, never "Album · …".
+        subtitle: artistStr,
         artist: artistStr,
         artistBrowseId: '',
         browseId: al.id,
@@ -436,7 +503,7 @@ export const dataCommands = {
         kind: 'artist',
         name: exactArtist.name || exactArtist.handle || q,
         typeLabel: 'Artist',
-        subtitle: 'Artist',
+        subtitle: '',
         artist: exactArtist.name || exactArtist.handle || '',
         artistBrowseId: exactArtist.id,
         browseId: exactArtist.id,
@@ -457,7 +524,8 @@ export const dataCommands = {
         kind: 'song',
         name: bestTrack.title || q,
         typeLabel: 'Song',
-        subtitle: `Song · ${artistName}`,
+        // "{typeLabel} • {subtitle}" render: artist only, never "Song · …".
+        subtitle: artistName,
         artist: artistName,
         artistBrowseId: bestTrack.user?.id ?? '',
         browseId: '',
@@ -473,7 +541,7 @@ export const dataCommands = {
         kind: 'artist',
         name: partialArtist.name || partialArtist.handle || q,
         typeLabel: 'Artist',
-        subtitle: 'Artist',
+        subtitle: '',
         artist: partialArtist.name || partialArtist.handle || '',
         artistBrowseId: partialArtist.id,
         browseId: partialArtist.id,

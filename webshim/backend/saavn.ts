@@ -179,7 +179,7 @@ async function api<T>(path: string, params: Record<string, string | number | und
 
 /* ─── field helpers ───────────────────────────────────────── */
 
-function artistNames(primary?: string | Array<{ id: string; name: string }>, featured?: string | Array<{ id: string; name: string }>): string {
+export function artistNames(primary?: string | Array<{ id: string; name: string }>, featured?: string | Array<{ id: string; name: string }>): string {
   const names: string[] = [];
   if (typeof primary === 'string' && primary.trim()) names.push(primary.trim());
   else if (Array.isArray(primary)) names.push(...primary.map((a) => a.name).filter(Boolean));
@@ -393,4 +393,13 @@ export async function saavnHomeShelves(): Promise<BackendYtHomeShelf[]> {
     /* fall back to whatever shelves were built */
   }
   return shelves;
+}
+
+/** Quality ladder: best → worst direct CDN URLs for a saavn song. */
+export function saavnDownloadLadder(song: { downloadUrl?: Array<{ quality: string; link: string }> }): string[] {
+  const ladder = song.downloadUrl ?? [];
+  const byKbps = (k: number) => ladder.find((d) => d.quality === `${k}kbps`)?.link;
+  const urls = [byKbps(320), byKbps(160), byKbps(96), byKbps(48), byKbps(12)].filter(Boolean) as string[];
+  if (!urls.length && ladder.length) urls.push(ladder[ladder.length - 1].link);
+  return urls;
 }

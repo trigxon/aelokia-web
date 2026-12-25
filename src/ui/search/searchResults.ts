@@ -288,7 +288,8 @@ export function instantTopResult(query: string): TopResult | null {
       kind: 'song',
       name: best.item.title,
       typeLabel: 'Song',
-      subtitle: `Song · ${best.item.artist}`,
+      // Card renders "{typeLabel} • {subtitle}" — artist only here.
+      subtitle: best.item.artist,
       artist: best.item.artist,
       artistBrowseId: '',
       browseId: best.item.albumId ?? '',
@@ -302,7 +303,8 @@ export function instantTopResult(query: string): TopResult | null {
       kind: 'artist',
       name: best.item.name,
       typeLabel: 'Artist',
-      subtitle: 'Artist',
+      // Card renders "{typeLabel} • {subtitle}": no duplicated type word.
+      subtitle: '',
       artist: best.item.name,
       artistBrowseId: best.item.id,
       browseId: best.item.id,
@@ -507,6 +509,9 @@ export function searchResultDetails(result: SearchResult) {
   }
   const { title, artist, artworkUrl } = result.item;
   const type = result.kind === 'track' ? t('searchBadgeSong', 'Song') : t('searchBadgeAlbum', 'Album');
+  // Used as a standalone second line (Recent searches rows): "Song · artist"
+  // is correct there. The Top-result card builds its own line from
+  // typeLabel + subtitle and must never nest the type twice.
   return { label: title, sub: artist ? `${type} · ${artist}` : type, art: artworkUrl };
 }
 

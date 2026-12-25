@@ -349,14 +349,24 @@ async function ytSearch(action: 'songs' | 'artists' | 'albums' | 'playlists', q:
   let out: unknown[] = [];
   if (action === 'songs') {
     out = rows.filter((r) => r.videoId).slice(0, limit).map((r) => {
-      const sub = r.subtitle.split(' • ').map((s) => s.trim()).filter(Boolean);
+      let sub = r.subtitle.split(' • ').map((s) => s.trim()).filter(Boolean);
       const duration = sub.find((s) => /^\d{1,2}:\d{2}/.test(s)) ?? '';
+      // YT Music subtitle: "Song • Artist • Album • 3:32" — the leading type
+      // token must never leak into the artist field (it produced rows like
+      // "Song · Imagine Dragons • Evolve" and duplicated type labels).
+      const TYPE_WORDS = new Set(['song', 'video', 'single', 'album', 'ep', 'ep']);
+      while (sub.length && TYPE_WORDS.has(sub[0].toLowerCase())) sub.shift();
       let artist = sub[0] ?? '';
       let album = '';
       if (duration) {
         const idx = sub.indexOf(duration);
-        if (idx >= 0) album = sub.slice(1, idx).filter((s) => s !== artist).join(' • ');
-        artist = sub.slice(0, idx).join(' • ') || artist;
+        if (idx >= 0) {
+          // subtitle (type stripped) is Artist • Album • 3:32: artist is the
+          // first segment, album the segments in between — never joined
+          // into one "Artist • Album" artist string.
+          artist = sub[0] || artist;
+          album = sub.slice(1, idx).filter((s) => s !== artist).join(' • ');
+        }
       } else if (sub.length > 1) {
         album = sub.slice(1).join(' • ');
       }
@@ -388,7 +398,9 @@ async function ytSearch(action: 'songs' | 'artists' | 'albums' | 'playlists', q:
         kind: 'album',
         name: r.name,
         artist,
-        subtitle: `Album · ${artist}${year ? ` · ${year}` : ''}`,
+        // Top-result card renders "{typeLabel} • {subtitle}": artist+year
+        // only — never the "Album ·" prefix (it duplicated the type label).
+        subtitle: [artist, year].filter(Boolean).join(' · '),
         browseId: r.browseId,
         playlistId: r.browseId,
         artworkUrl: r.artworkUrl,

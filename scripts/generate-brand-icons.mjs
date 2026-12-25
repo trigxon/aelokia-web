@@ -18,7 +18,10 @@ const SRC = join(root, 'scripts', 'brand');
 const ASSETS = [
   { b64: 'favicon-16.png.b64', out: 'public/favicon-16.png' },
   { b64: 'favicon-32.png.b64', out: 'public/favicon-32.png' },
+  { b64: 'favicon.ico.b64', out: 'public/favicon.ico' },
   { b64: 'icon-192.png.b64', out: 'public/icon-192.png' },
+  { b64: 'icon-512.png.b64', out: 'public/icon-512.png' },
+  { b64: 'maskable-icon-512.png.b64', out: 'public/maskable-icon-512.png' },
   { b64: 'apple-touch-icon.png.b64', out: 'public/apple-touch-icon.png' },
   { b64: 'logo-mark.png.b64', out: 'public/logo-mark.png' },
 ];

@@ -1,0 +1,32 @@
+{
+  "ts": "2026-12-25T05:47:08.926Z",
+  "n": 42,
+  "ok": 0,
+  "fail": 42,
+  "rate": 0,
+  "stages": {},
+  "latencyP50": 0,
+  "latencyP95": 0,
+  "failures": [
+    "believer imagine dragons: client legs empty",
+    "blinding lights the weeknd: client legs empty",
+    "shape of you ed sheeran: client legs empty",
+    "despacito luis fonsi: client legs empty",
+    "sunny sanam: client legs empty",
+    "tum hi ho arijit singh: client legs empty",
+    "kesariya brahmastra: client legs empty",
+    "ap dhillon brown munde: client legs empty",
+    "karan aujla tauba: client legs empty",
+    "sidhu moose wala legend: client legs empty",
+    "achivements shubh: client legs empty",
+    "staying alive bee gees: client legs empty",
+    "bohemian rhapsody queen: client legs empty",
+    "billie jean michael jackson: client legs empty",
+    "smells like teen spirit nirvana: client legs empty",
+    "wonderwall oasis: client legs empty",
+    "creep radiohead: client legs empty",
+    "clocks coldplay: client legs empty",
+    "viva la vida coldplay: client legs empty",
+    "rollin limp bizkit: client legs empty"
+  ]
+}
