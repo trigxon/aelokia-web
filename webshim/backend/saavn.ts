@@ -14,6 +14,8 @@
 import type { BackendYtHomeShelf, BackendYtTrack, BackendYtEntity } from './audius';
 
 const MIRRORS = [
+  'https://jiosaavn-api-2.vercel.app',
+  'https://saavn.me',
   'https://jiosaavn-api-privatecvc2.vercel.app',
   'https://saavnapi.me',
 ];

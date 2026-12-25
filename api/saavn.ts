@@ -13,6 +13,8 @@
 import type { Req, Res } from './_types';
 
 const MIRRORS = [
+  'https://jiosaavn-api-2.vercel.app',
+  'https://saavn.me',
   'https://jiosaavn-api-privatecvc2.vercel.app',
   'https://saavnapi.me',
 ];
