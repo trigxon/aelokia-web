@@ -91,7 +91,9 @@ export function scoreGuess(
   const label = normalizeText(candidate.label);
   const artist = normalizeText(candidate.artist ?? '');
 
-  // matchConfidence: best of trigram / prefix / token overlap.
+  // matchConfidence: best of trigram / prefix / token overlap / edit
+  // distance (B2 names all four signals; edit distance rescues intra-word
+  // transpositions like "beleiver"→"believer" that trigrams miss).
   let confidence = 0;
   if (label) {
     if (label === q) confidence = 1;
@@ -99,7 +101,13 @@ export function scoreGuess(
     else {
       const tri = trigramSimilarity(q, label);
       const tok = tokenOverlap(q, label);
-      confidence = Math.max(tri, tok * 0.85);
+      let edit = 0;
+      const lenDiff = Math.abs(q.length - label.length);
+      if (q.length >= 4 && label.length >= 4 && lenDiff <= 2) {
+        const d = editDistance(q, label, 2);
+        if (d <= 2) edit = 1 - d / Math.max(q.length, label.length);
+      }
+      confidence = Math.max(tri, tok * 0.85, edit);
     }
     // Artist-name queries: "weeknd" predicting the artist entry.
     if (artist && q && artist.startsWith(q)) confidence = Math.max(confidence, 0.75);

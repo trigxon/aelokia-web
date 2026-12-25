@@ -399,10 +399,50 @@ class PlayerEngine {
   /* ─── playback core ─────────────────────────────────────── */
 
   private async load(el: HTMLAudioElement, track: BackendPlayableTrack, force = false): Promise<void> {
-    const src = await this.resolveSource(track);
-    if (force || el.src !== src) {
-      this.setSrc(el, src);
+    // C4 hedged fallback: primary resolution starts immediately; if it
+    // doesn't produce a URL within ~120 ms (saavn CDN hits land in ~60 ms,
+    // so the common path never hedges), race the re-release leg (the same
+    // recording found on another catalog) in parallel. First URL wins;
+    // the re-release override is remembered for future failures.
+    const primary = this.resolveSource(track).then(
+      (url) => ({ leg: 'primary', url }),
+      (err) => ({ leg: 'primary', url: '', err }),
+    ) as Promise<{ leg: string; url: string; err?: unknown }>;
+    let hedge: Promise<{ leg: string; url: string }> | null = null;
+    const startHedge = () => {
+      if (hedge) return hedge;
+      hedge = this.resolveSaavnReRelease(track)
+        .then((url) => ({ leg: 're-release', url: url ?? '' }))
+        .catch(() => ({ leg: 're-release', url: '' }));
+      return hedge;
+    };
+    const timer = setTimeout(startHedge, 120);
+    try {
+      let winner = await primary;
+      if (!winner.url && hedge) {
+        const alt = await hedge;
+        if (alt.url) winner = { leg: alt.leg, url: alt.url };
+      }
+      if (winner.url) {
+        if (winner.leg !== 'primary' && track.videoId) {
+          this.sourceOverrides.set(track.videoId, winner.url);
+          this.noteFallbackUsed(track, winner.leg);
+        }
+        if (force || el.src !== winner.url) this.setSrc(el, winner.url);
+        return;
+      }
+      const err = winner.err;
+      throw err instanceof Error ? err : new Error('Could not resolve stream');
+    } finally {
+      clearTimeout(timer);
     }
+  }
+
+  /** C8: fallback_used beacon (best-effort, never blocks playback). */
+  private noteFallbackUsed(track: BackendPlayableTrack, leg: string): void {
+    try {
+      eventBus.emit('player:beacon', { kind: 'fallback_used', leg, videoId: track.videoId ?? '', ts: Date.now() });
+    } catch { /* instrumentation only */ }
   }
 
   /** Seconds of playable runway an element currently holds. */

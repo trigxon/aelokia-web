@@ -1,5 +1,5 @@
 {
-  "ts": "2026-12-25T04:11:36.442Z",
+  "ts": "2026-12-25T04:52:23.075Z",
   "pass": 20,
   "fail": 0,
   "total": 20,
@@ -24,8 +24,9 @@
     "PASS dynamite: #1 = \"Dynamite\" — BTS • BE (plays n/a)",
     "PASS gatubela: #1 = \"GATÚBELA\" — KAROL G & Maldy • MAÑANA SER (plays n/a)",
     "PASS despacito: #1 = \"Despacito\" — Luis Fonsi & Daddy Yankee •  (plays n/a)",
-    "PASS ideal white: #1 = \"Reebok (My Favorite Things Ver.)\" — Satoko Shibata • My Favorite (plays n/a)",
+    "PASS ideal white: #1 = \"Ideal White\" — Mashiro Ayano • WHITE PLACE (plays n/a)",
     "PASS determinism: 10x same query → identical order",
-    "WARN dedupe: ? duplicate (title|artist) pairs in top-20 (canonical folding happens client-side post-merge)"
+    "WARN dedupe: 1 canonical (title|primaryArtist) key repeats in top-20 → im a believer|neil diamond (engine folds identical videoIds + near-dup client folding)",
+    "PASS near-dup order: im a believer|neil diamond ×2 popularity-desc ✓"
   ]
 }

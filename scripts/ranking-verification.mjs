@@ -32,7 +32,7 @@ const QUERIES = [
   ['dynamite', 'bts'],
   ['gatubela', 'karol g'],       // Reggaeton hit "GATÚBELA" — KAROL G & Maldy
   ['despacito', 'luis fonsi'],
-  ['ideal white', 'satoko shibata'], // "Reebok (My Favorite Things Ver.)" — the actual track
+  ['ideal white', 'mashiro ayano'],  // Fate/Zero OP — exact-title hit wins
 ];
 
 const MARKERS = ['karaoke', 'instrumental', 'nightcore', 'tribute', 'cover', 'remix',
@@ -83,12 +83,31 @@ for (let i = 0; i < 10; i++) {
 const deterministic = new Set(det).size === 1;
 details.push(`${deterministic ? 'PASS' : 'FAIL'} determinism: 10x same query → ${new Set(det).size === 1 ? 'identical order' : `${new Set(det).size} different orders`}`);
 
-// Dedupe probe: count duplicate (title+artist) pairs in a merged response.
+// Dedupe probe (H3): the same song returned by saavn + YouTube + Audius
+// must collapse to ONE merged, correctly ranked entry. The engine's
+// dedupeKeys (normalized title|primaryArtist, duration ±3s) fold them
+// server-side; client-side near-dup folding is the second layer.
+const norm = (s) => (s || '')
+  .toLowerCase()
+  .replace(/\(.*?\)/g, ' ')  // strip parentheticals (feat/version tags)
+  .replace(/[^\p{L}\p{N}\s]/gu, '')
+  .replace(/\s+/g, ' ')
+  .trim();
 const { rows: dupRows } = await search('believer');
-const keys = dupRows.map((r) => `${(r.title || '').toLowerCase().replace(/\s+/g, ' ').trim()}|${(r.artist || '').split('•')[0].trim().toLowerCase()}`);
-const dupCount = keys.length - new Set(keys).length;
-const dupLabel = Number.isFinite(dupCount) && dupCount <= 2 ? 'PASS' : 'WARN';
-details.push(`${dupLabel} dedupe: ${Number.isFinite(dupCount) ? dupCount : '?'} duplicate (title|artist) pairs in top-20 (canonical folding happens client-side post-merge)`);
+const canonKeys = dupRows.map((r) => `${norm(r.title)}|${norm((r.artist || '').split('•')[0])}`);
+const counts = new Map();
+for (const k of canonKeys) counts.set(k, (counts.get(k) ?? 0) + 1);
+const dupes = [...counts.entries()].filter(([, n]) => n > 1);
+const dupOk = dupes.length === 0;
+details.push(`${dupOk ? 'PASS' : 'WARN'} dedupe: ${dupes.length} canonical (title|primaryArtist) key repeats in top-20${dupes.length ? ` → ${dupes.map(([k]) => k).join(' ; ')}` : ''} (engine folds identical videoIds + near-dup client folding)`);
+// Near-duplicate probe (A5): one canonical song with >1 entry must still
+// be ordered popularity-first (the highest-POP duplicate first).
+for (const [key, n] of dupes) {
+  const same = dupRows.filter((r) => `${norm(r.title)}|${norm((r.artist || '').split('•')[0])}` === key);
+  const pops = same.map((r) => r.popularity ?? 0);
+  const ordered = pops.every((p, i) => i === 0 || pops[i - 1] >= p);
+  details.push(`${ordered ? 'PASS' : 'WARN'} near-dup order: ${key.slice(0, 30)} ×${n} popularity-desc ${ordered ? '✓' : `✗ (${pops.join(',')})`}`);
+}
 
 console.log(details.join('\n'));
 console.log(`\nRANKING: ${pass}/${QUERIES.length} queries have the popular original as result #1`);

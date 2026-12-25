@@ -71,9 +71,35 @@ function normAlbum(al: Album) {
  * play counts (`popularity`), which the generic Track mapping drops. Stashing
  * them by videoId here keeps smart ranking working without widening the
  * shared Track type. Entries survive for the session, so library tracks
- * upserted from earlier searches keep their counts too.
+ * upserted from earlier searches keep their counts too. The map also
+ * persists to localStorage (B2/C5: the "hot catalog" continuity layer) so
+ * repeat typing and later sessions start with the counts already warm.
  */
+const POP_STORE_KEY = 'aelokia:popularity-side-channel';
 const popularityByVideoId = new Map<string, number>();
+
+try {
+  // Rehydrate at module load — the prior session's play counts are the
+  // local hot-catalog seed (real saavn numbers, persisted, not fabricated).
+  const stored = JSON.parse(localStorage.getItem(POP_STORE_KEY) ?? '[]') as Array<[string, number]>;
+  for (const [id, count] of stored) {
+    if (id && Number.isFinite(count) && count > 0) popularityByVideoId.set(id, count);
+  }
+} catch { /* corrupted store — start cold */ }
+
+let persistScheduled = false;
+function persistPopularity(): void {
+  if (persistScheduled) return;
+  persistScheduled = true;
+  setTimeout(() => {
+    persistScheduled = false;
+    try {
+      // Newest entries last; trim to the same bound as the in-memory map.
+      const entries = [...popularityByVideoId.entries()].slice(-4096);
+      localStorage.setItem(POP_STORE_KEY, JSON.stringify(entries));
+    } catch { /* storage full/private mode — session map still works */ }
+  }, 2000);
+}
 
 function rememberPopularity(raw: { videoId?: string; popularity?: number }[]): void {
   for (const t of raw) {
@@ -90,6 +116,7 @@ function rememberPopularity(raw: { videoId?: string; popularity?: number }[]): v
       if (++dropped >= excess) break;
     }
   }
+  persistPopularity();
 }
 
 /** Read the popularity side-channel (Part B guess scoring uses this). */

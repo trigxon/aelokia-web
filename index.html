@@ -7,6 +7,13 @@
     <title>AELOKIA</title>
     <meta name="description" content="AELOKIA — Music, unbounded. Premium browser-native music streaming with 15-band equalizer, synced lyrics and offline library." />
     <meta name="theme-color" content="#0a0a12" />
+    <!-- C3: warm the streaming CDNs at boot — saavn's audio CDN, YouTube's
+         videoplayback edge and the Piped proxy front used as fallback legs.
+         dns-prefetch only (no preconnect cost) for the heavier hosts. -->
+    <link rel="preconnect" href="https://aac.saavncdn.com" crossorigin />
+    <link rel="dns-prefetch" href="https://h.saavncdn.com" />
+    <link rel="dns-prefetch" href="https://i.ytimg.com" />
+    <link rel="dns-prefetch" href="https://redirector.googlevideo.com" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
