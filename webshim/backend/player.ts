@@ -582,6 +582,34 @@ class PlayerEngine {
     this.schedulePersist();
   }
 
+  /**
+   * Part C — pre-resolve on intent. Warms the stream cache for a track
+   * WITHOUT touching any audio element (the playing element is never
+   * disturbed). The next playTrackAt/load for this track becomes a
+   * cache hit: zero network wait on the common path.
+   *
+   * Called from hover/focus/touchstart on result rows, from the stable
+   * top guess suggestion, and for the top search results.
+   */
+  async prefetch(args: { track: BackendPlayableTrack }): Promise<boolean> {
+    const track = args?.track;
+    const videoId = track?.videoId;
+    if (!videoId) return false;
+    try {
+      if (isSaavnSong(videoId)) {
+        const url = await this.resolveSaavnSource(videoId);
+        return Boolean(url);
+      }
+      if (isYouTubeId(videoId)) {
+        const s = await ytmusic.resolveStream(videoId);
+        return Boolean(s?.url);
+      }
+    } catch {
+      return false; // prefetch is best-effort, never surface errors
+    }
+    return false;
+  }
+
   seek(positionMs: number): void {
     const target = Math.max(0, positionMs) / 1000;
     this.active.currentTime = target;

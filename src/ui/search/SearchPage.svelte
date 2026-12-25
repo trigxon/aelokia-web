@@ -1,5 +1,7 @@
 <script lang="ts">
   import { router } from '$src/app/router.svelte';
+  import { notifySearchQuery } from '$src/app/titleService';
+  import { prefetchOnHover, prefetchTopResults } from '$src/app/playbackPrefetch';
   import { resolveUiLanguage, t, tFmt } from '$src/core/l10n/appLocalizations.svelte';
   import { isTauriRuntime } from '$src/lib/ipc';
   import { track } from '$src/lib/beacon';
@@ -66,6 +68,16 @@
   let searchInput = $state<HTMLInputElement>();
   $effect(() => {
     if (!searchComposing) draft = query;
+  });
+  // Smart realtime title (Part F): the page's query drives the tab title.
+  $effect(() => {
+    notifySearchQuery(query);
+  });
+  // Part C (C2): search results landed → warm the top 3 playable rows.
+  $effect(() => {
+    if (remote?.query === q) {
+      prefetchTopResults((remote.results.tracks ?? []).slice(0, 3));
+    }
   });
   $effect(() => {
     searchInput?.focus();
@@ -362,7 +374,10 @@
     <div class="space-y-7 transition-opacity" class:opacity-60={stale}>
       {#if filter === 'all'}
         {#if top || sideSongs.length}
-          <div class="grid gap-5 lg:grid-cols-[minmax(0,440px)_1fr]">
+          <!-- Children get min-w-0: grid items default to min-width:auto, so a
+               long row inside forced sections past the 1fr track and clipped
+               at narrow viewports (alignment fix, no restyle). -->
+          <div class="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,440px)_1fr] [&>section]:min-w-0">
             {#if top}
               <section aria-label={t('searchTopResult', 'Top result')}>
                 <h2 class="mb-2.5 text-[15px] font-bold">{t('searchTopResult', 'Top result')}</h2>
@@ -410,7 +425,10 @@
             {/if}
 
             {#if sideSongs.length}
-              <section aria-label={t('searchFilterSongs', 'Songs')} class:lg:col-span-2={!top}>
+              <!-- min-w-0: grid children default to min-width:auto — a long
+                   song row could force the section wider than its 1fr track
+                   and clip at narrow viewports (alignment fix, no restyle). -->
+              <section aria-label={t('searchFilterSongs', 'Songs')} class="min-w-0" class:lg:col-span-2={!top}>
                 <div class="mb-2.5 flex items-center justify-between">
                   <h2 class="text-[15px] font-bold">{t('searchFilterSongs', 'Songs')}</h2>
                   {@render seeAll('songs', tracks.length)}
@@ -421,6 +439,8 @@
                       type="button"
                       class="song-row group"
                       onclick={() => playSong(track, tracks)}
+                      onmouseenter={() => prefetchOnHover(track)}
+                      ontouchstart={() => prefetchOnHover(track)}
                       oncontextmenu={(e) => (e.preventDefault(), contextMenu.showForTrack(e, track))}
                     >
                       <span class="relative shrink-0">

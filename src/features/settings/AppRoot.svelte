@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import AuthGate from '$src/app/AuthGate.svelte';
   import { router } from '$src/app/router.svelte';
+  import { attachTitleService, applyTitle } from '$src/app/titleService';
   import { attachWindowLifecycle } from '$src/app/windowLifecycle';
   import { lyricsPlausibleDuration } from '$src/features/lyrics/lyricAdapter';
   import { ipcInvoke, ipcListen, isTauriRuntime } from '$src/lib/ipc';
@@ -77,15 +78,19 @@
     document.documentElement.toggleAttribute('data-reduced-motion', settingsStore.reduceMotion);
   });
 
+  // Smart realtime title (Part F): play/pause/search/page states, centralized
+  // in titleService — this replaces the old track-only document.title effect.
+  // The reactive reads live here (component context); applyTitle is pure.
+  const detachTitleService = attachTitleService();
+  onDestroy(() => detachTitleService());
   $effect(() => {
-    const track = playerStore.currentTrack;
-    const title = track?.title?.trim() || '';
-    const artist = track?.artist?.trim() || '';
-    if (title && artist) {
-      document.title = `${title} - ${artist}`;
-    } else {
-      document.title = title || artist || 'AELOKIA';
-    }
+    void router.path;
+    void playerStore.currentTrack?.id;
+    void playerStore.isPlaying;
+    void libraryStore.albums.length;
+    void libraryStore.artists.length;
+    void libraryStore.playlists.length;
+    applyTitle();
   });
 
   $effect(() => {

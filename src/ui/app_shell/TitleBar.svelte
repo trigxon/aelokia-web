@@ -14,7 +14,11 @@
   import ProfileAvatar from '$src/ui/components/ProfileAvatar.svelte';
   import { contextMenu } from '$src/ui/components/contextMenuState.svelte';
   import { waveTooltip } from '$src/ui/components/tooltip';
-  import { fetchSearchResults, fetchSuggestions, openSearchResult, rememberSearchResults, searchMatches, searchResultDetails, type SearchResults } from '$src/ui/search/searchResults';
+  import { fetchSearchResults, fetchSuggestions, lookupPopularity, openSearchResult, rememberSearchResults, searchMatches, searchResultDetails, type SearchResults } from '$src/ui/search/searchResults';
+  import { GUESS_CONFIG } from '$src/ui/search/ranking.config';
+  import { didYouMean, highlightRange, scoreGuess, type GuessCandidate } from '$src/ui/search/guessSearch';
+  import { notifySearchQuery } from '$src/app/titleService';
+  import { prefetchOnHover, prefetchTrack, prefetchTopResults } from '$src/app/playbackPrefetch';
   import WaveHaze from '$src/ui/theme/WaveHaze.svelte';
   import BrandIcon from '$src/ui/theme/BrandIcon.svelte';
   import WaveIcon from '$src/ui/theme/WaveIcon.svelte';
@@ -57,6 +61,33 @@
   const queryLru = new Map<string, SearchResults>();
   let pendingSearch: { query: string; promise: Promise<SearchResults> } | null = null;
   let submitRevision = 0;
+
+  // Part C (C2 + B4): when search results render, warm the top 3 streams;
+  // when the top guess suggestion has been stable ~200 ms, pre-resolve it so
+  // Enter-to-play is instant. Both are side-effects over the derived hits —
+  // hence a dedicated effect keyed on the query, not inside searchHits.
+  let prefetchStableFor = $state('');
+  let prefetchTimer: ReturnType<typeof setTimeout> | null = null;
+  $effect(() => {
+    const query = searchQuery.trim();
+    const results = remoteSearch;
+    // Search results landed → warm the top 3 playable rows.
+    if (results?.query === query) {
+      prefetchTopResults((results.results.tracks ?? []).slice(0, 3));
+    }
+    // Top suggestion stable → pre-resolve it (Enter plays instantly).
+    if (prefetchTimer) clearTimeout(prefetchTimer);
+    if (query && query === prefetchStableFor) {
+      const topTrack = matches.find((m) => m.kind === 'track')?.item as Track | undefined;
+      if (topTrack) prefetchTrack(topTrack);
+    } else {
+      prefetchTimer = setTimeout(() => {
+        prefetchStableFor = query;
+        const topTrack = matches.find((m) => m.kind === 'track')?.item as Track | undefined;
+        if (topTrack) prefetchTrack(topTrack);
+      }, GUESS_CONFIG.STABLE_MS);
+    }
+  });
 
   function requestSearch(query: string): Promise<SearchResults> {
     const cached = queryLru.get(query);
@@ -121,10 +152,14 @@
   );
 
   // Live autocomplete suggestions (Audius) blended with local history, shown above result rows.
+  // Part B: suggestions now also run on the WEB build — the isTauriRuntime()
+  // gate was a bug (the webshim ipc layer serves these same commands on web).
   let suggestionTexts = $state<string[]>([]);
   $effect(() => {
     const query = searchQuery.trim();
-    if (searchComposing || !searchFocused || query.length < 2 || !isTauriRuntime()) {
+    // Smart realtime title (Part F): feed the live query; debounce internal.
+    notifySearchQuery(query);
+    if (searchComposing || !searchFocused || query.length < 2) {
       suggestionTexts = [];
       return;
     }
@@ -133,7 +168,7 @@
       void fetchSuggestions(query).then((list) => {
         if (current) suggestionTexts = list.slice(0, 4);
       });
-    }, 160);
+    }, GUESS_CONFIG.DEBOUNCE_MS);
     return () => {
       current = false;
       clearTimeout(timer);
@@ -147,7 +182,34 @@
     sub: string;
     art?: string;
     track?: Track;
+    /** Part B: strongest prediction marker ("Most likely"). */
+    mostLikely?: boolean;
+    /** Part B: matched-substring ranges highlighted with the existing accent. */
+    ranges?: Array<[number, number]>;
     onSelect: () => void;
+  }
+
+  /** Popularity side-channel accessor shared by guess scoring (B2). */
+  function guessPopularityOf(videoId: string): number {
+    return lookupPopularity(videoId);
+  }
+
+  /**
+   * Part B highlight: label parts for the matched substring (accent color).
+   * Consumed by the hitLabel snippet declared in the template.
+   */
+  function hitLabelParts(label: string, ranges: Array<[number, number]>): Array<{ text: string; hl: boolean }> {
+    const parts: Array<{ text: string; hl: boolean }> = [];
+    let cursor = 0;
+    const sorted = [...ranges].sort((a, b) => a[0] - b[0]);
+    for (const [start, end] of sorted) {
+      if (start < cursor || start >= end) continue;
+      if (start > cursor) parts.push({ text: label.slice(cursor, start), hl: false });
+      parts.push({ text: label.slice(start, end), hl: true });
+      cursor = end;
+    }
+    if (cursor < label.length) parts.push({ text: label.slice(cursor), hl: false });
+    return parts;
   }
 
   let matches = $derived(searchMatches(
@@ -183,32 +245,60 @@
       }));
     }
 
-    // Autocomplete suggestions first (like YTM's suggestion list above results).
+    // Autocomplete suggestions first (like YTM's suggestion list above results),
+    // now guess-scored (B2): confidence × popularity, top-first, with the
+    // "Most likely" marker on the strongest prediction.
     const typed = query.toLowerCase();
     const seenSug = new Set<string>([typed]);
-    const suggestionHits: SearchHit[] = suggestionTexts
+    const scored = suggestionTexts
       .filter((s) => {
         const k = s.toLowerCase();
         return k !== typed && !seenSug.has(k) && (seenSug.add(k), true);
       })
-      .slice(0, 4)
-      .map((s) => ({
-        key: `suggest:${s}`,
-        kind: 'suggest' as const,
-        label: s,
-        sub: t('searchSuggestionSub', 'Search suggestion'),
-        onSelect: () => {
-          searchQuery = s;
-          openSearch(s);
-        },
-      }));
+      .map((s) => scoreGuess(query, { label: s, kind: 'suggest' }, (id) => guessPopularityOf(id)))
+      .sort((a, b) => b.guessScore - a.guessScore);
+    const suggestionHits: SearchHit[] = scored.slice(0, 4).map((g, i) => ({
+      key: `suggest:${g.label}`,
+      kind: 'suggest' as const,
+      label: g.label,
+      sub: t('searchSuggestionSub', 'Search suggestion'),
+      mostLikely: i === 0 && g.confidence >= 0.8,
+      ranges: highlightRange(query, g.label),
+      onSelect: () => {
+        searchQuery = g.label;
+        openSearch(g.label);
+      },
+    }));
+
+    // "Did you mean" correction (B3): a near-miss query against a strong
+    // candidate surfaces a correction row above suggestions.
+    const resultCandidates: GuessCandidate[] = matches
+      .slice(0, 6)
+      .map((m) => m.kind === 'track'
+        ? { label: m.item.title, artist: m.item.artist, videoId: m.item.videoId, kind: 'track' as const }
+        : m.kind === 'artist'
+          ? { label: m.item.name, kind: 'artist' as const }
+          : { label: m.item.title, artist: (m.item as { artist?: string }).artist, kind: 'album' as const });
+    const scoredResults = resultCandidates.map((c) =>
+      scoreGuess(query, c, (id) => guessPopularityOf(id)));
+    const correction = didYouMean(query, scoredResults);
 
     const limits = { track: 2, album: 1, artist: 1 };
     const hits: SearchHit[] = [];
     for (const match of matches) {
       if (limits[match.kind] === 0) continue;
       limits[match.kind] -= 1;
-      hits.push(resultHit(match, query));
+      const hit = resultHit(match, query);
+      hit.ranges = match.kind === 'track'
+        ? highlightRange(query, (match.item as { title: string }).title)
+        : match.kind === 'artist'
+          ? highlightRange(query, (match.item as { name: string }).name)
+          : highlightRange(query, (match.item as { title: string }).title);
+      if (match.kind === 'track') {
+        hit.mostLikely = !correction && scoredResults[0]?.label === (match.item as { title: string }).title
+          && (scoredResults[0]?.confidence ?? 0) >= 0.8;
+      }
+      hits.push(hit);
     }
     hits.push({
       key: 'all',
@@ -217,7 +307,17 @@
       sub: t('searchOpenPage', 'Open Search page'),
       onSelect: () => openSearch(query),
     });
-    return [...suggestionHits, ...hits];
+    const correctionHit: SearchHit[] = correction ? [{
+      key: `dym:${correction}`,
+      kind: 'didyoumean' as 'suggest',
+      label: correction,
+      sub: t('searchDidYouMean', 'Did you mean'),
+      onSelect: () => {
+        searchQuery = correction;
+        openSearch(correction);
+      },
+    }] : [];
+    return [...correctionHit, ...suggestionHits, ...hits];
   });
 
   function closeSearch() {
@@ -453,6 +553,17 @@
         {/if}
       </form>
 
+      <!-- Part B: matched-substring highlight — existing accent color, no new visual language. -->
+      {#snippet hitLabel(hit)}
+        {#if hit.ranges?.length}
+          {@const parts = hitLabelParts(hit.label, hit.ranges)}
+          {#each parts as part}
+            {#if part.hl}<span class="text-[var(--ak-accent-ink)]">{part.text}</span>{:else}{part.text}{/if}
+          {/each}
+        {:else}
+          {hit.label}
+        {/if}
+      {/snippet}
       <div
         data-open={showSearchSuggestions}
         inert={!showSearchSuggestions}
@@ -466,6 +577,9 @@
               type="button"
               data-search-result={hit.kind}
               onmousedown={focusSearchButton}
+              onmouseenter={() => prefetchOnHover(hit.track ?? null)}
+              ontouchstart={() => prefetchOnHover(hit.track ?? null)}
+              onfocus={() => prefetchOnHover(hit.track ?? null)}
               onclick={hit.onSelect}
               oncontextmenu={(e) => track && openSearchTrackMenu(e, track)}
               class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-[4px] px-1.5 py-1.5 text-left"
@@ -480,8 +594,8 @@
                 {/if}
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-[13px] leading-tight font-semibold text-[var(--ak-text-primary)]">{hit.label}</span>
-                <span class="mt-0.5 block truncate text-[11.5px] leading-tight text-[var(--ak-text-secondary)]">{hit.sub}</span>
+                <span class="block truncate text-[13px] leading-tight font-semibold text-[var(--ak-text-primary)]">{@render hitLabel(hit)}</span>
+                <span class="mt-0.5 block truncate text-[11.5px] leading-tight text-[var(--ak-text-secondary)]">{hit.sub}{hit.mostLikely ? ` · ${t('searchMostLikely', 'Most likely')}` : ''}</span>
               </span>
             </button>
             {#if track}

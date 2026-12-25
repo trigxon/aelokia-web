@@ -5,6 +5,12 @@ import { libraryStore, mapYtAlbum, mapYtArtist, mapYtTrack } from '$src/state/li
 import type { Album, Artist, SearchResult, Track } from '$src/state/types';
 import { goAlbum, goArtist } from '$src/ui/navigation/waveNav';
 import { normalizeText, rankEntity, matchQuality, type FieldWeights } from './fuzzy';
+import {
+  RANK_CONFIG,
+  RANK_DEBUG,
+  debugBreakdown,
+  popularityScore,
+} from './ranking.config';
 
 export interface SearchResults {
   tracks: Track[];
@@ -14,10 +20,11 @@ export interface SearchResults {
 
 type RankedMatch = SearchResult & { score: number };
 
-// Field weights: title/primary field dominates; artist and album hits rank below.
-const TRACK_WEIGHTS: FieldWeights = { exact: 100, prefix: 70, wordStart: 55, substring: 40, fuzzy: 22 };
-const ARTIST_WEIGHTS: FieldWeights = { exact: 110, prefix: 78, wordStart: 60, substring: 44, fuzzy: 24 };
-const ALBUM_WEIGHTS: FieldWeights = { exact: 90, prefix: 62, wordStart: 50, substring: 36, fuzzy: 20 };
+// Field weights: tier gates from ranking.config (A4) — relevance first,
+// popularity orders within each tier.
+const TRACK_WEIGHTS: FieldWeights = { exact: RANK_CONFIG.TIERS.exactTitle, prefix: RANK_CONFIG.TIERS.prefix, wordStart: RANK_CONFIG.TIERS.wordStart, substring: RANK_CONFIG.TIERS.substring, fuzzy: RANK_CONFIG.TIERS.fuzzy };
+const ARTIST_WEIGHTS: FieldWeights = { exact: RANK_CONFIG.TIERS.exactArtist, prefix: RANK_CONFIG.TIERS.prefix + 8, wordStart: RANK_CONFIG.TIERS.wordStart + 5, substring: RANK_CONFIG.TIERS.substring + 4, fuzzy: RANK_CONFIG.TIERS.fuzzy + 2 };
+const ALBUM_WEIGHTS: FieldWeights = { exact: RANK_CONFIG.TIERS.exactTitle - 10, prefix: RANK_CONFIG.TIERS.prefix - 8, wordStart: RANK_CONFIG.TIERS.wordStart - 5, substring: RANK_CONFIG.TIERS.substring - 4, fuzzy: RANK_CONFIG.TIERS.fuzzy - 2 };
 
 const normCache = new WeakMap<object, { a: string; b: string; c: string }>();
 const filterHaystackCache = new WeakMap<Track, string>();
@@ -85,6 +92,11 @@ function rememberPopularity(raw: { videoId?: string; popularity?: number }[]): v
   }
 }
 
+/** Read the popularity side-channel (Part B guess scoring uses this). */
+export function lookupPopularity(videoId: string): number {
+  return popularityByVideoId.get(videoId) ?? 0;
+}
+
 function trackScore(query: string, track: Track): number {
   const { a: title, b: artist, c: album } = normTrack(track);
   // "title artist" / "artist title" whole-string matches outrank everything.
@@ -117,20 +129,32 @@ function versionPenalty(query: string, title: string): number {
     // A marker at the very start is likely an intentional title word
     // ("Live and Let Die"), not a variant tag — leave those alone.
     if (title.startsWith(marker)) continue;
-    if (hasWord(title, marker) && !hasWord(query, marker)) penalty += 6;
+    if (hasWord(title, marker) && !hasWord(query, marker)) penalty += RANK_CONFIG.VERSION_MARKER_PENALTY;
   }
-  return Math.min(penalty, 18);
+  return Math.min(penalty, RANK_CONFIG.VERSION_MARKER_CAP);
 }
 
-/** Popularity lift: log-scaled so it reorders near-ties, never relevance. */
+/**
+ * Popularity lift (A3): the centralized POP composite, log-scaled so it
+ * reorders within a relevance tier, never across tiers. The composite
+ * matches the master-plan formula (playCount-dominant); the legacy scalar
+ * lift is the POP value on the established scale so local/online results
+ * interleave on one axis.
+ */
 function popularityBoost(track: Track): number {
   const plays = track.videoId ? (popularityByVideoId.get(track.videoId) ?? 0) : 0;
   if (plays <= 0) return 0;
   // Obscure catalog uploads (a handful of plays) are almost always covers
   // of the thing you actually wanted — damp them hard; Audius/local tracks
   // carry no catalog play count and stay exempt.
-  if (plays < 100) return -60;
-  return Math.min(24, Math.log10(plays + 1) * 3.5);
+  if (plays < RANK_CONFIG.OBSCURE_PLAYS) return RANK_CONFIG.OBSCURE_PENALTY;
+  const pop = popularityScore({ playCount: plays });
+  const lift = pop * RANK_CONFIG.POPULARITY_LIFT_SCALE * 6.86; // normalized POP → legacy 0..24 scale
+  const capped = Math.min(RANK_CONFIG.POPULARITY_LIFT_CAP, lift);
+  if (RANK_DEBUG.on) {
+    debugBreakdown('ranking', `pop ${track.title}`, { plays, pop, lift: capped });
+  }
+  return capped;
 }
 
 /** Canonical identity of a recording (markers stripped + primary artist). */
@@ -179,6 +203,9 @@ export function searchMatches(input: string, remote?: SearchResults): RankedMatc
   const query = normalizeText(input);
   if (!query) return [];
 
+  // A6 determinism: ranked order is a pure function of (query, result set);
+  // the sort is stable and the tier-gate + POP inputs are immutable, so the
+  // same query + snapshot always yields the identical ordering.
   const local: RankedMatch[] = [];
   for (const item of libraryStore.tracks) {
     const score = trackScore(query, item);

@@ -1,0 +1,27 @@
+[
+  {
+    "ts": "2026-12-25T04:01:39.132Z",
+    "base": "http://localhost:3111",
+    "results": [
+      {
+        "name": "search_latency",
+        "p50": 388,
+        "p95": 518,
+        "verdict": "OVER BUDGET"
+      },
+      {
+        "name": "suggest_latency",
+        "p50": 36,
+        "p95": 86,
+        "verdict": "PASS"
+      },
+      {
+        "name": "resolve_latency",
+        "p50": 1119,
+        "p95": 2108,
+        "verdict": "OVER BUDGET"
+      }
+    ],
+    "detSpreadMs": 2
+  }
+]

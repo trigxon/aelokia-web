@@ -43,6 +43,8 @@ setBackendLoader(async () => {
 registerCommands({
   /* ─── player ──────────────────────────────────────────────── */
   player_snapshot: () => playerEngine.snapshot(),
+  /** Part C: pre-resolve a track's stream URL (hover/focus/top-suggestion intent). */
+  player_prefetch: (a) => playerEngine.prefetch(a),
   player_play: (a) => playerEngine.play(a),
   player_play_queue: (a) => playerEngine.playQueue(a),
   player_play_next: (a) => playerEngine.playNext(a),
