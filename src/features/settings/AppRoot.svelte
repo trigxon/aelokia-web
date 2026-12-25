@@ -163,6 +163,10 @@
 
   onMount(() => {
     let mounted = true;
+    // Web router: boot from the URL (deep link / refresh) and track browser
+    // Back/Forward against the in-app stack.
+    router.initFromLocation();
+    router.attach();
     pluginManager.init();
     void libraryStore.loadSearchHistory();
     let disconnectPlayer: (() => void) | undefined;
