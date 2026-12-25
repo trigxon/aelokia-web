@@ -147,11 +147,15 @@ async function api<T>(path: string, params: Record<string, string | number | und
 
   const attempt = (async () => {
     let lastErr: unknown = null;
-    const mirrors = healthyMirrors();
-    for (let round = 0; round < mirrors.length; round++) {
-      const list = healthyMirrors();
-      const base = list[mirrorIdx % list.length];
-      const href = `${base}${path}${path.includes('?') ? '&' : '?'}${qsStr}`;
+    // Same-origin proxy FIRST: the public mirrors send no ACAO header, so
+    // direct browser fetches fail CORS in production ("many songs don't
+    // play" root cause). /api/saavn relays the same mirrors with CORS.
+    const legs = [
+      () => `/api/saavn?path=${encodeURIComponent(path)}${qsStr ? '&' + qsStr : ''}`,
+      ...healthyMirrors().map((base) => () => `${base}${path}${path.includes('?') ? '&' : '?'}${qsStr}`),
+    ];
+    for (const leg of legs) {
+      const href = leg();
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), 12_000);
       try {
@@ -166,8 +170,9 @@ async function api<T>(path: string, params: Record<string, string | number | und
       } catch (e) {
         clearTimeout(timer);
         lastErr = e;
+        const base = new URL(href, location.origin).origin;
         brokenUntil.set(base, Date.now() + 2 * 60_000);
-        mirrorIdx = (mirrorIdx + 1) % Math.max(1, MIRRORS.length);
+        if (base !== location.origin) mirrorIdx = (mirrorIdx + 1) % Math.max(1, MIRRORS.length);
       }
     }
     throw lastErr instanceof Error ? lastErr : new Error('saavn api unreachable');
